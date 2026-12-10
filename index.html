@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stars, Sound & Scent | IHANE & ネロリの小部屋 Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for gentle ambient star chimes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Shippori Mincho & Cormorant Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Shippori Mincho"', 'serif'],
+                        english: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        night: {
+                            950: '#070913',
+                            900: '#0D1124',
+                            800: '#161C3A',
+                        },
+                        gold: {
+                            200: '#F9E8B2',
+                            300: '#F2D279',
+                            400: '#E5B84B',
+                            500: '#C8962E',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 60s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070913;
+            color: #F8FAFC;
+            font-family: 'Shippori Mincho', serif;
+            overflow-x: hidden;
+        }
+        
+        /* 背景のグラデーションと星雲の表現 */
+        .nebula-bg {
+            background: 
+                radial-gradient(circle at 20% 25%, rgba(88, 56, 145, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(196, 140, 62, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(18, 26, 61, 0.8) 0%, #070913 100%);
+        }
+
+        /* ガラスモーフィズム＆ゴールドボーダーのカード効果 */
+        .portal-card {
+            background: linear-gradient(145deg, rgba(22, 28, 58, 0.55) 0%, rgba(11, 15, 34, 0.75) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(242, 210, 121, 0.2);
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .portal-card:hover {
+            border-color: rgba(242, 210, 121, 0.65);
+            box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(242, 210, 121, 0.18);
+            transform: translateY(-6px);
+        }
+
+        /* テキストの淡い発光 */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(242, 210, 121, 0.35);
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(242, 210, 121, 0.3);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="nebula-bg min-h-screen flex flex-col justify-between relative selection:bg-gold-400/30 selection:text-gold-200">
+
+    <!-- 星空キャンバス（背景アニメーション） -->
+    <canvas id="starfield" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- 背景の幾何学ホロスコープ装飾（SVG） -->
+    <div class="fixed inset-0 pointer-events-none flex items-center justify-center opacity-15 z-0 overflow-hidden">
+        <svg class="w-[700px] h-[700px] md:w-[950px] md:h-[950px] animate-spin-slow text-gold-300" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="250" cy="250" r="240" stroke="currentColor" stroke-width="0.5" stroke-dasharray="4 4"/>
+            <circle cx="250" cy="250" r="210" stroke="currentColor" stroke-width="0.8"/>
+            <circle cx="250" cy="250" r="150" stroke="currentColor" stroke-width="0.5"/>
+            <polygon points="250,40 432,355 68,355" stroke="currentColor" stroke-width="0.4"/>
+            <polygon points="250,460 432,145 68,145" stroke="currentColor" stroke-width="0.4"/>
+            <!-- 12分割の線 -->
+            <line x1="250" y1="10" x2="250" y2="490" stroke="currentColor" stroke-width="0.3"/>
+            <line x1="10" y1="250" x2="490" y2="250" stroke="currentColor" stroke-width="0.3"/>
+            <line x1="80" y1="80" x2="420" y2="420" stroke="currentColor" stroke-width="0.3"/>
+            <line x1="420" y1="80" x2="80" y2="420" stroke="currentColor" stroke-width="0.3"/>
+        </svg>
+    </div>
+
+    <!-- ヘッダー（シンプル＆サウンドトグル） -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-6 py-6 flex justify-between items-center">
+        <div class="flex items-center space-x-2 text-gold-300/90">
+            <span class="text-sm">✦</span>
+            <span class="font-english tracking-[0.25em] text-sm md:text-base uppercase">Celestial Sanctuary</span>
+        </div>
+
+        <!-- 星音の環境音ON/OFFボタン -->
+        <button id="sound-toggle" class="group flex items-center space-x-2.5 px-4 py-2 rounded-full bg-night-900/70 border border-gold-300/25 hover:border-gold-300/60 text-xs md:text-sm text-gold-200 transition-all duration-300 shadow-lg backdrop-blur-md">
+            <span id="sound-icon" class="relative flex h-2.5 w-2.5">
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500 transition-colors duration-300" id="sound-dot"></span>
+            </span>
+            <span id="sound-text" class="tracking-wider">星音を聴く (OFF)</span>
+        </button>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-5 py-8 md:py-12 max-w-6xl mx-auto w-full">
+        
+        <!-- 導入タイトルエリア -->
+        <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16 animate-float">
+            <div class="inline-flex items-center space-x-3 text-gold-300/80 text-xs md:text-sm tracking-[0.3em] uppercase font-english mb-4">
+                <span>Astrology</span>
+                <span>•</span>
+                <span>Music</span>
+                <span>•</span>
+                <span>Aroma</span>
+            </div>
+            
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-medium tracking-[0.15em] leading-relaxed text-white glow-text mb-4">
+                星と音と香りが、<br class="sm:hidden">心を照らす場所。
+            </h1>
+            
+            <p class="text-slate-300/80 text-xs sm:text-sm md:text-base leading-loose tracking-wider font-normal">
+                夜空の星読みと癒やしの音楽、そして心と暮らしを整える小さなサロン。<br class="hidden sm:inline">
+                今のあなたに寄り添う扉をお選びください。
+            </p>
+        </div>
+
+        <!-- 2つのサイトへのポータルカード -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 w-full max-w-5xl">
+
+            <!-- カード1：IHANE（イハネ） -->
+            <a href="music/index.html" onclick="handlePortalClick(event, 'IHANE（イハネ）', 'music/index.html')" class="portal-card group rounded-3xl p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden cursor-pointer">
+                <!-- カード内の微細な光彩 -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-400/30 transition-all duration-500"></div>
+                
+                <div>
+                    <!-- バッジ＆アイコン -->
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="inline-block px-3.5 py-1 rounded-full text-[11px] tracking-[0.2em] uppercase font-english bg-indigo-950/80 text-indigo-200 border border-indigo-400/30">
+                            Astrology Chill & Music
+                        </span>
+                        <!-- 丸いアイコン画像枠（IHANE） -->
+                        <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-night-950/80 border border-gold-300/40 p-0.5 flex items-center justify-center text-gold-300 group-hover:scale-105 group-hover:border-gold-300 transition-all duration-300 shadow-[0_0_15px_rgba(242,210,121,0.2)] overflow-hidden">
+                            <!-- ↓ src="images/card-ihane.jpg" の部分を実際のアイコン画像パスに書き換えてください -->
+                            <img src="images/card-ihane.jpg" alt="IHANE アイコン" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <!-- 画像未設定・エラー時のフォールバックSVG -->
+                            <div class="hidden w-full h-full flex items-center justify-center">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 5v4m0 0a1.5 1.5 0 1 1-1.5-1.5c.83 0 1.5.67 1.5 1.5z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- サイトタイトル -->
+                    <div class="mb-4">
+                        <p class="text-gold-300/80 text-xs tracking-[0.25em] font-english mb-1">✦ ASTROLOGY & HEALING SOUND</p>
+                        <h2 class="text-2xl sm:text-3xl font-semibold tracking-[0.15em] text-white group-hover:text-gold-200 transition-colors">
+                            IHANE <span class="text-base sm:text-lg font-normal text-slate-300 ml-1">― イハネ ―</span>
+                        </h2>
+                    </div>
+
+                    <!-- キャッチコピー・説明 -->
+                    <p class="text-gold-200/90 text-sm tracking-widest mb-3 font-medium">
+                        「星と音が、未来を照らす。」
+                    </p>
+                    <p class="text-slate-300/80 text-xs sm:text-sm leading-relaxed tracking-wide mb-8">
+                        占星術の星読みと、心を静かに整えるチル音楽・ヒーリングサウンド、開運アプリをお届けする星音の空間です。
+                    </p>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between text-gold-300 text-sm tracking-widest">
+                    <span class="group-hover:translate-x-1 transition-transform duration-300">星と音の世界へ入る</span>
+                    <span class="w-8 h-8 rounded-full bg-gold-300/10 flex items-center justify-center group-hover:bg-gold-300 group-hover:text-night-950 transition-all duration-300">
+                        →
+                    </span>
+                </div>
+            </a>
+
+            <!-- カード2：ネロリの小部屋 -->
+            <a href="aroma/index.html" onclick="handlePortalClick(event, 'ネロリの小部屋', 'aroma-index.html')" class="portal-card group rounded-3xl p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden cursor-pointer">
+                <!-- カード内の微細な光彩 -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl group-hover:bg-amber-400/25 transition-all duration-500"></div>
+
+                <div>
+                    <!-- バッジ＆アイコン -->
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="inline-block px-3.5 py-1 rounded-full text-[11px] tracking-[0.2em] uppercase font-english bg-amber-950/60 text-amber-200 border border-amber-400/30">
+                            Aroma & Fortune Salon
+                        </span>
+                        <!-- 丸いアイコン画像枠（ネロリの小部屋） -->
+                        <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-night-950/80 border border-gold-300/40 p-0.5 flex items-center justify-center text-gold-300 group-hover:scale-105 group-hover:border-gold-300 transition-all duration-300 shadow-[0_0_15px_rgba(242,210,121,0.2)] overflow-hidden">
+                            <!-- ↓ src="neroli-rogo.png" の部分を実際のアイコン画像パスに書き換えてください -->
+                            <img src="images/neroli-rogo.png" alt="ネロリの小部屋 アイコン" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <!-- 画像未設定・エラー時のフォールバックSVG -->
+                            <div class="hidden w-full h-full flex items-center justify-center">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636" />
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- サイトタイトル -->
+                    <div class="mb-4">
+                        <p class="text-gold-300/80 text-xs tracking-[0.25em] font-english mb-1">✦ AROMA, FORTUNE & GOOD LUCK</p>
+                        <h2 class="text-2xl sm:text-3xl font-semibold tracking-[0.15em] text-white group-hover:text-gold-200 transition-colors">
+                            ネロリの小部屋
+                        </h2>
+                    </div>
+
+                    <!-- キャッチコピー・説明 -->
+                    <p class="text-gold-200/90 text-sm tracking-widest mb-3 font-medium">
+                        「香りと星が、あなたの毎日をやさしく照らす。」
+                    </p>
+                    <p class="text-slate-300/80 text-xs sm:text-sm leading-relaxed tracking-wide mb-8">
+                        アロマの心地よい香りと占い・開運ツールで、日々の心と暮らしを丁寧に整えるヒントをお届けする小さなサロンです。
+                    </p>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between text-gold-300 text-sm tracking-widest">
+                    <span class="group-hover:translate-x-1 transition-transform duration-300">小部屋の扉を開ける</span>
+                    <span class="w-8 h-8 rounded-full bg-gold-300/10 flex items-center justify-center group-hover:bg-gold-300 group-hover:text-night-950 transition-all duration-300">
+                        →
+                    </span>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- 今日のひとこと星占いメッセージ（さりげないインタラクション要素） -->
+        <div class="mt-12 md:mt-14 text-center">
+            <button id="star-message-btn" class="inline-flex items-center space-x-2 text-xs sm:text-sm text-slate-300/80 hover:text-gold-200 transition-colors px-5 py-2.5 rounded-full border border-white/10 hover:border-gold-300/30 bg-night-900/40 backdrop-blur-sm">
+                <span class="text-gold-300">✧</span>
+                <span id="star-message-text">今日の星からの小さなメッセージを受け取る</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="relative z-10 w-full py-6 px-6 text-center text-slate-400/70 text-xs tracking-widest">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6">
+            <span>IHANE & Neroli's Little Room</span>
+            <span class="hidden sm:inline text-gold-300/40">✦</span>
+            <span class="font-english">© 2026 All Rights Reserved.</span>
+        </div>
+    </footer>
+
+    <!-- リンク未設定時のカスタム通知モーダル（alertの代わり） -->
+    <div id="portal-modal" class="fixed inset-0 z-50 hidden items-center justify-center px-4 bg-night-950/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-night-900 border border-gold-300/40 rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="text-gold-300 text-2xl mb-3">✦</div>
+            <h3 id="modal-title" class="text-lg sm:text-xl font-medium text-white tracking-wider mb-3">サイトへのご案内</h3>
+            <p id="modal-desc" class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
+                実際の公開時は、HTML内の <code class="text-gold-200 bg-night-950 px-1.5 py-0.5 rounded">#ihane-url</code> や <code class="text-gold-200 bg-night-950 px-1.5 py-0.5 rounded">#neroli-url</code> を各サイトのURLに書き換えることで直接移動できます。
+            </p>
+            <button onclick="closeModal()" class="px-6 py-2.5 rounded-full bg-gold-300/20 hover:bg-gold-300/30 border border-gold-300/50 text-gold-200 text-sm tracking-widest transition-colors">
+                閉じる
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 星空＆星座パーティクルアニメーション
+        // ==========================================
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        let shootingStars = [];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.floor((width * height) / 7000); // 画面サイズに応じた星の密度
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random(),
+                    alphaSpeed: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+                    isGold: Math.random() < 0.25 // 25%は淡いゴールドの星
+                });
+            }
+        }
+
+        function createShootingStar() {
+            if (Math.random() < 0.008 && shootingStars.length < 2) {
+                shootingStars.push({
+                    x: Math.random() * width * 0.8,
+                    y: Math.random() * height * 0.4,
+                    length: Math.random() * 80 + 40,
+                    speed: Math.random() * 6 + 4,
+                    opacity: 1
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, width, height);
+
+            // 通常の星々の描画
+            stars.forEach(star => {
+                star.alpha += star.alphaSpeed;
+                if (star.alpha <= 0.1 || star.alpha >= 1) {
+                    star.alphaSpeed *= -1;
+                }
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = star.isGold 
+                    ? `rgba(242, 210, 121, ${star.alpha})` 
+                    : `rgba(226, 232, 240, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            // 流れ星の描画
+            createShootingStar();
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const s = shootingStars[i];
+                ctx.beginPath();
+                const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.length, s.y - s.length * 0.5);
+                grad.addColorStop(0, `rgba(249, 232, 178, ${s.opacity})`);
+                grad.addColorStop(1, 'rgba(249, 232, 178, 0)');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(s.x - s.length, s.y - s.length * 0.5);
+                ctx.stroke();
+
+                s.x += s.speed;
+                s.y += s.speed * 0.5;
+                s.opacity -= 0.015;
+
+                if (s.opacity <= 0) {
+                    shootingStars.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateStars();
+
+
+        // ==========================================
+        // 2. 優しい星音・チルサウンド演出 (Tone.js)
+        // ==========================================
+        let isSoundPlaying = false;
+        let synth = null;
+        let padSynth = null;
+        let chimeLoop = null;
+
+        const soundToggleBtn = document.getElementById('sound-toggle');
+        const soundText = document.getElementById('sound-text');
+        const soundDot = document.getElementById('sound-dot');
+
+        // ペンタトニックスケールの美しい音の配列
+        const starNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'E6'];
+
+        async function toggleAmbientSound() {
+            if (!isSoundPlaying) {
+                await Tone.start();
+                
+                if (!synth) {
+                    // 深いリバーブ（残響）を作成
+                    const reverb = new Tone.Reverb({
+                        decay: 6,
+                        wet: 0.7
+                    }).toDestination();
+
+                    // ベルのような優しい星音のシンセ
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: {
+                            attack: 0.1,
+                            decay: 1.5,
+                            sustain: 0.1,
+                            release: 3
+                        },
+                        volume: -18
+                    }).connect(reverb);
+
+                    // 背景の温かみのあるドローンパッド
+                    padSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: {
+                            attack: 3,
+                            decay: 2,
+                            sustain: 0.8,
+                            release: 4
+                        },
+                        volume: -26
+                    }).connect(reverb);
+                }
+
+                // 心地よい和音を鳴らす
+                padSynth.triggerAttack(['C3', 'G3', 'B3', 'E4']);
+
+                // ランダムな間隔で星が瞬くような音を奏でるループ
+                chimeLoop = new Tone.Loop(time => {
+                    if (Math.random() < 0.7) {
+                        const randomNote = starNotes[Math.floor(Math.random() * starNotes.length)];
+                        synth.triggerAttackRelease(randomNote, '2n', time);
+                    }
+                }, '2n').start(0);
+
+                Tone.Transport.start();
+                isSoundPlaying = true;
+                
+                soundText.textContent = '星音を聴く (ON)';
+                soundDot.classList.remove('bg-slate-500');
+                soundDot.classList.add('bg-gold-300', 'animate-ping');
+            } else {
+                Tone.Transport.stop();
+                if (chimeLoop) chimeLoop.stop();
+                if (padSynth) padSynth.releaseAll();
+                isSoundPlaying = false;
+
+                soundText.textContent = '星音を聴く (OFF)';
+                soundDot.classList.remove('bg-gold-300', 'animate-ping');
+                soundDot.classList.add('bg-slate-500');
+            }
+        }
+
+        soundToggleBtn.addEventListener('click', toggleAmbientSound);
+
+        // カードにホバーした時にそっと星音を鳴らす（サウンドON時のみ）
+        document.querySelectorAll('.portal-card').forEach((card, index) => {
+            card.addEventListener('mouseenter', () => {
+                if (isSoundPlaying && synth) {
+                    const note = index === 0 ? 'G5' : 'E5';
+                    synth.triggerAttackRelease(note, '4n');
+                }
+            });
+        });
+
+
+        // ==========================================
+        // 3. 星からの小さなメッセージ機能
+        // ==========================================
+        const starMessages = [
+            "「深呼吸をひとつ。今のあなたの歩幅で大丈夫。」",
+            "「好きな香りや音楽が、今日の小さな幸運を運んでくれます。」",
+            "「夜空の星のように、あなたの魅力も静かに輝いています。」",
+            "「少し立ち止まって、自分の心をいたわる時間をつくってみて。」",
+            "「直感を信じて選んだ扉の先に、やさしい光が待っています。」",
+            "「月の満ち欠けのように、心にも休息と充電のリズムが必要です。」"
+        ];
+
+        const msgBtn = document.getElementById('star-message-btn');
+        const msgText = document.getElementById('star-message-text');
+
+        msgBtn.addEventListener('click', () => {
+            if (isSoundPlaying && synth) {
+                synth.triggerAttackRelease('C6', '4n');
+            }
+            const randomMsg = starMessages[Math.floor(Math.random() * starMessages.length)];
+            msgText.style.opacity = 0;
+            setTimeout(() => {
+                msgText.textContent = randomMsg;
+                msgText.classList.add('text-gold-200');
+                msgText.style.opacity = 1;
+            }, 200);
+        });
+
+
+        // ==========================================
+        // 4. リンククリック時のハンドリング
+        // ==========================================
+        function handlePortalClick(event, siteName, url) {
+            // 仮のハッシュリンク(#)のままの場合は案内モーダルを表示
+            if (url.startsWith('#')) {
+                event.preventDefault();
+                document.getElementById('modal-title').textContent = `『${siteName}』への扉`;
+                const modal = document.getElementById('portal-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('portal-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

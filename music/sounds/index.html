@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRO SOUND LAB | 占星術と周波数の音楽室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Astronomy Engine (ブラウザ上で動く天文計算ライブラリ) -->
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP & Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome (アイコン用) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            display: ['"Cinzel"', 'serif'],
+          },
+          colors: {
+            astro: {
+              bg: '#07090f',
+              card: '#0f1322',
+              cyan: '#00b4d8',
+              cyanGlow: '#48cae4',
+              indigo: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* カスタムスクロールバーと微細なアニメーション */
+    body {
+      background-color: #07090f;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 180, 216, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(79, 70, 229, 0.12) 0%, transparent 45%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    /* ヘッドホンのシアンブルーをイメージした光彩 */
+    .cyan-glow {
+      box-shadow: 0 0 25px rgba(0, 180, 216, 0.25);
+    }
+    .cyan-glow-strong {
+      box-shadow: 0 0 35px rgba(0, 180, 216, 0.45);
+    }
+
+    /* シークバーのカスタマイズ */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #00b4d8;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #48cae4;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* レコード/アバターの緩やかな回転アニメーション */
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .animate-aura {
+      animation: pulseSlow 4s infinite ease-in-out;
+    }
+
+    /* タブスクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-16">
+
+  <!-- カスタムメッセージ通知 (alert()の代替) -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ヘッダーナビゲーション -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#07090f]/80 border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- トップページ（公式HP）へ戻るボタン -->
+      <a href="../index.html" onclick="handleHomeClick(event)" class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/5 hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/50 text-sm font-medium text-slate-200 hover:text-cyan-300 transition-all">
+        <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
+        <span>HOME</span>
+      </a>
+
+      <!-- ブランドタイトル -->
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <h1 class="font-display text-base sm:text-lg tracking-widest text-white font-bold">
+          ASTRO <span class="text-cyan-400">SOUND</span>
+        </h1>
+      </div>
+
+      <!-- 外部リンククイックボタン -->
+      <div class="flex items-center gap-2">
+        <a href="#links-section" class="px-3 py-1.5 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 transition">
+          CD / Streaming
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 space-y-8">
+
+    <!-- 1. 天文計算ステータス＆今日のおすすめバナー (Astronomy Engine連動) -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f1629] via-[#10182e] to-[#0a0f1d] border border-cyan-500/25 p-5 sm:p-7 cyan-glow">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 flex-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-medium">
+            <i class="fa-solid fa-moon"></i>
+            <span id="astro-date-label">今日の天体配置を計算中...</span>
+          </div>
+          <h2 id="astro-headline" class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            宇宙のリズムと共鳴するサウンド
+          </h2>
+          <p id="astro-description" class="text-sm text-slate-300 leading-relaxed">
+            現在の月の満ち欠けと星の配置から、今日のあなたに最適な周波数とBGMを導き出します。
+          </p>
+          <!-- 計算された天体バッジ -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span id="badge-moon-phase" class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">
+              月相: --
+            </span>
+            <span id="badge-sun-sign" class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">
+              太陽: --
+            </span>
+            <span id="badge-moon-sign" class="px-3 py-1 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">
+              月星座: --
+            </span>
+          </div>
+        </div>
+
+        <!-- 今日のおすすめ曲を即再生するボタン -->
+        <div class="w-full md:w-auto flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center gap-3 bg-black/30 p-4 rounded-2xl border border-white/10">
+          <div class="text-left">
+            <span class="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold block">TODAY'S PICKUP</span>
+            <span id="recommended-track-title" class="text-sm font-bold text-white block mt-0.5">読み込み中...</span>
+          </div>
+          <button id="play-recommended-btn" onclick="playRecommended()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-play"></i>
+            <span>今日の1曲を聴く</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. メイン音楽プレイヤーカード -->
+    <section class="rounded-3xl bg-[#0d111e]/90 border border-white/10 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+      <div class="flex flex-col md:flex-row items-center gap-8">
+        
+        <!-- 左側: カテゴリ別ジャケット画像 (未配置時は IMG_6100.png へ戻る) -->
+        <div class="relative group w-48 h-48 sm:w-56 sm:h-56 shrink-0">
+          <!-- 背面のシアン発光オーラ -->
+          <div id="art-aura" class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-cyan-500/40 via-blue-500/20 to-indigo-500/40 blur-xl opacity-60 transition-opacity duration-700"></div>
+          
+          <!-- 画像コンテナ -->
+          <div class="relative w-full h-full rounded-3xl overflow-hidden border-2 border-cyan-400/40 bg-[#090d16] shadow-xl">
+            <img 
+              id="brand-logo-img"
+              src="../images/IMG_6100.png" 
+              alt="Official Brand Logo" 
+              class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+            >
+            <!-- 再生中インジケーターバッジ -->
+            <div id="playing-badge" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-cyan-400/50 text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+              ON AIR
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側: 曲情報＆コントロールパネル -->
+        <div class="flex-1 w-full space-y-5 text-center md:text-left">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-cyan-300 mb-2">
+              <span id="player-category-badge">FREQUENCY</span>
+              <span>•</span>
+              <span id="player-hz-badge">528 Hz</span>
+            </div>
+            <h3 id="player-title" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              528Hz - DNA修復と愛の奇跡
+            </h3>
+            <p id="player-subtitle" class="text-sm text-slate-400 mt-1">
+              心を解きほぐし、深い安らぎと調和をもたらすソルフェジオ周波数
+            </p>
+          </div>
+
+          <!-- シークバー & 時間表示 -->
+          <div class="space-y-1.5">
+            <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" class="w-full">
+            <div class="flex justify-between text-xs font-mono text-slate-400">
+              <span id="current-time">0:00</span>
+              <span id="duration-time">03:30</span>
+            </div>
+          </div>
+
+          <!-- 再生コントロールボタン群 -->
+          <div class="flex flex-wrap items-center justify-center md:justify-between gap-4 pt-1">
+            <div class="flex items-center gap-4 sm:gap-6">
+              <!-- 再生モード切替ボタン (1曲ループ / カテゴリ連続再生) -->
+              <button id="loop-btn" onclick="toggleLoop()" title="1曲ループ / カテゴリ連続再生を切替" class="px-3.5 py-2.5 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold">
+                <i id="loop-icon" class="fa-solid fa-repeat text-sm"></i>
+                <span id="loop-label">1曲ループ</span>
+              </button>
+
+              <!-- 前の曲 -->
+              <button onclick="prevTrack()" title="前の曲" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition cursor-pointer">
+                <i class="fa-solid fa-backward-step text-lg"></i>
+              </button>
+
+              <!-- 再生 / 一時停止 メインボタン -->
+              <button id="play-pause-btn" onclick="togglePlay()" class="w-16 h-16 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white flex items-center justify-center shadow-lg cyan-glow-strong transition-transform active:scale-95 cursor-pointer">
+                <i id="play-pause-icon" class="fa-solid fa-play text-2xl ml-1"></i>
+              </button>
+
+              <!-- 次の曲 -->
+              <button onclick="nextTrack()" title="次の曲" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition cursor-pointer">
+                <i class="fa-solid fa-forward-step text-lg"></i>
+              </button>
+            </div>
+
+            <!-- 音量調整 -->
+            <div class="flex items-center gap-2.5 bg-white/5 px-3.5 py-2 rounded-2xl border border-white/10">
+              <button onclick="toggleMute()" class="text-slate-300 hover:text-cyan-300">
+                <i id="volume-icon" class="fa-solid fa-volume-high text-sm"></i>
+              </button>
+              <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.8" class="w-20 sm:w-24">
+            </div>
+          </div>
+
+          <!-- 音源モード通知 (R2 MP3未設定時はテストシンセ音が鳴る案内) -->
+          <div id="audio-source-status" class="text-[11px] text-slate-400 flex items-center justify-center md:justify-start gap-1.5">
+            <i class="fa-solid fa-circle-info text-cyan-400"></i>
+            <span>現在プレビュー用シンセ音源モードです（R2のMP3 URLを設定すると自動で切り替わります）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. カテゴリー切り替えタブ & トラックリスト -->
+    <section class="space-y-5">
+      <!-- カテゴリータブ -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="switchCategory('favorites')" id="tab-favorites" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+            <i class="fa-solid fa-heart mr-1.5"></i>お気に入り (7)
+          </button>
+          <button onclick="switchCategory('seasons')" id="tab-seasons" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+            <i class="fa-solid fa-snowflake mr-1.5"></i>季節の曲 (6)
+          </button>
+          <button onclick="switchCategory('frequency')" id="tab-frequency" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer">
+            <i class="fa-solid fa-wave-square mr-1.5"></i>周波数 (6)
+          </button>
+          <button onclick="switchCategory('newmoon')" id="tab-newmoon" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+            <i class="fa-solid fa-circle mr-1.5 text-[10px]"></i>12星座の新月 (12)
+          </button>
+          <button onclick="switchCategory('fullmoon')" id="tab-fullmoon" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+            <i class="fa-solid fa-moon mr-1.5"></i>12星座の満月 (12)
+          </button>
+          <button onclick="switchCategory('zodiac')" id="tab-zodiac" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+            <i class="fa-solid fa-star-and-crescent mr-1.5"></i>12星座別BGM (12)
+          </button>
+        </div>
+
+        <!-- 表示中カテゴリの連続再生ボタン -->
+        <button onclick="playCategoryAll()" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition cursor-pointer">
+          <i class="fa-solid fa-list-ol"></i>
+          <span>このカテゴリを全部再生</span>
+        </button>
+      </div>
+
+      <!-- 曲一覧グリッド -->
+      <div id="track-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <!-- JavaScriptで動的に生成されます -->
+      </div>
+    </section>
+
+    <!-- 4. サブスク配信 (TuneCore / YouTube / Spotify) & オリジナルCD販売 (BASE) -->
+    <section id="links-section" class="pt-4">
+      <div class="rounded-3xl bg-[#0d111e] border border-white/10 p-6 sm:p-8 space-y-6">
+        <div class="text-center max-w-xl mx-auto space-y-2">
+          <h3 class="text-lg sm:text-xl font-bold text-white">フルバージョン・各種配信＆オリジナルCD</h3>
+          <p class="text-xs sm:text-sm text-slate-400">
+            各音楽配信サービスでのストリーミング再生や、高音質マスタリング版オリジナルCDのお求めはこちらから。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- BASE (オリジナルCD販売) -->
+          <a href="https://nerolikobeya.base.shop/" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 hover:from-cyan-500/30 hover:to-blue-600/30 border border-cyan-400/40 transition-all">
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-compact-disc text-xl"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300 block">OFFICIAL SHOP</span>
+              <span class="text-sm font-bold text-white block">オリジナルCD (BASE)・・・準備中・・・</span>
+            </div>
+          </a>
+
+          <!-- TuneCore (各種サブスクまとめ) -->
+          <a href="https://www.tunecore.co.jp/artists/Ihane?artistPagePath=Ihane&lang=en
+" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-music text-lg"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">ALL STREAMING</span>
+              <span class="text-sm font-bold text-white block">TuneCore 配信一覧</span>
+            </div>
+          </a>
+
+          <!-- Spotify -->
+          <a href="https://open.spotify.com/artist/1Q9TuA2uOfSGU4jkSPyj3G?si=q83c2nNvRS2R2Kqa7Xfr8w&utm_source=copy-link
+" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <i class="fa-brands fa-spotify text-xl"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">LISTEN ON</span>
+              <span class="text-sm font-bold text-white block">Spotify</span>
+            </div>
+          </a>
+
+          <!-- YouTube -->
+          <a href="https://www.youtube.com/@luck_vibes_ihane
+" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+            <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <i class="fa-brands fa-youtube text-xl"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">CHANNEL</span>
+              <span class="text-sm font-bold text-white block">YouTube</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. フッター（公式トップページへ戻る & ページ上部へ戻るボタン） -->
+    <footer class="pt-6 pb-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <a href="../index.html" onclick="handleHomeClick(event)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/50 text-sm font-bold text-slate-200 hover:text-cyan-300 transition-all group">
+        <i class="fa-solid fa-house text-xs text-cyan-400"></i>
+        <span>公式ホームページ（HOME）へ戻る</span>
+      </a>
+
+      <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-400 hover:text-white transition-all cursor-pointer">
+        <i class="fa-solid fa-arrow-up"></i>
+        <span>ページの一番上へ</span>
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- 実際のMP3再生用オーディオ要素 -->
+  <audio id="audio-player" preload="metadata" loop></audio>
+
+  <script>
+    // =========================================================================
+    // 1. 音源データ設定 (Cloudflare R2 公開URL)
+    // =========================================================================
+    const R2_BASE_URL = 'https://pub-013967683ac049aca6ecc570c5809aff.r2.dev';
+
+    // カテゴリごとのジャケット画像 (未配置のカテゴリは共通画像へ自動フォールバック)
+    const DEFAULT_COVER_IMAGE = '../images/IMG_6100.png';
+    const CATEGORY_IMAGES = {
+      favorites: '../../images/favorites.png',
+      seasons: '../../images/seasons.png',
+      frequency: '../../images/frequency.png',
+      newmoon: '../../images/newmoon.png',
+      fullmoon: '../../images/fullmoon.png',
+      zodiac: '../../images/zodiac.png'
+    };
+
+    const TRACK_DATA = [
+      // --- お気に入り (7曲: チューニング表記なし) ---
+      { id: 'fav-01', category: 'favorites', tag: 'FAV 01', hz: null, title: 'ああ、世界が終わる', desc: '風の時代、冥王星水瓶座の時代の大変革の中で出たため息のような歌。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-01.mp3` },
+      { id: 'fav-02', category: 'favorites', tag: 'FAV 02', hz: null, title: '天狼の物語', desc: '奈良の古墳を見ているとふとこう思いました。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-02.mp3` },
+      { id: 'fav-03', category: 'favorites', tag: 'FAV 03', hz: null, title: 'しいふいそんぞん', desc: '夢の中でで流れていた言葉を歌にしました。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-03.mp3` },
+      { id: 'fav-04', category: 'favorites', tag: 'FAV 04', hz: null, title: '新しい時代へ-１５年先の未来-', desc: '2025年から15年先の未来予測を行った時の歌です。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-04.mp3` },
+      { id: 'fav-05', category: 'favorites', tag: 'FAV 05', hz: null, title: '霧の後で', desc: '水星逆行の時に聞いて前向きになれる曲を作りました。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-05.mp3` },
+      { id: 'fav-06', category: 'favorites', tag: 'FAV 06', hz: null, title: 'Celestial Ascent', desc: '3月6日のサビアンシンボルより、曲の盛り上がり共に前向きになる、なんとなくいい曲でした。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-06.mp3` },
+      { id: 'fav-07', category: 'favorites', tag: 'FAV 07', hz: null, title: 'アップデートする地球', desc: '歌詞の内容が未来予測とリンクしていました。', duration: '--:--', url: `${R2_BASE_URL}/favorites/fav-07.mp3` },
+
+      // --- 季節の曲 (6曲) ---
+      { id: 'season-01', category: 'seasons', tag: 'SEASON 01', hz: null, title: 'Cosmic Solstice Heart', desc: '冬至と星々の静けさに寄り添うウィンターソング', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-01.mp3` },
+      { id: 'season-02', category: 'seasons', tag: 'SEASON 02', hz: null, title: 'クリスマスの夜に', desc: 'ドラゴンヘッドが巡ってきた20年ぶりの奇跡のクリスマスメロディ', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-02.mp3` },
+      { id: 'season-03', category: 'seasons', tag: 'SEASON 03', hz: null, title: '雪が降れば', desc: '音を吸い込む雪景色と静かな余韻のウィンターBGM', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-03.mp3` },
+      { id: 'season-04', category: 'seasons', tag: 'SEASON 04', hz: null, title: 'Holy Night', desc: '澄み渡る冬の夜空を見上げる聖夜のサウンド', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-04.mp3` },
+      { id: 'season-05', category: 'seasons', tag: 'SEASON 05', hz: null, title: 'Gloria, Peace Upon the Earth', desc: '穏やかな祈りと祝福が広がるホリデーナンバー', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-05.mp3` },
+      { id: 'season-06', category: 'seasons', tag: 'SEASON 06', hz: null, title: 'Beyond Your Window', desc: '琴の和の音色とクリスマスを掛け合わせたおしゃれなクリスマスジャズ', duration: '--:--', url: `${R2_BASE_URL}/seasons/season-06.mp3` },
+
+      // --- 周波数ヒーリング (6曲) ---
+      { id: 'freq-432', category: 'frequency', tag: '432 Hz', hz: 432, title: '432Hz - 宇宙の自然な調和と深いリラクゼーション', desc: '自然界の摂理と共鳴し、思考のノイズを静める癒しの響き', duration: '--:--', url: `${R2_BASE_URL}/frequency/432hz.mp3` },
+      { id: 'freq-528', category: 'frequency', tag: '528 Hz', hz: 528, title: '528Hz - DNA修復と愛・奇跡のソルフェジオ', desc: '心を解きほぐし、前向きなエネルギーと調和をもたらす周波数', duration: '--:--', url: `${R2_BASE_URL}/frequency/528hz.mp3` },
+      { id: 'freq-741', category: 'frequency', tag: '741 Hz', hz: 741, title: '741Hz - 表現力の解放とクリアリング', desc: '滞った思考や感情を洗い流し、澄んだ直感を開く周波数', duration: '--:--', url: `${R2_BASE_URL}/frequency/741hz.mp3` },
+      { id: 'freq-783', category: 'frequency', tag: '783 Hz', hz: 783, title: '783Hz - シューマン共振・地球との同調', desc: '地球の鼓動とリズムを合わせ、深い安心感へ導く響き', duration: '--:--', url: `${R2_BASE_URL}/frequency/783hz.mp3` },
+      { id: 'freq-852', category: 'frequency', tag: '852 Hz', hz: 852, title: '852Hz - 直感の覚醒と内なる秩序', desc: '迷いを晴らし、本質を見抜く静かな明晰さをもたらす音', duration: '--:--', url: `${R2_BASE_URL}/frequency/852hz.mp3` },
+      { id: 'freq-963', category: 'frequency', tag: '963 Hz', hz: 963, title: '963Hz - 高次元との繋がりと直感の目覚め', desc: '松果体を活性化し、静寂の中で研ぎ澄まされた感覚を開く音', duration: '--:--', url: `${R2_BASE_URL}/frequency/963hz.mp3` },
+
+      // --- 12星座の新月 (12曲) ---
+      { id: 'newmoon-aries', category: 'newmoon', tag: '🌑 牡羊座の新月', hz: 528, title: '牡羊座の新月 - 新たな魂の衝動とスタートの種まき', desc: '12星座の始まり。純粋な直感で新しい扉を開く新月の音', duration: '--:--', url: `${R2_BASE_URL}/new-moon/aries.mp3` },
+      { id: 'newmoon-taurus', category: 'newmoon', tag: '🌑 牡牛座の新月', hz: 432, title: '牡牛座の新月 - 豊かさと心地よい現実の土台づくり', desc: '五感を満たし、確かな豊かさを引き寄せるグラウンディング音', duration: '--:--', url: `${R2_BASE_URL}/new-moon/taurus.mp3` },
+      { id: 'newmoon-gemini', category: 'newmoon', tag: '🌑 双子座の新月', hz: 528, title: '双子座の新月 - 新しい風とインスピレーションの芽吹き', desc: '好奇心を解き放ち、軽やかな言葉と出会いを呼ぶ新月の旋律', duration: '--:--', url: `${R2_BASE_URL}/new-moon/gemini.mp3` },
+      { id: 'newmoon-cancer', category: 'newmoon', tag: '🌑 蟹座の新月', hz: 432, title: '蟹座の新月 - 心の聖域と深い愛を育む静寂', desc: '自分の本音に寄り添い、安心感で心を満たす月のゆりかご', duration: '--:--', url: `${R2_BASE_URL}/new-moon/cancer.mp3` },
+      { id: 'newmoon-leo', category: 'newmoon', tag: '🌑 獅子座の新月', hz: 528, title: '獅子座の新月 - 内なる輝きと創造の意図を放つ', desc: '「私はこう生きる」という純粋な情熱に火を灯すサウンド', duration: '--:--', url: `${R2_BASE_URL}/new-moon/leo.mp3` },
+      { id: 'newmoon-virgo', category: 'newmoon', tag: '🌑 乙女座の新月', hz: 741, title: '乙女座の新月 - 心身のリセットと美しい調和の始まり', desc: '不要なノイズを整え、澄み渡る日常へとチューニングする音', duration: '--:--', url: `${R2_BASE_URL}/new-moon/virgo.mp3` },
+      { id: 'newmoon-libra', category: 'newmoon', tag: '🌑 天秤座の新月', hz: 432, title: '天秤座の新月 - 理想の調和と美しいご縁の種まき', desc: '自分と他者のバランスを整え、優雅な未来を描く新月の調べ', duration: '--:--', url: `${R2_BASE_URL}/new-moon/libra.mp3` },
+      { id: 'newmoon-scorpio', category: 'newmoon', tag: '🌑 蠍座の新月', hz: 963, title: '蠍座の新月 - 深淵からの再生と魂の変容', desc: '心の奥底にある真の願いと繋がり、静かに生まれ変わる音', duration: '--:--', url: `${R2_BASE_URL}/new-moon/scorpio.mp3` },
+      { id: 'newmoon-sagittarius', category: 'newmoon', tag: '🌑 射手座の新月', hz: 528, title: '射手座の新月 - 未知なる理想へ矢を放つ冒険の始まり', desc: '心の制限を外し、遠く高いビジョンへと意識を広げる響き', duration: '--:--', url: `${R2_BASE_URL}/new-moon/sagittarius.mp3` },
+      { id: 'newmoon-capricorn', category: 'newmoon', tag: '🌑 山羊座の新月', hz: 783, title: '山羊座の新月 - 揺るぎない意志と未来への誓い', desc: '確かな一歩を踏み出すための静かで力強いグラウンディング', duration: '--:--', url: `${R2_BASE_URL}/new-moon/capricorn.mp3` },
+      { id: 'newmoon-aquarius', category: 'newmoon', tag: '🌑 水瓶座の新月', hz: 963, title: '水瓶座の新月 - 枠を超える自由と未来へのアップデート', desc: '常識を軽やかに手放し、新しい時代の波に乗る周波数', duration: '--:--', url: `${R2_BASE_URL}/new-moon/aquarius.mp3` },
+      { id: 'newmoon-pisces', category: 'newmoon', tag: '🌑 魚座の新月', hz: 432, title: '魚座の新月 - すべてを委ね、宇宙の夢と溶け合う浄化', desc: '12星座の締めくくり。過去を優しく溶かし新しいサイクルへ', duration: '--:--', url: `${R2_BASE_URL}/new-moon/pisces.mp3` },
+
+      // --- 12星座の満月 (12曲) ---
+      { id: 'fullmoon-aries', category: 'fullmoon', tag: '🌕 牡羊座の満月', hz: 963, title: '牡羊座の満月 - 迷いを焼き尽くす情熱の解放', desc: 'ためらいを手放し、本来の自分の力を認め讃える満月の光', duration: '--:--', url: `${R2_BASE_URL}/full-moon/aries.mp3` },
+      { id: 'fullmoon-taurus', category: 'fullmoon', tag: '🌕 牡牛座の満月', hz: 432, title: '牡牛座の満月 - 満ち足りた豊かさへの感謝と祝福', desc: 'すでにある愛と豊かさを五感で味わい、執着を手放す音', duration: '--:--', url: `${R2_BASE_URL}/full-moon/taurus.mp3` },
+      { id: 'fullmoon-gemini', category: 'fullmoon', tag: '🌕 双子座の満月', hz: 852, title: '双子座の満月 - 思考のノイズを澄み渡らせる風の浄化', desc: '溢れる情報を静め、本当に大切な直感だけを残すクリスタル音', duration: '--:--', url: `${R2_BASE_URL}/full-moon/gemini.mp3` },
+      { id: 'fullmoon-cancer', category: 'fullmoon', tag: '🌕 蟹座の満月', hz: 432, title: '蟹座の満月 - 感情の海を癒やし、深い安堵に包まれる', desc: '月のホームグラウンドで心の傷を優しく洗い流す満月の夜想曲', duration: '--:--', url: `${R2_BASE_URL}/full-moon/cancer.mp3` },
+      { id: 'fullmoon-leo', category: 'fullmoon', tag: '🌕 獅子座の満月', hz: 528, title: '獅子座の満月 - ありのままの自分を祝福する黄金の輝き', desc: '他人の目を気にせず、自分の魂の輝きを解放するサウンド', duration: '--:--', url: `${R2_BASE_URL}/full-moon/leo.mp3` },
+      { id: 'fullmoon-virgo', category: 'fullmoon', tag: '🌕 乙女座の満月', hz: 741, title: '乙女座の満月 - 完璧主義を手放す心身のデトックス', desc: '張り詰めた糸を緩め、ありのままの自分を受け入れる浄化の音', duration: '--:--', url: `${R2_BASE_URL}/full-moon/virgo.mp3` },
+      { id: 'fullmoon-libra', category: 'fullmoon', tag: '🌕 天秤座の満月', hz: 432, title: '天秤座の満月 - 関係性の調和と愛のバランスを取り戻す', desc: '無理な合わせすぎを手放し、心地よい調和へ還る満月の響き', duration: '--:--', url: `${R2_BASE_URL}/full-moon/libra.mp3` },
+      { id: 'fullmoon-scorpio', category: 'fullmoon', tag: '🌕 蠍座の満月', hz: 963, title: '蠍座の満月 - 古い殻を脱ぎ捨てる深い覚醒と解放', desc: '心の奥に溜め込んだ感情を光へと還す神秘の共鳴サウンド', duration: '--:--', url: `${R2_BASE_URL}/full-moon/scorpio.mp3` },
+      { id: 'fullmoon-sagittarius', category: 'fullmoon', tag: '🌕 射手座の満月', hz: 963, title: '射手座の満月 - 魂の自由を取り戻す高次元の解放', desc: '小さな悩みを手放し、大空へ羽ばたくような開放感の響き', duration: '--:--', url: `${R2_BASE_URL}/full-moon/sagittarius.mp3` },
+      { id: 'fullmoon-capricorn', category: 'fullmoon', tag: '🌕 山羊座の満月', hz: 783, title: '山羊座の満月 - 頑張りすぎた心を労い、重荷を下ろす', desc: 'これまでの歩みを讃え、深い休息と安心感に身を委ねる音', duration: '--:--', url: `${R2_BASE_URL}/full-moon/capricorn.mp3` },
+      { id: 'fullmoon-aquarius', category: 'fullmoon', tag: '🌕 水瓶座の満月', hz: 963, title: '水瓶座の満月 - 過去の縛りを解き放つ未来へのクリアリング', desc: '古い価値観を宇宙へ還し、軽やかな自分へと目覚める周波数', duration: '--:--', url: `${R2_BASE_URL}/full-moon/aquarius.mp3` },
+      { id: 'fullmoon-pisces', category: 'fullmoon', tag: '🌕 魚座の満月', hz: 432, title: '魚座の満月 - すべてを許し、愛の海へ溶ける究極の浄化', desc: '言葉にならない感情を優しく包み込み、深い眠りへ誘う音色', duration: '--:--', url: `${R2_BASE_URL}/full-moon/pisces.mp3` },
+
+      // --- 12星座別BGM (12曲) ---
+      { id: 'zodiac-aries', category: 'zodiac', tag: '♈ 牡羊座', hz: 528, title: '牡羊座のBGM - 始まりを告げる情熱のスパーク', desc: '直感と行動力を呼び覚ますフレッシュなアンビエント', duration: '--:--', url: `${R2_BASE_URL}/zodiac/aries.mp3` },
+      { id: 'zodiac-taurus', category: 'zodiac', tag: '♉ 牡牛座', hz: 432, title: '牡牛座のBGM - 大地の豊かさと五感の安らぎ', desc: '心地よい温もりに包まれ、自分自身を満たす穏やかな音色', duration: '--:--', url: `${R2_BASE_URL}/zodiac/taurus.mp3` },
+      { id: 'zodiac-gemini', category: 'zodiac', tag: '♊ 双子座', hz: 528, title: '双子座のBGM - 風のように軽やかな知性と好奇心', desc: '思考をクリアにし、新しいインスピレーションを運ぶ旋律', duration: '--:--', url: `${R2_BASE_URL}/zodiac/gemini.mp3` },
+      { id: 'zodiac-cancer', category: 'zodiac', tag: '♋ 蟹座', hz: 432, title: '蟹座のBGM - 月のゆりかごと優しい感情の海', desc: '心の安全基地に戻り、深い愛情と安心感に浸るサウンド', duration: '--:--', url: `${R2_BASE_URL}/zodiac/cancer.mp3` },
+      { id: 'zodiac-leo', category: 'zodiac', tag: '♌ 獅子座', hz: 528, title: '獅子座のBGM - 内なる太陽の輝きと創造の喜び', desc: '自分らしさを堂々と表現するための温かく力強い響き', duration: '--:--', url: `${R2_BASE_URL}/zodiac/leo.mp3` },
+      { id: 'zodiac-virgo', category: 'zodiac', tag: '♍ 乙女座', hz: 741, title: '乙女座のBGM - 繊細な調和と静かな森の浄化', desc: '乱れたリズムを丁寧に整え、澄み渡る集中力をもたらす音', duration: '--:--', url: `${R2_BASE_URL}/zodiac/virgo.mp3` },
+      { id: 'zodiac-libra', category: 'zodiac', tag: '♎ 天秤座', hz: 432, title: '天秤座のBGM - 美しい均衡と優雅な風のハーモニー', desc: '心と人間関係のバランスを優雅に整える透明感ある旋律', duration: '--:--', url: `${R2_BASE_URL}/zodiac/libra.mp3` },
+      { id: 'zodiac-scorpio', category: 'zodiac', tag: '♏ 蠍座', hz: 963, title: '蠍座のBGM - 深淵なる変容と魂の再生', desc: '心の奥底にある真実と向き合い、静かに生まれ変わる音', duration: '--:--', url: `${R2_BASE_URL}/zodiac/scorpio.mp3` },
+      { id: 'zodiac-sagittarius', category: 'zodiac', tag: '♐ 射手座', hz: 528, title: '射手座のBGM - 未知なる地平を目指す自由な星旅', desc: '視野を広げ、遠く高い理想へと心を解き放つサウンド', duration: '--:--', url: `${R2_BASE_URL}/zodiac/sagittarius.mp3` },
+      { id: 'zodiac-capricorn', category: 'zodiac', tag: '♑ 山羊座', hz: 783, title: '山羊座のBGM - 静寂の山頂と揺るぎない意志', desc: '確かな歩みを支え、深い静けさの中で力を蓄える重厚な響き', duration: '--:--', url: `${R2_BASE_URL}/zodiac/capricorn.mp3` },
+      { id: 'zodiac-aquarius', category: 'zodiac', tag: '♒ 水瓶座', hz: 852, title: '水瓶座のBGM - 未来を照らす星の周波数と解放', desc: '既存の枠を超え、自由な発想と宇宙意識に繋がる電子音', duration: '--:--', url: `${R2_BASE_URL}/zodiac/aquarius.mp3` },
+      { id: 'zodiac-pisces', category: 'zodiac', tag: '♓ 魚座', hz: 432, title: '魚座のBGM - すべてを溶かす夢と無条件の癒し', desc: '境界線を優しく溶かし、深い睡眠と浄化へ誘う幻想曲', duration: '--:--', url: `${R2_BASE_URL}/zodiac/pisces.mp3` }
+    ];
+
+    const ZODIAC_NAMES = [
+      { id: 'aries', name: '牡羊座', symbol: '♈' },
+      { id: 'taurus', name: '牡牛座', symbol: '♉' },
+      { id: 'gemini', name: '双子座', symbol: '♊' },
+      { id: 'cancer', name: '蟹座', symbol: '♋' },
+      { id: 'leo', name: '獅子座', symbol: '♌' },
+      { id: 'virgo', name: '乙女座', symbol: '♍' },
+      { id: 'libra', name: '天秤座', symbol: '♎' },
+      { id: 'scorpio', name: '蠍座', symbol: '♏' },
+      { id: 'sagittarius', name: '射手座', symbol: '♐' },
+      { id: 'capricorn', name: '山羊座', symbol: '♑' },
+      { id: 'aquarius', name: '水瓶座', symbol: '♒' },
+      { id: 'pisces', name: '魚座', symbol: '♓' }
+    ];
+
+    // =========================================================================
+    // 2. アプリ状態管理
+    // =========================================================================
+    let currentCategory = 'frequency';
+    let currentTrack = TRACK_DATA.find(t => t.id === 'freq-528'); // 初期選択: 528Hz
+    let recommendedTrack = TRACK_DATA.find(t => t.id === 'freq-528');
+    let isPlaying = false;
+    // 'single-loop': 1曲ループ / 'category-all': カテゴリ内を順番に連続再生
+    let playMode = 'single-loop';
+
+    // テスト用 Web Audio API シンセサイザー (R2のMP3 URLが空の時に動作)
+    let audioCtx = null;
+    let synthOsc1 = null;
+    let synthOsc2 = null;
+    let synthGain = null;
+    let synthTimer = null;
+    let synthElapsed = 0;
+    const SYNTH_DURATION = 210; // 3分30秒の仮想尺
+
+    const audioEl = document.getElementById('audio-player');
+
+    // =========================================================================
+    // 3. Astronomy Engine によるリアルタイム天文計算
+    // =========================================================================
+    function initAstrology() {
+      try {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+        document.getElementById('astro-date-label').textContent = `${dateStr} の天体配置`;
+
+        if (typeof Astronomy === 'undefined') {
+          throw new Error('Astronomy library not loaded');
+        }
+
+        // 1. 月の位相角 (0°=新月, 90°=上弦, 180°=満月, 270°=下弦)
+        const phaseAngle = Astronomy.MoonPhase(now);
+        const illum = Astronomy.Illumination(Astronomy.Body.Moon, now);
+        const moonPercent = Math.round(illum.phase_fraction * 100);
+
+        // 2. 太陽と月の黄経から星座を算出
+        const sunEcl = Astronomy.SunPosition(now);
+        const sunSignIndex = Math.floor(sunEcl.elon / 30) % 12;
+        const sunSign = ZODIAC_NAMES[sunSignIndex];
+
+        const moonVec = Astronomy.GeoMoon(now);
+        const moonEcl = Astronomy.Ecliptic(moonVec);
+        const moonSignIndex = Math.floor(moonEcl.elon / 30) % 12;
+        const moonSign = ZODIAC_NAMES[moonSignIndex];
+
+        // 月相の判定とおすすめ曲の決定
+        let phaseLabel = '';
+        let headline = '';
+        let desc = '';
+        let targetTrackId = '';
+
+        if (phaseAngle < 22.5 || phaseAngle >= 337.5) {
+          phaseLabel = `🌑 ${moonSign.name}の新月期 (輝面比 ${moonPercent}%)`;
+          headline = `${moonSign.symbol} ${moonSign.name}の新月 — 意図を定め、新しいサイクルを始める日`;
+          desc = `月が${moonSign.name}で新月を迎える特別なタイミングです。${moonSign.name}のテーマに共鳴する新月サウンドで願いの種をまきましょう。`;
+          targetTrackId = `newmoon-${moonSign.id}`;
+        } else if (phaseAngle >= 157.5 && phaseAngle < 202.5) {
+          phaseLabel = `🌕 ${moonSign.name}の満月期 (輝面比 ${moonPercent}%)`;
+          headline = `${moonSign.symbol} ${moonSign.name}の満月 — 感謝とともに不要なものを手放す日`;
+          desc = `月が${moonSign.name}で満ちるパワフルな夜。${moonSign.name}の満月音源で心身を深く浄化し、エネルギーを整えましょう。`;
+          targetTrackId = `fullmoon-${moonSign.id}`;
+        } else if (phaseAngle >= 22.5 && phaseAngle < 157.5) {
+          phaseLabel = `🌓 満ちていく月 (輝面比 ${moonPercent}%)`;
+          headline = `月は「${moonSign.name}」を運行中 — 成長と吸収のリズム`;
+          desc = `感情や直感を司る月が${moonSign.name}に滞在しています。今日の星回りに共鳴する「${moonSign.name}のBGM」がおすすめです。`;
+          targetTrackId = `zodiac-${moonSign.id}`;
+        } else {
+          phaseLabel = `🌗 欠けていく月 (輝面比 ${moonPercent}%)`;
+          headline = `月は「${moonSign.name}」を運行中 — 休息と内省のリズム`;
+          desc = `次の新月に向けて心身を緩める時期。月が滞在する「${moonSign.name}のBGM」で穏やかな時間を過ごしましょう。`;
+          targetTrackId = `zodiac-${moonSign.id}`;
+        }
+
+        document.getElementById('badge-moon-phase').textContent = phaseLabel;
+        document.getElementById('badge-sun-sign').textContent = `☀️ 太陽: ${sunSign.symbol} ${sunSign.name}`;
+        document.getElementById('badge-moon-sign').textContent = `🌙 月星座: ${moonSign.symbol} ${moonSign.name}`;
+        document.getElementById('astro-headline').textContent = headline;
+        document.getElementById('astro-description').textContent = desc;
+
+        const found = TRACK_DATA.find(t => t.id === targetTrackId);
+        if (found) {
+          recommendedTrack = found;
+          document.getElementById('recommended-track-title').textContent = found.title;
+        }
+      } catch (e) {
+        console.warn('天体計算フォールバック:', e);
+        document.getElementById('badge-moon-phase').textContent = '🌙 ルナ・ハーモニー';
+        document.getElementById('recommended-track-title').textContent = recommendedTrack.title;
+      }
+    }
+
+    function playRecommended() {
+      selectTrack(recommendedTrack.id, true);
+      showToast(`今日のおすすめ「${recommendedTrack.tag}」を再生します`);
+    }
+
+    // =========================================================================
+    // 4. プレイリストUI描画とカテゴリー切り替え
+    // =========================================================================
+    function switchCategory(cat) {
+      currentCategory = cat;
+      
+      // タブの見た目更新
+      document.querySelectorAll('.category-tab').forEach(btn => {
+        btn.className = 'category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`tab-${cat}`);
+      if (activeBtn) {
+        activeBtn.className = 'category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer';
+      }
+
+      renderTrackList();
+    }
+
+    function renderTrackList() {
+      const container = document.getElementById('track-list-container');
+      const filtered = TRACK_DATA.filter(t => t.category === currentCategory);
+
+      container.innerHTML = filtered.map(track => {
+        const isSelected = track.id === currentTrack.id;
+        return `
+          <div id="${track.id}" onclick="selectTrack('${track.id}', true)" 
+               class="group relative p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3 scroll-mt-24
+               ${isSelected 
+                 ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/10 border-cyan-400/60 shadow-lg shadow-cyan-500/10' 
+                 : 'bg-[#0d111e] hover:bg-[#13192c] border-white/10 hover:border-cyan-500/30'}">
+            
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isSelected ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-cyan-300'}">
+                ${track.tag}
+              </span>
+              <span class="text-xs font-mono text-slate-400">${track.duration}</span>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-bold text-white group-hover:text-cyan-200 transition-colors line-clamp-1">
+                ${track.title}
+              </h4>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                ${track.desc}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-white/5 text-[11px]">
+              <span class="text-slate-500">${track.hz ? `${track.hz}Hz チューニング` : ''}</span>
+              <span class="${isSelected && isPlaying ? 'text-cyan-400 font-bold' : 'text-slate-400 group-hover:text-cyan-300'} flex items-center gap-1">
+                <i class="fa-solid ${isSelected && isPlaying ? 'fa-volume-high animate-pulse' : 'fa-play'}"></i>
+                ${isSelected && isPlaying ? '再生中' : '再生'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. 音楽プレイヤー制御 (R2 MP3 & フォールバックシンセ両対応)
+    // =========================================================================
+    // カテゴリに応じたジャケット画像へ切り替える
+    function updateCoverImage(category) {
+      const imgEl = document.getElementById('brand-logo-img');
+      if (!imgEl) return;
+
+      const fallbackSvg = 'https://placehold.co/600x600/0b132b/00b4d8?text=ASTRO+SOUND%0A(IMG_6100.png)';
+      const targetSrc = CATEGORY_IMAGES[category] || DEFAULT_COVER_IMAGE;
+
+      // 画像が見つからない時は共通画像 → プレースホルダーの順で戻す
+      imgEl.onerror = () => {
+        if (imgEl.dataset.fallbackStep !== 'default') {
+          imgEl.dataset.fallbackStep = 'default';
+          imgEl.src = DEFAULT_COVER_IMAGE;
+        } else {
+          imgEl.onerror = null;
+          imgEl.src = fallbackSvg;
+        }
+      };
+
+      imgEl.dataset.fallbackStep = (targetSrc === DEFAULT_COVER_IMAGE) ? 'default' : 'category';
+      imgEl.src = targetSrc;
+    }
+
+    function selectTrack(trackId, autoPlay = false) {
+      const found = TRACK_DATA.find(t => t.id === trackId);
+      if (!found) return;
+
+      stopSynth();
+      audioEl.pause();
+      synthElapsed = 0;
+
+      currentTrack = found;
+      updateCoverImage(found.category);
+
+      // UI情報更新
+      const catNames = { favorites: 'FAVORITES', seasons: 'SEASONS', frequency: 'FREQUENCY', newmoon: 'NEW MOON', fullmoon: 'FULL MOON', zodiac: 'ZODIAC BGM' };
+      document.getElementById('player-category-badge').textContent = catNames[found.category] || 'SOUND';
+      document.getElementById('player-hz-badge').textContent = found.tag;
+      document.getElementById('player-title').textContent = found.title;
+      document.getElementById('player-subtitle').textContent = found.desc;
+      document.getElementById('duration-time').textContent = found.duration;
+      document.getElementById('current-time').textContent = '0:00';
+      document.getElementById('seek-bar').value = 0;
+
+      // R2のURLが設定されているか判定
+      const statusEl = document.getElementById('audio-source-status');
+      if (found.url && found.url.trim() !== '') {
+        audioEl.src = found.url;
+        statusEl.innerHTML = `<i class="fa-solid fa-cloud text-cyan-400"></i><span>Cloudflare R2 高音質ストリーミング接続中</span>`;
+      } else {
+        audioEl.removeAttribute('src');
+        statusEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i><span>プレビュー音源モード（${found.hz || 432}Hzの純正サイン波アンビエントを生成中）</span>`;
+      }
+
+      if (autoPlay) {
+        startPlayback();
+      } else {
+        isPlaying = false;
+        updatePlayUI();
+      }
+
+      renderTrackList();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      isPlaying = true;
+      updatePlayUI();
+      renderTrackList();
+
+      if (currentTrack.url && currentTrack.url.trim() !== '') {
+        // 本番用: Cloudflare R2 の MP3 を再生
+        audioEl.play().catch(err => {
+          console.error('再生エラー:', err);
+          showToast('音源の読み込みに失敗しました。URLとCORS設定を確認してください。');
+          isPlaying = false;
+          updatePlayUI();
+        });
+      } else {
+        // テスト用: 指定された周波数で心地よい倍音シンセを鳴らす
+        startSynth(currentTrack.hz || 432);
+      }
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      updatePlayUI();
+      renderTrackList();
+
+      if (currentTrack.url && currentTrack.url.trim() !== '') {
+        audioEl.pause();
+      } else {
+        stopSynth();
+      }
+    }
+
+    // ブラウザ内蔵シンセサイザー (URL未設定時の動作確認用)
+    function startSynth(freq) {
+      stopSynth();
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const vol = parseFloat(document.getElementById('volume-bar').value) * 0.18;
+      synthGain = audioCtx.createGain();
+      synthGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      synthGain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), audioCtx.currentTime + 1.2);
+      synthGain.connect(audioCtx.destination);
+
+      // メイン周波数
+      synthOsc1 = audioCtx.createOscillator();
+      synthOsc1.type = 'sine';
+      synthOsc1.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      // 空間的な広がりを生む微細なデチューン倍音
+      synthOsc2 = audioCtx.createOscillator();
+      synthOsc2.type = 'sine';
+      synthOsc2.frequency.setValueAtTime(freq * 1.003, audioCtx.currentTime);
+
+      synthOsc1.connect(synthGain);
+      synthOsc2.connect(synthGain);
+
+      synthOsc1.start();
+      synthOsc2.start();
+
+      // 擬似シークバー進行
+      synthTimer = setInterval(() => {
+        synthElapsed += 1;
+        if (synthElapsed >= SYNTH_DURATION) {
+          if (playMode === 'single-loop') {
+            synthElapsed = 0;
+          } else {
+            playNextInTrackCategory();
+            return;
+          }
+        }
+        document.getElementById('current-time').textContent = formatTime(synthElapsed);
+        document.getElementById('seek-bar').value = (synthElapsed / SYNTH_DURATION) * 100;
+      }, 1000);
+    }
+
+    function stopSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+      if (synthOsc1) {
+        try { synthOsc1.stop(); synthOsc1.disconnect(); } catch (e) {}
+        synthOsc1 = null;
+      }
+      if (synthOsc2) {
+        try { synthOsc2.stop(); synthOsc2.disconnect(); } catch (e) {}
+        synthOsc2 = null;
+      }
+    }
+
+    function updatePlayUI() {
+      const icon = document.getElementById('play-pause-icon');
+      const badge = document.getElementById('playing-badge');
+      const aura = document.getElementById('art-aura');
+
+      if (isPlaying) {
+        icon.className = 'fa-solid fa-pause text-2xl';
+        badge.classList.remove('hidden');
+        aura.classList.add('animate-aura');
+      } else {
+        icon.className = 'fa-solid fa-play text-2xl ml-1';
+        badge.classList.add('hidden');
+        aura.classList.remove('animate-aura');
+      }
+    }
+
+    function updatePlayModeUI() {
+      audioEl.loop = (playMode === 'single-loop');
+      const btn = document.getElementById('loop-btn');
+      const icon = document.getElementById('loop-icon');
+      const label = document.getElementById('loop-label');
+      if (!btn || !icon || !label) return;
+
+      if (playMode === 'single-loop') {
+        btn.className = 'px-3.5 py-2.5 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold';
+        icon.className = 'fa-solid fa-repeat text-sm';
+        label.textContent = '1曲ループ';
+      } else {
+        btn.className = 'px-3.5 py-2.5 rounded-2xl bg-indigo-500/25 text-indigo-200 border border-indigo-400/50 hover:bg-indigo-500/35 transition cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold';
+        icon.className = 'fa-solid fa-list-ol text-sm';
+        label.textContent = '連続再生';
+      }
+    }
+
+    function toggleLoop() {
+      playMode = (playMode === 'single-loop') ? 'category-all' : 'single-loop';
+      updatePlayModeUI();
+      if (playMode === 'single-loop') {
+        showToast('1曲ループモードに切り替えました');
+      } else {
+        showToast('カテゴリ連続再生モードに切り替えました');
+      }
+    }
+
+    // 再生中の曲と同じカテゴリ内で次の曲へ進む
+    function playNextInTrackCategory() {
+      const list = TRACK_DATA.filter(t => t.category === currentTrack.category);
+      if (!list.length) return;
+      const idx = list.findIndex(t => t.id === currentTrack.id);
+      const nextIdx = (idx + 1) % list.length;
+      selectTrack(list[nextIdx].id, true);
+    }
+
+    // 表示中カテゴリの先頭から連続再生を開始する
+    function playCategoryAll() {
+      const list = TRACK_DATA.filter(t => t.category === currentCategory);
+      if (!list.length) return;
+      playMode = 'category-all';
+      updatePlayModeUI();
+      selectTrack(list[0].id, true);
+      showToast(`このカテゴリの連続再生を開始します（全${list.length}曲）`);
+    }
+
+    function prevTrack() {
+      const list = TRACK_DATA.filter(t => t.category === currentCategory);
+      const idx = list.findIndex(t => t.id === currentTrack.id);
+      const prevIdx = (idx - 1 + list.length) % list.length;
+      selectTrack(list[prevIdx].id, isPlaying);
+    }
+
+    function nextTrack() {
+      const list = TRACK_DATA.filter(t => t.category === currentCategory);
+      const idx = list.findIndex(t => t.id === currentTrack.id);
+      const nextIdx = (idx + 1) % list.length;
+      selectTrack(list[nextIdx].id, isPlaying);
+    }
+
+    // 連続再生モード時は曲終了で同カテゴリの次の曲へ自動遷移
+    audioEl.addEventListener('ended', () => {
+      if (playMode === 'category-all') {
+        playNextInTrackCategory();
+      }
+    });
+
+    // オーディオ要素のイベントリスナー (R2 MP3再生時)
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      const percent = (audioEl.currentTime / audioEl.duration) * 100;
+      document.getElementById('seek-bar').value = percent;
+      document.getElementById('current-time').textContent = formatTime(audioEl.currentTime);
+      document.getElementById('duration-time').textContent = formatTime(audioEl.duration);
+    });
+
+    // シークバー操作
+    document.getElementById('seek-bar').addEventListener('input', (e) => {
+      const pct = parseFloat(e.target.value);
+      if (currentTrack.url && audioEl.duration) {
+        audioEl.currentTime = (pct / 100) * audioEl.duration;
+      } else {
+        synthElapsed = Math.floor((pct / 100) * SYNTH_DURATION);
+        document.getElementById('current-time').textContent = formatTime(synthElapsed);
+      }
+    });
+
+    // 音量操作
+    document.getElementById('volume-bar').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      audioEl.volume = val;
+      if (synthGain && audioCtx) {
+        synthGain.gain.setValueAtTime(Math.max(0.001, val * 0.18), audioCtx.currentTime);
+      }
+      updateVolumeIcon(val);
+    });
+
+    function toggleMute() {
+      const bar = document.getElementById('volume-bar');
+      if (parseFloat(bar.value) > 0) {
+        bar.dataset.prev = bar.value;
+        bar.value = 0;
+      } else {
+        bar.value = bar.dataset.prev || 0.8;
+      }
+      bar.dispatchEvent(new Event('input'));
+    }
+
+    function updateVolumeIcon(val) {
+      const icon = document.getElementById('volume-icon');
+      if (val === 0) icon.className = 'fa-solid fa-volume-xmark text-sm text-rose-400';
+      else if (val < 0.5) icon.className = 'fa-solid fa-volume-low text-sm';
+      else icon.className = 'fa-solid fa-volume-high text-sm';
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // =========================================================================
+    // 6. ユーティリティ (トースト通知 & HOMEボタン挙動)
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-2xl bg-[#111827]/95 backdrop-blur-md border border-cyan-400/40 text-xs sm:text-sm text-cyan-100 shadow-xl transition-all duration-300 transform translate-y-0 opacity-100';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function handleHomeClick(e) {
+      // プレビュー環境で遷移先が存在しない場合の親切な案内
+      if (window.location.href.startsWith('blob:') || window.location.href.includes('srcdoc')) {
+        e.preventDefault();
+        showToast('本番環境では公式トップページ（../index.html）へ戻ります');
+      }
+    }
+
+    // URLハッシュ (#freq-963 など) から該当カテゴリー・曲へ移動してセットする
+    function applyHashTrack(autoPlay = false) {
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+      if (!rawHash) return false;
+
+      const trackId = decodeURIComponent(rawHash);
+      const found = TRACK_DATA.find(t => t.id === trackId);
+      if (!found) return false;
+
+      if (currentCategory !== found.category) {
+        switchCategory(found.category);
+      }
+      selectTrack(found.id, autoPlay);
+
+      requestAnimationFrame(() => {
+        const card = document.getElementById(found.id);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+      return true;
+    }
+
+    // 同じページ内でハッシュが変わったときにも追従する
+    window.addEventListener('hashchange', () => {
+      applyHashTrack(false);
+    });
+
+    // 初期化実行
+    window.addEventListener('DOMContentLoaded', () => {
+      updatePlayModeUI();
+      initAstrology();
+      if (!applyHashTrack(false)) {
+        selectTrack('freq-528', false);
+      }
+    });
+  </script>
+</body>
+</html>

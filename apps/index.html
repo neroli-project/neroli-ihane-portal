@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APPS｜アプリ一覧・紹介 - CELESTIAL SANCTUARY</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Kaku Gothic New & Shippori Mincho & Cormorant Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome (アイコン用) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+                        serif: ['"Shippori Mincho"', 'serif'],
+                        en: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        sanctuary: {
+                            bg: '#090b14',
+                            card: '#111422',
+                            cardHover: '#161a2c',
+                            sub: '#0d101b',
+                            border: 'rgba(229, 193, 88, 0.22)',
+                            borderStrong: 'rgba(229, 193, 88, 0.45)',
+                        },
+                        gold: {
+                            light: '#f5dfa0',
+                            DEFAULT: '#e5c158',
+                            dark: '#b89432',
+                        },
+                        celestial: {
+                            blue: '#6da5f2',
+                            purple: '#a688fa',
+                            emerald: '#5cd6a9',
+                            rose: '#f2859c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-sanctuary-bg text-slate-200 font-sans antialiased selection:bg-gold/30 selection:text-gold-light relative min-h-screen">
+
+    <!-- 夜空の微細な星屑と奥行きを演出する背景グラデーション -->
+    <div class="fixed inset-0 pointer-events-none -z-10 bg-[radial-gradient(ellipse_at_top,_#171b30_0%,_#090b14_65%)]"></div>
+    <div class="fixed inset-0 pointer-events-none -z-10 opacity-30 bg-[radial-gradient(#e5c158_1px,transparent_1px)] [background-size:48px_48px]"></div>
+
+    <!-- ヘッダーエリア（画像と同じCELESTIAL SANCTUARYスタイル） -->
+    <header class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-sanctuary-border">
+            <div>
+                <p class="font-en text-gold tracking-[0.22em] text-xs sm:text-sm font-semibold uppercase mb-1">
+                    CELESTIAL SANCTUARY
+                </p>
+                <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold text-gold-light tracking-wider flex items-center flex-wrap gap-x-3">
+                    <span class="font-en tracking-widest">APPS</span>
+                    <span class="text-gold/50 font-light">|</span>
+                    <span>アプリ一覧</span>
+                </h1>
+            </div>
+
+          <!-- 右上のピル型ボタン（公式トップへ戻る） -->
+<div class="self-start sm:self-center">
+    <a href="../index.html"
+       onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sanctuary-card hover:bg-sanctuary-cardHover text-slate-200 hover:text-gold-light border border-sanctuary-borderStrong text-xs sm:text-sm transition-all duration-200">
+        <i class="fa-solid fa-house text-gold text-xs"></i>
+        <span>公式トップへ戻る</span>
+    </a>
+</div>
+
+        <!-- 導入メッセージカード（画像の「今日の星のメッセージ」枠のトーンに統一） -->
+        <div class="mt-8 rounded-2xl bg-gradient-to-br from-[#141829] to-[#0e111d] border border-sanctuary-border p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-64 h-64 bg-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+            <p class="text-gold text-xs tracking-[0.18em] font-semibold uppercase mb-2 flex items-center gap-2">
+                <span class="text-[10px]">✦</span> ASTROLOGY &amp; AROMA DIGITAL TOOLS
+            </p>
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-white mb-3">
+                星と香りのオリジナルアプリのご案内
+            </h2>
+            <p class="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                日々の小さな迷いに寄り添い、あなたや大切なご家族の「本来の輝き」を思い出すための占星術・アロマアプリです。<br class="hidden sm:inline">
+                まずは登録不要の<span class="text-celestial-blue font-medium">「無料アプリ」</span>から、今のあなたに届く星のメッセージを気軽に受け取ってみてください。
+            </p>
+
+            <!-- ページ内クイックナビゲーション -->
+            <nav class="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-2 sm:gap-2.5" aria-label="カテゴリー移動">
+                <a href="#free-apps" class="px-4 py-2 rounded-full bg-gold/15 hover:bg-gold hover:text-sanctuary-bg text-gold-light border border-gold/40 text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5">
+                    <span class="text-[10px]">✦</span> 無料アプリ
+                </a>
+                <a href="#fortune-apps" class="px-4 py-2 rounded-full bg-sanctuary-sub hover:bg-white/10 text-slate-300 hover:text-gold-light border border-white/15 text-xs sm:text-sm font-medium transition-all duration-200">
+                    運勢アプリ
+                </a>
+                <a href="#parenting-apps" class="px-4 py-2 rounded-full bg-sanctuary-sub hover:bg-white/10 text-slate-300 hover:text-gold-light border border-white/15 text-xs sm:text-sm font-medium transition-all duration-200">
+                    不登校ケアアプリ
+                </a>
+                <a href="#aroma-apps" class="px-4 py-2 rounded-full bg-sanctuary-sub hover:bg-white/10 text-slate-300 hover:text-gold-light border border-white/15 text-xs sm:text-sm font-medium transition-all duration-200">
+                    アロマアプリ
+                </a>
+                <a href="#course-apps" class="px-4 py-2 rounded-full bg-sanctuary-sub hover:bg-white/10 text-slate-300 hover:text-gold-light border border-white/15 text-xs sm:text-sm font-medium transition-all duration-200">
+                    講座アプリ
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-16">
+
+        <!-- ==========================================
+             1. FREE APPS｜無料アプリ
+        =========================================== -->
+        <section id="free-apps" class="scroll-mt-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                <div>
+                    <p class="text-gold text-xs tracking-[0.18em] font-semibold uppercase mb-1 flex items-center gap-1.5">
+                        <span class="text-[10px]">✦</span> FREE APPS
+                    </p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                        無料アプリ
+                    </h2>
+                </div>
+                <p class="text-xs text-slate-400">
+                    ※登録不要・すぐにお試しいただける開運＆お守りアロマツール
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 無料アプリ 1 -->
+                <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-borderStrong p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:bg-sanctuary-cardHover transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-gold-light flex items-center gap-2">
+                                <i class="fa-solid fa-star-and-crescent text-gold text-base"></i>
+                                <span>開運メッセージ</span>
+                            </h3>
+                            <span class="px-3 py-1 rounded-md bg-gold/15 border border-gold/40 text-gold-light text-xs font-bold tracking-wider">
+                                FREE・無料
+                            </span>
+                        </div>
+
+                        <p class="text-celestial-blue text-sm font-medium mb-3">
+                            金星と木星が紡ぐあなただけの開運メッセージ
+                        </p>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                            あなたの生年月日から、愛と豊かさを司る「金星」と幸運を広げる「木星」の輝きを読み解き、今のあなたに幸運を引き寄せる特別なヒントを導きます。
+                        </p>
+                    </div>
+
+                    <!-- 押しやすいゴールドボタン -->
+                    <a href="https://lucky-planets.astrology-lab.workers.dev/?key=ihane" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-[#d4ae46] to-[#f0d175] hover:from-[#e0ba52] hover:to-[#f7dc88] text-[#090b14] font-bold text-sm sm:text-base shadow-md hover:shadow-gold/20 transform active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span>無料で占ってみる</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+
+                <!-- 無料アプリ 2 -->
+                <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-borderStrong p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:bg-sanctuary-cardHover transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-gold-light flex items-center gap-2">
+                                <i class="fa-solid fa-spa text-gold text-base"></i>
+                                <span>星と香りの処方箋</span>
+                            </h3>
+                            <span class="px-3 py-1 rounded-md bg-gold/15 border border-gold/40 text-gold-light text-xs font-bold tracking-wider">
+                                FREE・無料
+                            </span>
+                        </div>
+
+                        <p class="text-celestial-emerald text-sm font-medium mb-3">
+                            ～あなたの太陽星座から導く、今日のお守りアロマ～
+                        </p>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                            あなたの生年月日を入れると、あなたの太陽星座に優しくフィットしたピッタリのお守りアロマオイルを教えてくれます。深呼吸したい日の道しるべに。
+                        </p>
+                    </div>
+
+                    <a href="https://astro-aroma-gift.astrology-lab.workers.dev" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-[#d4ae46] to-[#f0d175] hover:from-[#e0ba52] hover:to-[#f7dc88] text-[#090b14] font-bold text-sm sm:text-base shadow-md hover:shadow-gold/20 transform active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span>お守りアロマを見つける</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+
+                <!-- 無料アプリ 3（追加：愛され女神タイプ＆恋の拡大ポイント診断） -->
+                <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-borderStrong p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:bg-sanctuary-cardHover transition-all duration-300 md:col-span-2 lg:col-span-1">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-gold-light flex items-center gap-2">
+                                <i class="fa-solid fa-heart text-celestial-rose text-base"></i>
+                                <span>愛され女神タイプ診断</span>
+                            </h3>
+                            <span class="px-3 py-1 rounded-md bg-rose-950/80 border border-rose-400/40 text-celestial-rose text-xs font-bold tracking-wider shrink-0">
+                                FREE・無料
+                            </span>
+                        </div>
+
+                        <p class="text-celestial-rose text-sm font-medium mb-3">
+                            あなたの「愛され女神タイプ」＆ 恋の拡大ポイント診断
+                        </p>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                            金星・木星・火星の配置から、あなたの魅力や恋が劇的にうまくいく心の持ち方、惹かれるお相手のトリセツを精密に紐解きます。（女性・男性モード対応）
+                        </p>
+                    </div>
+
+                    <!-- ※アプリのURLまたは公式LINEのURLに href="#" を差し替えてお使いください -->
+                    <a href="https://venus-jupiter-blessing.astrology-lab.workers.dev/?key=Project: STELLA
+" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-[#d4ae46] to-[#f0d175] hover:from-[#e0ba52] hover:to-[#f7dc88] text-[#090b14] font-bold text-sm sm:text-base shadow-md hover:shadow-gold/20 transform active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span>女神タイプを診断する</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+            </div>
+        </section>
+
+        <!-- 極細のゴールド区切り線 -->
+        <div class="border-t border-sanctuary-border"></div>
+
+        <!-- ==========================================
+             2. PAID APPS｜有料アプリ一覧
+        =========================================== -->
+        <div class="space-y-14">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <p class="text-gold text-xs tracking-[0.18em] font-semibold uppercase mb-1 flex items-center gap-1.5">
+                        <span class="text-[10px]">✦</span> PREMIUM APPS
+                    </p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                        有料アプリ一覧
+                    </h2>
+                </div>
+                <p class="text-xs text-slate-400">
+                    ※各アプリの解説・ご利用はnote記事ページへ移動します
+                </p>
+            </div>
+
+            <!-- 〇 運勢アプリ -->
+            <section id="fortune-apps" class="scroll-mt-8">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <span class="text-gold text-sm">✦</span>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-light">
+                        運勢アプリ
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- ズバッとタロットアプリ -->
+                    <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-border p-6 sm:p-7 flex flex-col justify-between hover:border-sanctuary-borderStrong hover:bg-sanctuary-cardHover transition-all duration-300">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-gold-light">
+                                    ズバッとタロットアプリ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-purple-950/80 border border-purple-500/30 text-celestial-purple text-xs font-medium shrink-0">
+                                    タロット占い
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                カテゴリーから選んで一言でサクッと占うアプリ
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                迷ったとき、いつでもどこでも直感でカテゴリーを選ぶだけ。今のあなたに必要なメッセージを「一言でズバッと」明快にお届けします。
+                            </p>
+                        </div>
+
+                        <a href="https://note.com/preview/n259c9a6a922d?prev_access_key=6c7cee024ca18ff041cebcbd14fde860" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub hover:bg-gold/15 text-gold-light border border-sanctuary-borderStrong font-bold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span>詳細・ご利用はこちら（note）</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gold"></i>
+                        </a>
+                    </article>
+
+                    <!-- 月と私の星ごよみ -->
+                    <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-border p-6 sm:p-7 flex flex-col justify-between hover:border-sanctuary-borderStrong hover:bg-sanctuary-cardHover transition-all duration-300">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-gold-light">
+                                    月と私の星ごよみ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-blue-950/80 border border-blue-500/30 text-celestial-blue text-xs font-medium shrink-0">
+                                    毎日診断
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                4つのバイオリズムを毎日チェックする星の手帳
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                毎日診断！自分の「総合・恋愛・行動・コミュニケーション」のバイオリズムを月の満ち欠けと星の巡りからわかりやすく見ることができるアプリです。
+                            </p>
+                        </div>
+
+                        <a href="https://note.com/preview/na669aca37ae1?prev_access_key=f77d855cbc8653a5d7c3836f516edd4e" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub hover:bg-gold/15 text-gold-light border border-sanctuary-borderStrong font-bold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span>詳細・ご利用はこちら（note）</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gold"></i>
+                        </a>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 〇 不登校ケアアプリ一覧 -->
+            <section id="parenting-apps" class="scroll-mt-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-gold text-sm">✦</span>
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-light">
+                            不登校ケアアプリ一覧
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        繊細なお子さんの個性と学びのペースに寄り添うサポートシリーズ
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 星のしずく占いサポート（リンクあり） -->
+                    <article class="rounded-2xl bg-sanctuary-card border border-sanctuary-border p-6 sm:p-7 flex flex-col justify-between hover:border-sanctuary-borderStrong hover:bg-sanctuary-cardHover transition-all duration-300">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-gold-light">
+                                    星のしずく占いサポート
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-rose-950/70 border border-rose-500/30 text-celestial-rose text-xs font-medium shrink-0">
+                                    特性・潜在才能
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                お子さんの特性と潜在才能を紐解く占星術カルテ
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                不登校・繊細なおこさんの生まれ持った心の特性と、まだ眠っている潜在才能を丁寧に紐解く占星術カルテです。
+                            </p>
+                        </div>
+
+                        <a href="https://note.com/preview/n5112e26030f5?prev_access_key=2026a8b45e63c14fcc555947b2e2de8f" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub hover:bg-gold/15 text-gold-light border border-sanctuary-borderStrong font-bold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span>詳細・ご利用はこちら（note）</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gold"></i>
+                        </a>
+                    </article>
+
+                    <!-- 星と心の親子ナビ（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    星と心の親子ナビ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                ～不登校に寄り添う西洋占星術ケア診断・毎日頑張ってるお母さんへ～
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                毎日頑張っているお母さんの心とお子さんの星の巡りに寄り添い、少し肩の力が抜けるような優しいケアのヒントをお届けします。
+                            </p>
+                        </div>
+
+                        <!-- URLができたら <a href="noteのURL" ...> に差し替えられます -->
+                        <button type="button" onclick="showComingSoon('星と心の親子ナビ')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+
+                    <!-- Stellar Study（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    Stellar Study（ステラ・スタディ）
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                - 星を巡る勉強手帳 - 学びの個性診断＆AI家庭教師
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                生年月日からお子様の「学びの個性」を天文学的に計算。特性に合わせた学習診断と、専用のAI家庭教師プロンプトをお届けします。
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="showComingSoon('Stellar Study（ステラ・スタディ）- 星を巡る勉強手帳 -')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+
+                    <!-- ほしよみ学習ナビ（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    ほしよみ学習ナビ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                小学生・中学生モード別｜家庭学習サポート
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                家で勉強が出来ているか心配なときに、生年月日からお子様に合う学習スタイルを提案！小学生・中学生モード別に無理のない一歩をサポートします。
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="showComingSoon('ほしよみ学習ナビ')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 〇 アロマアプリ -->
+            <section id="aroma-apps" class="scroll-mt-8">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <span class="text-gold text-sm">✦</span>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-light">
+                        アロマアプリ
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Astral Aroma Atelier（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    Astral Aroma Atelier
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-emerald text-xs sm:text-sm font-medium mb-3">
+                                - 星と香りのオーダーメイド調合室 -
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                あなたが生まれた瞬間の星の配置から運命を拓く「オーダーメイド精油レシピ」を調合。星々のエネルギーを香りとして日常に取り入れる本格調香アプリです。
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="showComingSoon('Astral Aroma Atelier -星と香りのオーダーメイド調合室-')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 〇 講座アプリ -->
+            <section id="course-apps" class="scroll-mt-8">
+                <div class="flex items-center gap-2.5 mb-5">
+                    <span class="text-gold text-sm">✦</span>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-light">
+                        講座アプリ
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- タロットカード講座アプリ（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    タロットカード講座アプリ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                自分のペースで実践的に学べるタロット入門ツール
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                カード一枚ずつの象徴やリーディングの読み解き方を、アプリを使いながら楽しく身につけられるセルフ学習・実践講座アプリです。
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="showComingSoon('タロットカード講座アプリ')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+
+                    <!-- アストロダイス講座アプリ（準備中） -->
+                    <article class="rounded-2xl bg-sanctuary-card/80 border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-slate-200">
+                                    アストロダイス講座アプリ
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/30 text-gold text-xs font-medium shrink-0">
+                                    記事準備中
+                                </span>
+                            </div>
+                            <p class="text-celestial-blue text-xs sm:text-sm font-medium mb-3">
+                                12星座・10天体・12ハウスの3つのサイコロを読み解く
+                            </p>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                神秘のサイコロ「アストロダイス」の組み合わせの意味や占断のコツを、基礎から実践までわかりやすく学べる講座アプリです。
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="showComingSoon('アストロダイス講座アプリ')"
+                           class="w-full py-3.5 px-5 rounded-xl bg-sanctuary-sub/80 hover:bg-white/5 text-slate-400 border border-white/15 font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-clock text-gold/70"></i>
+                            <span>公開準備中（もうすぐ公開）</span>
+                        </button>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==========================================
+             公式トップに戻るボタンエリア
+        =========================================== -->
+        <div class="pt-10 pb-4 text-center border-t border-sanctuary-border">
+    <!-- ※公式トップページのURLに合わせて href="../index.html" を変更してください -->
+    <a href="../index.html"
+       onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }"
+       class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-sanctuary-card hover:bg-gold text-gold-light hover:text-[#090b14] border border-sanctuary-borderStrong font-bold text-sm sm:text-base shadow-lg transition-all duration-300 active:scale-[0.98]">
+        <i class="fa-solid fa-house text-sm"></i>
+        <span>公式トップページへ戻る</span>
+    </a>
+</div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="py-8 text-center text-xs text-slate-500 border-t border-white/5">
+        <p class="font-en tracking-[0.2em] uppercase text-gold/60">CELESTIAL SANCTUARY</p>
+        <p class="mt-1">&copy; Astrology &amp; Aroma Lab. All Rights Reserved.</p>
+    </footer>
+
+    <!-- 準備中ボタンをクリックしたときの案内モーダル（夜空デザイン統一） -->
+    <div id="coming-soon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs transition-opacity" role="dialog" aria-modal="true">
+        <div class="bg-sanctuary-card rounded-2xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border border-sanctuary-borderStrong transform transition-all">
+            <div class="w-12 h-12 rounded-full bg-gold/10 border border-gold/30 text-gold flex items-center justify-center text-lg mx-auto mb-4">
+                <span>✦</span>
+            </div>
+            <h3 id="modal-app-title" class="font-serif text-lg font-bold text-gold-light mb-2">
+                アプリ名
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                こちらのアプリは現在、noteの解説記事と公開ページを心を込めて準備しております。<br>
+                公開まで今しばらくお待ちくださいね✨
+            </p>
+            <button type="button" onclick="closeComingSoon()"
+                    class="w-full py-3 px-5 rounded-xl bg-gold hover:bg-gold-light text-[#090b14] font-bold text-sm transition-colors cursor-pointer">
+                閉じる
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 準備中のアプリを押したときに案内を表示する処理
+        function showComingSoon(appName) {
+            const modal = document.getElementById('coming-soon-modal');
+            const titleEl = document.getElementById('modal-app-title');
+            titleEl.textContent = `『${appName}』`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeComingSoon() {
+            const modal = document.getElementById('coming-soon-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 背景タップでも閉じられるようにする
+        document.getElementById('coming-soon-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeComingSoon();
+            }
+        });
+    </script>
+</body>
+</html>

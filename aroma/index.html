@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ネロリの小部屋 | アロマ × 占い × 癒しのヒント</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 温かみと上品さのある明朝体とゴシック体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (繊細で上品なアイコン) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Shippori Mincho"', 'serif'],
+                        sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+                    },
+                    colors: {
+                        neroli: {
+                            bg: '#FAF5EC',       /* 全体の優しいクリームベージュ */
+                            card: '#FFFDF9',     /* カードの白に近い生成り */
+                            gold: '#C68B33',     /* アクセントの落ち着いたゴールド */
+                            goldLight: '#F4E5C8',/* 淡いゴールド背景 */
+                            goldDark: '#9A6318', /* ホバー時の濃いゴールド */
+                            brown: '#4A3628',    /* メインテキストの焦げ茶 */
+                            muted: '#7D6858',    /* サブテキストの茶色 */
+                            border: '#EADBC8',   /* 優しい枠線 */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* カスタムスタイルとアニメーション */
+        body {
+            background-color: #FAF5EC;
+            color: #4A3628;
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-mincho {
+            font-family: 'Shippori Mincho', serif;
+        }
+
+        /* 無料アプリ用の特別な輝きアニメーション */
+        @keyframes shimmer {
+            0% { transform: translateX(-150%) skewX(-20deg); }
+            50%, 100% { transform: translateX(250%) skewX(-20deg); }
+        }
+        /* 外枠のバッジが見切れないよう、光沢エフェクトは専用レイヤーに分離 */
+        .shimmer-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 248, 225, 0.65) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: shimmer 4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        /* カードホバー時の優しい浮き上がり */
+        .room-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .room-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(154, 99, 24, 0.18);
+        }
+
+        /* スムーズスクロール */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neroli-goldLight selection:text-neroli-brown">
+
+    <!-- ==========================================
+         2. ヒーロービジュアル（イハネ風：横長カード＋下に紹介ピル＆ボタン）
+         ※横長の images/hero-bg.jpg を入れると一番きれいに収まります
+    =========================================== -->
+    <section class="w-full bg-gradient-to-b from-[#F5E7CE] via-[#F9F0DF] to-[#FAF5EC] border-b border-neroli-border">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-10 flex flex-col items-center">
+            <!-- 横長バナーカード（画像のみ・文字は重ねない） -->
+            <div class="w-full aspect-[16/9] sm:aspect-[21/9] rounded-3xl overflow-hidden border border-neroli-gold/35 shadow-[0_18px_40px_rgba(154,99,24,0.14)] bg-[#EFE0C6]">
+                <img 
+                    src="../images/hero-bg.jpg" 
+                    alt="ネロリの小部屋" 
+                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%221600%22 height=%22700%22><defs><radialGradient id=%22g%22 cx=%2250%%22 cy=%2245%%22 r=%2270%%22><stop offset=%220%%22 stop-color=%22%23F7EAD2%22/><stop offset=%22100%%22 stop-color=%22%23E6CFA8%22/></radialGradient></defs><rect width=%22100%%22 height=%22100%%22 fill=%22url(%23g)%22/><text x=%2250%%22 y=%2250%%22 fill=%22%237D5A2B%22 font-family=%22sans-serif%22 font-size=%2228%22 text-anchor=%22middle%22 dy=%22.3em%22>images/hero-bg.jpg</text></svg>';"
+                    class="w-full h-full object-cover object-center block"
+                >
+            </div>
+
+            <!-- バナー下の紹介ピル -->
+            <div class="mt-6 sm:mt-7 max-w-xl w-full rounded-full bg-[#FFFDF9]/90 border border-neroli-gold/35 px-4 sm:px-5 py-3 flex items-center gap-3.5 shadow-sm">
+                <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-neroli-gold/50">
+                    <img 
+                        src="../images/neroli.png" 
+                        alt="ネロリの小部屋" 
+                        onerror="this.style.display='none'"
+                        class="w-full h-full object-cover scale-[1.08]"
+                    >
+                </div>
+                <p class="text-xs sm:text-sm text-neroli-brown leading-relaxed">
+                    こんにちは、<strong class="text-neroli-goldDark font-semibold">ネロリの小部屋</strong>です。<br>
+                    アロマと星読み、心と暮らしを整える開運アプリをお届けしています。
+                </p>
+            </div>
+
+            <!-- バナー下のアクションボタン -->
+            <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+                <a href="#todays-pickup" class="w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-[#D99B3D] to-[#B87A24] hover:from-[#E3A648] hover:to-[#C6862C] text-white font-bold text-sm shadow-md shadow-neroli-gold/25 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                    <span>今日のピックアップを見る</span>
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+                </a>
+                <a href="../apps/index.html" class="w-full sm:w-auto px-7 py-3 rounded-full bg-[#FFFDF9] hover:bg-neroli-goldLight/60 border border-neroli-gold/45 text-neroli-brown font-medium text-sm shadow-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i data-lucide="gift" class="w-4 h-4 text-neroli-gold shrink-0"></i>
+                    <span>無料アプリを試す</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         メインコンテンツコンテナ
+    =========================================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 sm:space-y-14">
+
+        <!-- ==========================================
+             3. 今日のピックアップ（TODAY'S PICKUP）
+             ★トップの上の方に配置・ランダム表示＆#ハッシュ指定対応
+        =========================================== -->
+        <section id="todays-pickup" class="scroll-mt-24">
+            <div class="relative rounded-3xl bg-gradient-to-r from-[#FFFDF9] via-[#FDF6E9] to-[#F8EBD5] border border-neroli-gold/40 shadow-md overflow-hidden">
+                <!-- 装飾のきらめき -->
+                <div class="absolute top-3 right-4 text-neroli-gold/30 pointer-events-none">
+                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                </div>
+
+                <div class="p-5 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <!-- 左側：画像サムネイル（../images/pickup-*.jpg） -->
+                    <div class="w-full md:w-1/3 shrink-0">
+                        <div class="relative aspect-[16/10] md:aspect-[4/3] rounded-2xl overflow-hidden border border-neroli-border shadow-sm bg-neroli-goldLight/30">
+                            <img 
+                                id="pickup-image"
+                                src="../images/pickup-season.jpg" 
+                                alt="今日のピックアップ" 
+                                class="w-full h-full object-cover transition-opacity duration-300"
+                            >
+                            <!-- ハッシュID表示バッジ（確認・共有用） -->
+                            <span id="pickup-hash-tag" class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-md bg-black/50 backdrop-blur-xs text-white text-[10px] tracking-wider">
+                                #pickup-1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 右側：テキストとアクション -->
+                    <div class="flex-1 flex flex-col justify-between text-center md:text-left w-full">
+                        <div>
+                            <!-- ラベルと切り替えボタン -->
+                            <div class="flex flex-wrap items-center justify-center md:justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-neroli-goldLight border border-neroli-gold/30 text-neroli-brown text-xs font-bold tracking-wider">
+                                    <span class="text-neroli-gold">TODAY'S PICKUP</span>
+                                    <span class="text-neroli-gold/50">|</span>
+                                    <span id="pickup-category">今日のおすすめ</span>
+                                </span>
+
+                                <!-- ランダム切り替えボタン -->
+                                <button id="shuffle-pickup-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 hover:bg-white border border-neroli-border text-neroli-muted hover:text-neroli-brown text-xs transition-colors shadow-2xs" title="別のピックアップを表示">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-neroli-gold"></i>
+                                    <span>別のヒントを見る</span>
+                                </button>
+                            </div>
+
+                            <!-- タイトル -->
+                            <h2 id="pickup-title" class="font-mincho text-xl sm:text-2xl lg:text-[26px] font-bold text-neroli-brown mb-2.5 leading-snug">
+                                学びと香りの部屋
+                            </h2>
+
+                            <!-- 説明文 -->
+                            <p id="pickup-desc" class="text-sm sm:text-base text-neroli-muted leading-relaxed mb-5">
+                                タロット・アロマの講座アプリや、日々の香りのコラム（note）をまとめたお部屋です。
+                            </p>
+                        </div>
+
+                        <!-- ボタンエリア -->
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                            <a id="pickup-link" href="aroma/index.html" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-neroli-gold hover:bg-neroli-goldDark text-white font-medium text-sm shadow-sm transition-all">
+                                <span id="pickup-btn-text">詳しく見る</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <!-- 現在のピックアップURLをコピーする便利ボタン -->
+                            <button id="copy-pickup-url-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/70 hover:bg-white border border-neroli-border text-neroli-muted text-xs transition-colors">
+                                <i data-lucide="link" class="w-3.5 h-3.5 text-neroli-gold"></i>
+                                <span id="copy-url-label">この場所のURLをコピー</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. 無料アプリ（特別ピックアップ枠）
+             ★一番目立つように強調デザイン＆アニメーション
+        =========================================== -->
+        <section aria-labelledby="free-apps-heading" class="pt-2">
+            <a href="../apps/index.html" class="block group">
+                <div class="relative rounded-3xl bg-gradient-to-br from-[#FFFDF7] via-[#FDF2DC] to-[#F7E1B5] border-2 border-neroli-gold shadow-lg shadow-neroli-gold/15 p-5 sm:p-7 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-neroli-gold/25">
+                    
+                    <!-- きらめき光沢レイヤー（内側に閉じ込めることで上のバッジが見切れないようにする） -->
+                    <div class="absolute inset-0 rounded-[22px] overflow-hidden pointer-events-none">
+                        <div class="shimmer-effect"></div>
+                    </div>
+
+                    <!-- 注目バッジ -->
+                    <div class="relative z-10 -mt-8 sm:-mt-10 mb-3 flex justify-center md:justify-start">
+                        <span class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#C68B33] to-[#A66E1E] text-white text-xs font-bold tracking-wider shadow-md flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>人気・登録不要ですぐ使える！</span>
+                        </span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col md:flex-row items-center gap-5 sm:gap-6">
+                        <!-- 左側画像（../images/card-freeapp.jpg） -->
+                        <div class="w-full md:w-64 lg:w-72 shrink-0">
+                            <div class="aspect-[16/10] rounded-2xl overflow-hidden border border-neroli-gold/40 shadow-sm bg-[#5C4033]">
+                                <img 
+                                    src="../images/card-freeapp.jpg" 
+                                    alt="無料アプリ・開運ツール" 
+                                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22380%22><defs><linearGradient id=%22g2%22 x1=%220%%22 y1=%220%%22 x2=%22100%%22 y2=%22100%%22><stop offset=%220%%22 stop-color=%22%236D4C3D%22/><stop offset=%22100%%22 stop-color=%22%23422B22%22/></linearGradient></defs><rect width=%22100%%22 height=%22100%%22 fill=%22url(%23g2)%22/><text x=%2250%%22 y=%2250%%22 fill=%22%23F4D58D%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22 dy=%22.3em%22>../images/card-freeapp.jpg</text></svg>';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- 中央テキスト -->
+                        <div class="flex-1 text-center md:text-left">
+                            <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neroli-gold/15 flex items-center justify-center text-neroli-gold shrink-0">
+                                    <i data-lucide="gift" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                                </div>
+                                <h2 id="free-apps-heading" class="font-mincho text-xl sm:text-3xl font-bold text-neroli-brown">
+                                    無料アプリ・開運ツール
+                                </h2>
+                            </div>
+                            <p class="text-sm sm:text-base text-neroli-brown/90 leading-relaxed mb-3">
+                                登録なしで今すぐ使える、占いや開運のかんたんツールをご用意しました。今日のメッセージや香り選びなど、どなたでも気軽にお試しいただけます。
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs text-neroli-goldDark font-medium">
+                                <span class="px-2.5 py-1 rounded-md bg-white/80 border border-neroli-gold/30"># 今日のオラクル</span>
+                                <span class="px-2.5 py-1 rounded-md bg-white/80 border border-neroli-gold/30"># アロマ診断</span>
+                                <span class="px-2.5 py-1 rounded-md bg-white/80 border border-neroli-gold/30"># 星のメッセージ</span>
+                            </div>
+                        </div>
+
+                        <!-- 右側アクションボタン -->
+                        <div class="shrink-0 w-full md:w-auto">
+                            <span class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-[#C68B33] to-[#9E6719] text-white font-bold text-base shadow-md group-hover:brightness-110 transition-all">
+                                <span>今すぐ無料で遊ぶ</span>
+                                <i data-lucide="chevron-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </section>
+
+        <!-- ==========================================
+            <!-- 2列グリッド（モバイルは1列：大きめ画像＋下テキストのネロリ風カード） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+
+                <!-- カード1：学びと香りの部屋 (course/index.html) -->
+                <a href="course/index.html" class="room-card group bg-neroli-card rounded-3xl border border-neroli-border overflow-hidden flex flex-col shadow-sm">
+                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-neroli-goldLight/40 border-b border-neroli-border/70">
+                        <img 
+                            src="../images/card-aroma.jpg" 
+                            alt="学びと香りの部屋" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x450/EFE0C6/4A3628?text=Aroma+(../images/card-aroma.jpg)';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-xs border border-neroli-gold/40 text-[11px] font-bold tracking-[0.12em] text-neroli-goldDark shadow-2xs">
+                            01 / AROMA
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-2.5">
+                                <h3 class="font-mincho text-xl sm:text-[22px] font-bold text-neroli-brown flex items-center gap-2">
+                                    <i data-lucide="leaf" class="w-5 h-5 text-neroli-gold shrink-0"></i>
+                                    <span>学びと香りの部屋</span>
+                                </h3>
+                                <span class="w-9 h-9 rounded-full bg-neroli-goldLight/65 group-hover:bg-neroli-gold text-neroli-goldDark group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-neroli-muted leading-relaxed">
+                                タロット・アロマの講座アプリや、日々の香りのコラム（note）をまとめたお部屋です。
+                            </p>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- カード2：星の部屋 (astrology/index.html) -->
+                <a href="../astrology/index.html" class="room-card group bg-neroli-card rounded-3xl border border-neroli-border overflow-hidden flex flex-col shadow-sm">
+                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-neroli-goldLight/40 border-b border-neroli-border/70">
+                        <img 
+                            src="../images/card-astrology.jpg" 
+                            alt="星の部屋" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x450/E6D2B5/4A3628?text=Astrology+(../images/card-astrology.jpg)';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-xs border border-neroli-gold/40 text-[11px] font-bold tracking-[0.12em] text-neroli-goldDark shadow-2xs">
+                            02 / ASTROLOGY
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-2.5">
+                                <h3 class="font-mincho text-xl sm:text-[22px] font-bold text-neroli-brown flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-5 h-5 text-neroli-gold shrink-0"></i>
+                                    <span>星の部屋</span>
+                                </h3>
+                                <span class="w-9 h-9 rounded-full bg-neroli-goldLight/65 group-hover:bg-neroli-gold text-neroli-goldDark group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-neroli-muted leading-relaxed">
+                                星の動きや12星座のメッセージ、今日の星占いなど、夜空の星からのやさしいヒントをお届けします。
+                            </p>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- カード3：開運歴・星と音のナビゲーション (calendar/index.html) -->
+                <a href="../calendar/index.html" class="room-card group bg-neroli-card rounded-3xl border border-neroli-border overflow-hidden flex flex-col shadow-sm">
+                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-neroli-goldLight/40 border-b border-neroli-border/70">
+                        <img 
+                            src="../images/card-calendar.jpg" 
+                            alt="開運歴・星と音のナビゲーション" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x450/EAD7B7/4A3628?text=Calendar+(../images/card-calendar.jpg)';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-xs border border-neroli-gold/40 text-[11px] font-bold tracking-[0.12em] text-neroli-goldDark shadow-2xs">
+                            03 / CALENDAR
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-2.5">
+                                <h3 class="font-mincho text-lg sm:text-xl font-bold text-neroli-brown flex items-center gap-2 leading-snug">
+                                    <i data-lucide="calendar" class="w-5 h-5 text-neroli-gold shrink-0"></i>
+                                    <span>開運歴・星と音のナビゲーション</span>
+                                </h3>
+                                <span class="w-9 h-9 rounded-full bg-neroli-goldLight/65 group-hover:bg-neroli-gold text-neroli-goldDark group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-neroli-muted leading-relaxed">
+                                一粒万倍日・天赦日・新月満月など、開運日や特別な日のリズムをわかりやすくご案内します。
+                            </p>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- カード4：アプリ一覧 (apps/index.html) -->
+                <a href="../apps/index.html" class="room-card group bg-neroli-card rounded-3xl border border-neroli-border overflow-hidden flex flex-col shadow-sm">
+                    <div class="relative w-full aspect-[16/9] overflow-hidden bg-neroli-goldLight/40 border-b border-neroli-border/70">
+                        <img 
+                            src="../images/card-apps.jpg" 
+                            alt="アプリ一覧" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x450/F2E2C4/4A3628?text=Apps+(../images/card-apps.jpg)';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-xs border border-neroli-gold/40 text-[11px] font-bold tracking-[0.12em] text-neroli-goldDark shadow-2xs">
+                            04 / APPS
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-2.5">
+                                <h3 class="font-mincho text-xl sm:text-[22px] font-bold text-neroli-brown flex items-center gap-2">
+                                    <i data-lucide="layout-grid" class="w-5 h-5 text-neroli-gold shrink-0"></i>
+                                    <span>アプリ一覧</span>
+                                </h3>
+                                <span class="w-9 h-9 rounded-full bg-neroli-goldLight/65 group-hover:bg-neroli-gold text-neroli-goldDark group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-neroli-muted leading-relaxed">
+                                占い・星・アロマ・癒しなど、ネロリの小部屋の便利なツールとアプリをまとめてご紹介しています。
+                            </p>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- 別サイトリンク：イハネの部屋（大きめ画像でトーンを合わせたネロリ風カード） -->
+            <div class="mt-4 sm:mt-5 max-w-2xl mx-auto">
+    <a href="../music/index.html" target="_blank" rel="noopener noreferrer" class="room-card group bg-gradient-to-r from-[#FFFDF9] to-[#F7ECDA] rounded-2xl border border-neroli-gold/40 overflow-hidden flex flex-col md:flex-row items-stretch shadow-sm">
+        <div class="relative w-full md:w-52 lg:w-60 aspect-[21/9] md:aspect-auto shrink-0 overflow-hidden bg-neroli-goldLight/40 border-b md:border-b-0 md:border-r border-neroli-border/70">
+            <img 
+                src="../images/card-ihane.jpg" 
+                alt="イハネの部屋" 
+                onerror="this.onerror=null; this.src='https://placehold.co/800x450/E8D4B4/4A3628?text=Ihane+(../images/card-ihane.jpg)';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            >
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#FFFDF9]/90 backdrop-blur-xs border border-neroli-gold/40 text-[11px] font-bold tracking-[0.08em] text-neroli-goldDark shadow-2xs">
+                            姉妹サイト
+                        </span>
+                    </div>
+
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-mincho text-xl sm:text-[22px] font-bold text-neroli-brown flex items-center gap-2 mb-2">
+                                <span>イハネの部屋</span>
+                                <i data-lucide="external-link" class="w-4 h-4 text-neroli-gold"></i>
+                            </h3>
+                            <p class="text-xs sm:text-sm text-neroli-muted leading-relaxed">
+                                もうひとつの特別な空間「イハネの部屋」へはこちらの別サイトからご覧いただけます。
+                            </p>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#FFFDF9] border border-neroli-gold/50 text-neroli-brown text-xs sm:text-sm font-medium group-hover:bg-neroli-gold group-hover:text-white transition-colors">
+                            <span>サイトを訪れる</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         6. フッター
+    =========================================== -->
+    <footer class="bg-[#F2E8D9] border-t border-neroli-border mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-neroli-border/80">
+                <!-- フッターロゴ -->
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-1.5">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-neroli-gold"></i>
+                        <span class="font-mincho text-xl font-bold text-neroli-brown">ネロリの小部屋</span>
+                    </div>
+                    <p class="text-xs text-neroli-muted">
+                        アロマ・占い・開運ツールで、心と暮らしを整える癒しのサロン
+                    </p>
+                </div>
+
+                <!-- フッターリンク一覧 -->
+                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-neroli-brown">
+                    <a href="index.html" class="hover:text-neroli-gold transition-colors">ホーム</a>
+                    <a href="course/index.html" class="hover:text-neroli-gold transition-colors">学びと香りの部屋</a>
+                    <a href="../astrology/index.html" class="hover:text-neroli-gold transition-colors">星の部屋</a>
+                    <a href="../calendar/index.html" class="hover:text-neroli-gold transition-colors">開運歴・星と音のナビゲーション</a>
+                    <a href="../apps/index.html" class="hover:text-neroli-gold transition-colors font-bold text-neroli-goldDark">無料アプリ一覧</a>
+                    <a href="../music/index.html" target="_blank" rel="noopener noreferrer" class="hover:text-neroli-gold transition-colors inline-flex items-center gap-1">
+                        <span>イハネの部屋</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 text-center text-xs text-neroli-muted">
+                <p>&copy; Neroli no Kobeya. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- トースト通知（URLコピー時などに画面下に優しく表示） -->
+    <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-neroli-brown text-white text-xs sm:text-sm shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F4D58D]"></i>
+        <span id="toast-text">URLをコピーしました</span>
+    </div>
+
+    <!-- ==========================================
+         7. JavaScript（ピックアップ制御・メニュー制御）
+    =========================================== -->
+    <script>
+        // Lucideアイコンの初期化
+        lucide.createIcons();
+
+        /**
+         * 今日のピックアップ（TODAY'S PICKUP）のデータリスト
+         * ※ここを増やしたり書き換えたりするだけで、ランダム表示と #ハッシュ指定 の両方に自動対応します！
+         * ※URLの末尾に #pickup-aroma のようにつけてアクセスすると、その項目がピンポイントで表示されます。
+         */
+        const pickupItems = [
+            {
+                id: 'pickup-season', // URL例: index.html#pickup-season
+                category: '今日のおすすめ',
+                title: '学びたいと思ったら',
+                desc: 'タロット・アロマの講座アプリや、日々の香りのコラム（note）をまとめたお部屋です。',
+                image: '../images/card-aroma.jpg',
+                fallback: 'https://placehold.co/600x420/EBD8BE/4A3628?text=Pickup+Season+(../images/pickup-season.jpg)',
+                link: 'course/index.html',
+                btnText: '学びと香りの部屋を読む'
+            },
+            {
+                id: 'pickup-app', // URL例: index.html#pickup-app
+                category: '無料ツール紹介',
+                title: '今日のあなたに寄り添う「ひとこと星占い」',
+                desc: '登録不要・1タップで今のあなたに必要な星からのメッセージとラッキーアロマがわかる無料アプリを公開中です。',
+                image: '../images/card-apps.jpg',
+                fallback: 'https://placehold.co/600x420/4A332D/F4D58D?text=Pickup+App+(../images/pickup-app.jpg)',
+                link: '../apps/index.html',
+                btnText: '無料アプリを試す'
+            },
+            {
+                id: 'pickup-calendar', // URL例: index.html#pickup-calendar
+                category: '開運日ナビ',
+                title: '今月の新月・満月と開運アクション',
+                desc: '願い事を書くのにぴったりの新月や、感謝と手放しの満月など、星と音のナビゲーションで大切な日の過ごし方をチェックしましょう。',
+                image: '../images/card-calendar.jpg',
+                fallback: 'https://placehold.co/600x420/3B2E42/F4E5C8?text=Pickup+Calendar+(../images/pickup-calendar.jpg)',
+                link: '../calendar/index.html',
+                btnText: '開運歴を見る'
+            },
+            {
+                id: 'pickup-astrology', // URL例: index.html#pickup-astrology
+                category: '星のメッセージ',
+                title: '12星座別・心をゆるめる夜の過ごし方',
+                desc: '忙しい毎日の中でほっと一息つくために。あなたの星座に合わせたリラックス法と相性の良い精油をご案内します。',
+                image: '../images/card-astrology.jpg',
+                fallback: 'https://placehold.co/600x420/5C4033/FFFDF9?text=Pickup+Astrology+(../images/pickup-astrology.jpg)',
+                link: '../astrology/index.html',
+                btnText: '星の部屋へ行く'
+            }
+        ];
+
+        let currentPickupIndex = 0;
+
+        // DOM要素の取得
+        const imgEl = document.getElementById('pickup-image');
+        const hashTagEl = document.getElementById('pickup-hash-tag');
+        const catEl = document.getElementById('pickup-category');
+        const titleEl = document.getElementById('pickup-title');
+        const descEl = document.getElementById('pickup-desc');
+        const linkEl = document.getElementById('pickup-link');
+        const btnTextEl = document.getElementById('pickup-btn-text');
+        const shuffleBtn = document.getElementById('shuffle-pickup-btn');
+        const copyUrlBtn = document.getElementById('copy-pickup-url-btn');
+
+        /**
+         * 指定されたインデックスのピックアップを画面に反映する関数
+         */
+        function renderPickup(index, updateHash = false) {
+            currentPickupIndex = index;
+            const item = pickupItems[index];
+
+            // 画像のフェード切り替え
+            imgEl.style.opacity = '0.4';
+            setTimeout(() => {
+                imgEl.src = item.image;
+                imgEl.onerror = function() {
+                    this.onerror = null;
+                    this.src = item.fallback;
+                };
+                imgEl.style.opacity = '1';
+            }, 150);
+
+            hashTagEl.textContent = '#' + item.id;
+            catEl.textContent = item.category;
+            titleEl.textContent = item.title;
+            descEl.textContent = item.desc;
+            linkEl.href = item.link;
+            btnTextEl.textContent = item.btnText;
+
+            // ユーザーが手動で切り替えた場合はURLハッシュも更新（共有しやすくするため）
+            if (updateHash) {
+                history.replaceState(null, '', '#' + item.id);
+            }
+        }
+
+        /**
+         * 初期表示時のロジック：
+         * 1. URLに #pickup-xxx のようにハッシュ指定があればそれを優先表示＆スクロール
+         * 2. 指定がなければランダムに1つ選んで表示
+         */
+        function initPickup() {
+            const hash = window.location.hash.replace('#', '');
+            if (hash) {
+                const foundIndex = pickupItems.findIndex(item => item.id === hash);
+                if (foundIndex !== -1) {
+                    renderPickup(foundIndex, false);
+                    // ピックアップ位置へスムーズに移動
+                    const section = document.getElementById('todays-pickup');
+                    if (section) {
+                        setTimeout(() => section.scrollIntoView({ behavior: 'smooth' }), 100);
+                    }
+                    return;
+                }
+            }
+            // ハッシュ指定がない場合はランダム表示
+            const randomIndex = Math.floor(Math.random() * pickupItems.length);
+            renderPickup(randomIndex, false);
+        }
+
+        // 「別のヒントを見る」ボタンクリックでランダム切り替え（連続で同じものが出ないように制御）
+        if (shuffleBtn) {
+            shuffleBtn.addEventListener('click', () => {
+                if (pickupItems.length <= 1) return;
+                let nextIndex;
+                do {
+                    nextIndex = Math.floor(Math.random() * pickupItems.length);
+                } while (nextIndex === currentPickupIndex);
+                renderPickup(nextIndex, true);
+            });
+        }
+
+        // ブラウザのハッシュが変更された時（ページ内リンクなど）にも対応
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            const foundIndex = pickupItems.findIndex(item => item.id === hash);
+            if (foundIndex !== -1) {
+                renderPickup(foundIndex, false);
+                document.getElementById('todays-pickup')?.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // 「この場所のURLをコピー」機能（SNSやLINEで特定のピックアップを案内したい時に便利）
+        if (copyUrlBtn) {
+            copyUrlBtn.addEventListener('click', () => {
+                const item = pickupItems[currentPickupIndex];
+                const shareUrl = window.location.origin + window.location.pathname + '#' + item.id;
+
+                // iframe環境でも確実に動作するコピー処理
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(`「#${item.id}」のURLをコピーしました！`);
+                } catch (err) {
+                    showToast('URLのコピーに失敗しました');
+                }
+                document.body.removeChild(tempInput);
+            });
+        }
+
+        // トースト通知表示関数
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
+            toastText.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2800);
+        }
+
+        // モバイルメニューの開閉制御（要素がある場合のみ登録）
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // ページ読み込み時に実行
+        window.addEventListener('DOMContentLoaded', initPickup);
+    </script>
+</body>
+</html>

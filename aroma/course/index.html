@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ネロリの小部屋 | 占いとアロマの学びアプリ・noteポータル</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Maru Gothic & Shippori Mincho -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', 'sans-serif'],
+                        serif: ['"Shippori Mincho"', 'serif'],
+                    },
+                    colors: {
+                        neroli: {
+                            cream: '#FCF9F2',
+                            beige: '#F3ECE1',
+                            orange: '#E89B54',
+                            green: '#7B9E87',
+                            deepGreen: '#4A6B56',
+                            brown: '#5A4A42',
+                            gold: '#C5A059',
+                            purple: '#8A799B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neroli-cream text-neroli-brown font-sans antialiased selection:bg-neroli-orange/30">
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="sticky top-0 z-50 bg-neroli-cream/90 backdrop-blur-md border-b border-neroli-beige">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-leaf text-neroli-green text-xl"></i>
+                <span class="font-serif font-bold text-lg sm:text-xl tracking-wider text-neroli-brown">ネロリの小部屋</span>
+            </div>
+           <!-- 公式トップページへ戻るボタン -->
+<a href="index.html" onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }" class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white border border-neroli-green/40 text-neroli-deepGreen hover:bg-neroli-green hover:text-white transition-all duration-300 shadow-sm">
+    <i class="fa-solid fa-house-chimney mr-2 text-xs"></i>
+    公式トップへ戻る
+</a>
+        </div>
+    </header>
+
+    <!-- ヒーローセクション -->
+    <section class="relative py-12 sm:py-20 px-4 overflow-hidden">
+        <!-- 背景の装飾（柔らかな光） -->
+        <div class="absolute top-0 left-1/4 w-72 h-72 bg-neroli-orange/10 rounded-full blur-3xl -z-10"></div>
+        <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-neroli-green/10 rounded-full blur-3xl -z-10"></div>
+
+        <div class="max-w-3xl mx-auto text-center space-y-6">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-neroli-beige text-neroli-brown text-xs sm:text-sm font-medium">
+                <i class="fa-solid fa-sparkles text-neroli-gold"></i>
+                <span>香りと星とカードが導く、優しい学びの時間</span>
+            </div>
+            
+            <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-neroli-brown">
+                いつでも手のひらに、<br class="sm:hidden">小さな占いと香りの小部屋を。
+            </h1>
+            
+            <p class="text-sm sm:text-base text-neroli-brown/80 leading-relaxed max-w-3xl mx-auto">
+                「ネロリの小部屋」オリジナルの学習アプリと、日々の気づきを綴ったnote記事をまとめました。<br class="hidden md:inline">
+                あなたのペースで楽しく占いやアロマの世界に触れてみてくださいね。
+            </p>
+        </div>
+    </section>
+
+    <!-- メインコンテンツ：公開中の講座アプリ -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-20 space-y-20">
+        
+        <section id="apps">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold tracking-widest uppercase text-neroli-orange">Learning Apps</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">公開中の占い講座アプリ</h2>
+                <div class="w-12 h-1 bg-neroli-orange/40 mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- 1. タロット講座アプリ -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-neroli-beige hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-neroli-purple/10 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neroli-purple/15 text-neroli-purple">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>タロット講座
+                            </span>
+                            <span class="text-xs text-neroli-brown/60">初心者さん歓迎</span>
+                        </div>
+                        
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold mb-3 text-neroli-brown">
+                            やさしいタロット実践アプリ
+                        </h3>
+                        
+                        <p class="text-sm text-neroli-brown/80 leading-relaxed mb-6">
+                            カードの意味を丸暗記するのではなく、絵柄から物語を読み解く感覚を楽しく身につけられる学習アプリです。毎日のワンオラクル練習にもぴったり。
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-neroli-beige">
+                        <p class="text-xs text-center text-neroli-brown/70 mb-1">
+                            ＼ ご利用しやすい方からお求めいただけます ／
+                        </p>
+                        <!-- BASE販売ページボタン -->
+                        <a href="#tarot-base" onclick="showToast('タロットアプリのBASEショップURLを設定してください')" class="w-full py-3.5 px-5 rounded-2xl bg-neroli-purple text-white font-bold text-center flex items-center justify-center hover:opacity-90 transition shadow-sm">
+                            <i class="fa-solid fa-bag-shopping mr-2"></i>
+                            BASEでアプリを購入する
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs opacity-75"></i>
+                        </a>
+                        <!-- note販売・詳細ページボタン -->
+                        <a href="#tarot-note" onclick="showToast('タロットアプリのnote販売記事URLを設定してください')" class="w-full py-3 px-5 rounded-2xl bg-neroli-cream text-neroli-brown font-bold text-sm text-center flex items-center justify-center border border-neroli-purple/30 hover:bg-neroli-purple/10 transition">
+                            <i class="fa-regular fa-file-lines mr-2 text-neroli-purple"></i>
+                            noteで詳細を見る・購入する
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs opacity-60"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. アストロダイス講座アプリ -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-neroli-beige hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-neroli-gold/10 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neroli-gold/20 text-amber-800">
+                                <i class="fa-solid fa-dice-d20 mr-1"></i>アストロダイス講座
+                            </span>
+                            <span class="text-xs text-neroli-brown/60">星読みの基礎にも</span>
+                        </div>
+                        
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold mb-3 text-neroli-brown">
+                            3つのサイコロで紡ぐ星読みアプリ
+                        </h3>
+                        
+                        <p class="text-sm text-neroli-brown/80 leading-relaxed mb-6">
+                            「天体・星座・ハウス」の3つのダイスが示すメッセージをパズルのように組み合わせる練習ができます。直感と占星術の知識が自然とつながります。
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-neroli-beige">
+                        <p class="text-xs text-center text-neroli-brown/70 mb-1">
+                            ＼ ご利用しやすい方からお求めいただけます ／
+                        </p>
+                        <!-- BASE販売ページボタン -->
+                        <a href="#astro-base" onclick="showToast('アストロダイスアプリのBASEショップURLを設定してください')" class="w-full py-3.5 px-5 rounded-2xl bg-neroli-gold text-white font-bold text-center flex items-center justify-center hover:opacity-90 transition shadow-sm">
+                            <i class="fa-solid fa-bag-shopping mr-2"></i>
+                            BASEでアプリを購入する
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs opacity-75"></i>
+                        </a>
+                        <!-- note販売・詳細ページボタン -->
+                        <a href="#astro-note" onclick="showToast('アストロダイスアプリのnote販売記事URLを設定してください')" class="w-full py-3 px-5 rounded-2xl bg-neroli-cream text-neroli-brown font-bold text-sm text-center flex items-center justify-center border border-neroli-gold/40 hover:bg-neroli-gold/10 transition">
+                            <i class="fa-regular fa-file-lines mr-2 text-amber-700"></i>
+                            noteで詳細を見る・購入する
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs opacity-60"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. アストロダイス講座アプリ -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-neroli-beige hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-neroli-gold/10 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-neroli-gold/20 text-amber-800">
+                                <i class="fa-solid fa-dice-d20 mr-1"></i>アストロダイス講座
+                            </span>
+                            <span class="text-xs text-neroli-brown/60">星読みの基礎にも</span>
+                        </div>
+                        
+                        <h3 class="font-serif text-xl sm:text-2xl font-bold mb-3 text-neroli-brown">
+                            3つのサイコロで紡ぐ星読みアプリ
+                        </h3>
+                        
+                        <p class="text-sm text-neroli-brown/80 leading-relaxed mb-6">
+                            「天体・星座・ハウス」の3つのダイスが示すメッセージをパズルのように組み合わせる練習ができます。直感と占星術の知識が自然とつながります。
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-neroli-beige">
+                        <!-- アプリ起動ボタン -->
+                        <a href="#astro-app" onclick="showToast('アストロダイスアプリのURLを設定してください')" class="w-full py-3.5 px-5 rounded-2xl bg-neroli-gold text-white font-bold text-center flex items-center justify-center hover:opacity-90 transition shadow-sm">
+                            <i class="fa-solid fa-dice mr-2"></i>
+                            アストロダイスアプリを開く
+                        </a>
+                        <!-- 関連note記事ボタン -->
+                        <a href="#astro-note" onclick="showToast('アストロダイス講座noteのURLを設定してください')" class="w-full py-3 px-5 rounded-2xl bg-neroli-cream text-neroli-brown font-medium text-sm text-center flex items-center justify-center border border-neroli-beige hover:bg-neroli-beige/60 transition">
+                            <i class="fa-regular fa-file-lines mr-2 text-neroli-green"></i>
+                            noteで講座の解説記事を読む
+                            <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-xs opacity-60"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Coming Soon：アロマ講座アプリ予告 -->
+        <section class="bg-gradient-to-br from-neroli-beige/80 to-white rounded-3xl p-6 sm:p-10 border border-neroli-green/30 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 text-center md:text-left">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-neroli-green text-white text-xs font-bold tracking-wider">
+                        <i class="fa-solid fa-seedling mr-1.5"></i>COMING SOON
+                    </div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-neroli-deepGreen">
+                        「アロマ講座アプリ」ただいま準備中です
+                    </h3>
+                    <p class="text-sm text-neroli-brown/80 leading-relaxed max-w-xl">
+                        植物の恵みと香りの効能、そして占いと組み合わせたオリジナルブレンドが楽しく学べるアロマ講座アプリを開発予定です。リリースまでどうぞお楽しみに！
+                    </p>
+                </div>
+                <div class="flex-shrink-0">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white shadow-inner border border-neroli-green/20 flex flex-col items-center justify-center text-neroli-green">
+                        <i class="fa-solid fa-bottle-droplet text-3xl mb-1"></i>
+                        <span class="text-[11px] font-bold">制作進行中</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- note記事ピックアップ（アロマのネタ・コラム） -->
+        <section id="note-articles">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold tracking-widest uppercase text-neroli-green">note Articles</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">ネロリの小部屋 note記事</h2>
+                <p class="text-xs sm:text-sm text-neroli-brown/70 mt-2">
+                    講座の補足テキストや、日々の暮らしに寄り添うアロマの小話を綴っています
+                </p>
+                <div class="w-12 h-1 bg-neroli-green/40 mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- note記事カード 1（アロマネタ） -->
+                <a href="#note-aroma-1" onclick="showToast('アロマ記事1のnote URLを設定してください')" class="bg-white rounded-2xl p-5 border border-neroli-beige hover:border-neroli-green/50 hover:shadow-md transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center space-x-2 text-xs text-neroli-deepGreen font-bold mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-neroli-green/15">アロマの小話</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-base sm:text-lg mb-2 group-hover:text-neroli-deepGreen transition">
+                            心をふっと緩める「ネロリ」の香りの秘密と使い方
+                        </h4>
+                        <p class="text-xs text-neroli-brown/75 leading-relaxed mb-4">
+                            店名にもなっているネロリの精油。緊張をほぐし、前向きな気持ちを取り戻したい夜のセルフケアをご紹介します。
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-neroli-brown/60 pt-3 border-t border-neroli-beige/60">
+                        <span>noteで読む</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-neroli-green"></i>
+                    </div>
+                </a>
+
+                <!-- note記事カード 2（アロマ×占いネタ） -->
+                <a href="#note-aroma-2" onclick="showToast('アロマ記事2のnote URLを設定してください')" class="bg-white rounded-2xl p-5 border border-neroli-beige hover:border-neroli-green/50 hover:shadow-md transition flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center space-x-2 text-xs text-neroli-orange font-bold mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-neroli-orange/15">香り×星読み</span>
+                        </div>
+                        <h4 class="font-serif font-bold text-base sm:text-lg mb-2 group-hover:text-neroli-orange transition">
+                            新月と満月に選びたい、お守りアロマブレンドレシピ
+                        </h4>
+                        <p class="text-xs text-neroli-brown/75 leading-relaxed mb-4">
+                            月のリズムに合わせて香りを使い分けることで、願い事の整理や手放しがもっと心地よくなります。
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-neroli-brown/60 pt-3 border-t border-neroli-beige/60">
+                        <span>noteで読む</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-neroli-orange"></i>
+                    </div>
+                </a>
+
+                <!-- note記事カード 3（noteトップへの誘導） -->
+                <a href="#note-all" onclick="showToast('noteクリエイターページのURLを設定してください')" class="bg-neroli-beige/50 rounded-2xl p-5 border border-dashed border-neroli-brown/30 hover:bg-neroli-beige transition flex flex-col items-center justify-center text-center group min-h-[180px]">
+                    <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-neroli-deepGreen shadow-sm mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-book-open text-lg"></i>
+                    </div>
+                    <h4 class="font-serif font-bold text-base mb-1">
+                        すべてのnote記事一覧へ
+                    </h4>
+                    <p class="text-xs text-neroli-brown/70">
+                        講座の最新情報やアロマコラムを随時更新中
+                    </p>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-neroli-beige border-t border-neroli-brown/10 py-12 px-4">
+        <div class="max-w-4xl mx-auto text-center space-y-6">
+            <div class="flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-leaf text-neroli-green"></i>
+                <span class="font-serif font-bold text-lg text-neroli-brown">アロマと占いの店 ネロリの小部屋</span>
+            </div>
+            
+            <!-- フッター内にも公式トップへ戻るボタンを配置 -->
+            <div>
+                <a href="index.html" onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }" class="inline-flex items-center px-6 py-3 rounded-full bg-neroli-brown text-white text-sm font-medium hover:bg-neroli-brown/90 transition shadow-sm">
+                    <i class="fa-solid fa-arrow-left mr-2 text-xs"></i>
+                    ネロリの小部屋 公式トップページへ戻る
+                </a>
+            </div>
+
+            <p class="text-xs text-neroli-brown/60 pt-4">
+                &copy; ネロリの小部屋 All Rights Reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- リンク未設定時の確認用メッセージボックス（alert代わり） -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-neroli-brown text-white px-5 py-3 rounded-full text-xs sm:text-sm shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-info text-neroli-orange"></i>
+        <span id="toast-message">リンク先を設定してください</span>
+    </div>
+
+    <script>
+        // プレビュー確認用のやさしい通知機能（本番ではhrefに実際のURLを入れてonclickを削除してください）
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

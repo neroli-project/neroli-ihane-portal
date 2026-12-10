@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestial Resonance | 音楽と占星術のコラボ・ギャラリー</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js (デモ用の星音アンビエント生成に使用。本番ではR2の音源URLに差し替え可能) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: 繊細な明朝体とモダンなサンセリフ体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Shippori Mincho"', '"Cormorant Garamond"', 'serif'],
+                        sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+                        display: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#0a0b0e',
+                        velvet: '#13151c',
+                        champagne: '#e5d3b3',
+                        stardust: '#9ca3af',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールスナップ（美術館の展示室を歩く感覚） */
+        html, body {
+            background-color: #0a0b0e;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        .gallery-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none; /* Firefox */
+        }
+        .gallery-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari */
+        }
+
+        .gallery-room {
+            min-height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 微細な星のパーティクル背景 */
+        .stars-bg {
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.4), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, rgba(229,211,179,0.5), rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 90px 40px, rgba(255,255,255,0.3), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,0.4), rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+        }
+
+        /* 音楽再生中のイコライザーアニメーション */
+        @keyframes pulseBar {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            animation: pulseBar 1.2s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+        /* 額縁の繊細なシャドウと光沢 */
+        .art-frame {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 211, 179, 0.15);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.7s ease;
+        }
+        .art-frame:hover {
+            transform: scale(1.015);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9), 0 0 25px rgba(229, 211, 179, 0.2);
+        }
+
+        /* モーダルのフェード */
+        .modal-backdrop {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* 流れ星アニメーション */
+        .shooting-star {
+            position: absolute;
+            width: 140px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(229, 211, 179, 0.9), rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px rgba(229, 211, 179, 0.8));
+            opacity: 0;
+            transform: rotate(-35deg);
+            animation: shootingStarAnim 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: -1.5px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 10px 2px #e5d3b3;
+        }
+        @keyframes shootingStarAnim {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) rotate(-35deg);
+            }
+            8% {
+                opacity: 1;
+            }
+            28% {
+                opacity: 0;
+                transform: translate(-450px, 315px) rotate(-35deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-450px, 315px) rotate(-35deg);
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne selection:text-obsidian">
+
+    <!-- 1. エントランス・オーバーレイ（ブラウザの自動再生制限を解除し、美術館に入る体験を作る） -->
+    <div id="entrance-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-obsidian stars-bg px-6 text-center transition-opacity duration-1000 overflow-hidden">
+        <!-- 流れ星レイヤー -->
+        <div id="shooting-stars-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- 背景のほのかな月光のグラデーション -->
+        <div class="absolute w-[340px] h-[340px] md:w-[500px] md:h-[500px] rounded-full bg-champagne/[0.04] blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 w-full max-w-md md:max-w-xl flex flex-col items-center">
+            <!-- 上部の装飾ライン＆サブタイトル -->
+            <div class="flex flex-col items-center gap-3 mb-5">
+                <span class="text-champagne/70 text-xs tracking-[0.4em]">✦</span>
+                <p class="font-display italic text-champagne/90 tracking-[0.28em] text-[11px] sm:text-xs md:text-sm uppercase">
+                    Astrology &amp; Sound Exhibition
+                </p>
+                <div class="w-12 h-[1px] bg-gradient-to-r from-transparent via-champagne/50 to-transparent"></div>
+            </div>
+
+            <!-- メインタイトル -->
+            <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-[0.18em] text-white mb-7">
+                星と音の共鳴室
+            </h1>
+
+            <!-- 詩集のように整えた紹介文（スマホでも中途半端な改行にならない設計） -->
+            <div class="space-y-4 text-[13px] sm:text-sm md:text-base text-gray-300/90 font-serif font-light leading-[2.1] tracking-wider mb-10">
+                <p>
+                    星々の配置から紡がれた音楽と、<br>
+                    招かれたアーティストたちの視覚作品が<br class="sm:hidden">交差する静かなギャラリー。
+                </p>
+                <p>
+                    展示室を巡るたび、<br>
+                    空間に合わせて音楽が静かに移ろいます。
+                </p>
+            </div>
+
+            <!-- 入室ボタン -->
+            <div class="flex flex-col items-center gap-4">
+                <button id="enter-gallery-btn" class="group relative inline-flex items-center gap-3.5 px-9 py-4 rounded-full border border-champagne/50 bg-velvet/90 text-champagne shadow-[0_0_25px_rgba(229,211,179,0.12)] hover:bg-champagne hover:text-obsidian hover:shadow-[0_0_30px_rgba(229,211,179,0.3)] transition-all duration-500 text-xs sm:text-sm tracking-[0.18em] cursor-pointer">
+                    <span>音とともに展示室へ入る</span>
+                    <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+                <p class="text-[11px] text-stardust/70 tracking-widest">
+                    ※イヤホンの着用をおすすめします
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 固定ヘッダー（ギャラリー名・音楽プレイヤー・部屋一覧メニュー） -->
+    <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-4 py-3.5 md:px-12 bg-obsidian/75 backdrop-blur-md border-b border-white/5">
+        <!-- ロゴ / ホームページへ戻るリンク -->
+        <div class="min-w-0 shrink">
+            <a href="#room-0" class="group flex flex-col">
+                <span class="font-display italic text-champagne text-base sm:text-lg md:text-xl tracking-wider truncate">Celestial Resonance</span>
+                <span class="text-[9px] sm:text-[10px] text-stardust tracking-[0.15em] uppercase truncate">Collaboration Gallery</span>
+            </a>
+        </div>
+
+        <!-- 右側コントロール：BGMプレイヤー＆展示室インデックス -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- BGM ステータス＆ミュート切替 -->
+            <button id="audio-toggle-btn" class="flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-velvet/90 border border-white/15 hover:border-champagne/40 transition-all text-xs text-gray-200 cursor-pointer" title="音楽の再生/停止">
+                <div id="eq-indicator" class="flex items-end gap-[2px] h-3 w-3 shrink-0">
+                    <span class="eq-bar w-[2px] h-full bg-champagne"></span>
+                    <span class="eq-bar w-[2px] h-full bg-champagne"></span>
+                    <span class="eq-bar w-[2px] h-full bg-champagne"></span>
+                    <span class="eq-bar w-[2px] h-full bg-champagne"></span>
+                </div>
+                <span id="current-track-title" class="max-w-[85px] sm:max-w-[160px] truncate font-serif text-champagne text-[11px] sm:text-xs">
+                    ♪ 待機中...
+                </span>
+            </button>
+
+            <!-- 展示室リストを開くボタン -->
+            <button id="open-index-btn" class="whitespace-nowrap shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-champagne/15 border border-champagne/40 hover:bg-champagne hover:text-obsidian transition-all text-[11px] sm:text-xs tracking-wider text-champagne cursor-pointer">
+                展示室一覧
+            </button>
+        </div>
+    </header>
+
+    <!-- 3. 右端のフロアインジケーター（現在の部屋位置） -->
+    <nav id="room-dots" class="fixed right-4 md:right-8 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-3">
+        <!-- JSで動的にドットを生成 -->
+    </nav>
+
+    <!-- 4. メインギャラリー（フルスクリーン・スクロールスナップ空間） -->
+    <main id="gallery-container" class="gallery-container stars-bg">
+        <!-- JSで展示室データをレンダリング -->
+    </main>
+
+    <!-- 5. ライナーノーツ＆拡大鑑賞モーダル -->
+    <div id="art-modal" class="fixed inset-0 z-40 hidden opacity-0 transition-opacity duration-500 modal-backdrop bg-obsidian/90 overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4 md:p-10">
+            <div class="relative w-full max-w-5xl bg-velvet border border-white/10 rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+                
+                <!-- 閉じるボタン -->
+                <button id="close-modal-btn" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-obsidian/70 border border-white/15 flex items-center justify-center text-gray-300 hover:text-champagne hover:border-champagne transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+
+                <!-- 左側：作品拡大ビュー -->
+                <div class="lg:col-span-7 bg-black/60 flex items-center justify-center p-6 md:p-10">
+                    <img id="modal-image" src="" alt="" class="max-h-[65vh] w-auto object-contain rounded-lg shadow-2xl">
+                </div>
+
+                <!-- 右側：美術館のキャプション（ライナーノーツ） -->
+                <div class="lg:col-span-5 p-6 md:p-8 flex flex-col justify-between space-y-6 max-h-[85vh] overflow-y-auto">
+                    <div class="space-y-5">
+                        <!-- 星座・惑星バッジ -->
+                        <div class="flex items-center gap-2 text-champagne text-xs tracking-[0.2em] uppercase">
+                            <span id="modal-astro-symbol" class="text-base"></span>
+                            <span id="modal-room-label"></span>
+                        </div>
+
+                        <!-- 作品タイトル＆コラボ相手 -->
+                        <div>
+                            <h2 id="modal-title" class="font-serif text-2xl md:text-3xl text-white mb-1"></h2>
+                            <p id="modal-artist" class="text-xs text-stardust tracking-wider"></p>
+                        </div>
+
+                        <hr class="border-white/10">
+
+                        <!-- 1. コラボレーター（写真家など）の想い -->
+                        <div class="space-y-1.5">
+                            <h3 id="modal-creator-role" class="text-xs font-medium text-champagne tracking-widest"></h3>
+                            <p id="modal-creator-note" class="text-sm text-gray-300 leading-relaxed font-light"></p>
+                        </div>
+
+                        <!-- 2. あなたの楽曲コンセプト -->
+                        <div class="space-y-1.5">
+                            <h3 class="text-xs font-medium text-champagne tracking-widest flex items-center gap-2">
+                                <span>♪ 楽曲コンセプト：</span>
+                                <span id="modal-music-title" class="underline decoration-champagne/40"></span>
+                            </h3>
+                            <p id="modal-music-note" class="text-sm text-gray-300 leading-relaxed font-light"></p>
+                        </div>
+
+                        <!-- 3. 占星術的メッセージ -->
+                        <div class="p-4 rounded-xl bg-obsidian/60 border border-champagne/20 space-y-1.5">
+                            <h3 class="text-xs font-medium text-champagne tracking-widest">✦ 占星術的メッセージ</h3>
+                            <p id="modal-astro-message" class="text-sm text-gray-200 leading-relaxed font-serif"></p>
+                        </div>
+                    </div>
+
+                    <!-- フッターアクション（コラボ相手のSNS/HPリンクなど） -->
+                    <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                        <a id="modal-collab-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs text-champagne hover:underline flex items-center gap-1.5">
+                            <span>コラボアーティストのサイト・SNSを見る</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 展示室一覧ドロワー（好きな部屋へ直接ワープ＆参加アーティスト名鑑） -->
+    <div id="index-drawer" class="fixed inset-0 z-40 hidden opacity-0 transition-opacity duration-300 modal-backdrop bg-obsidian/95 overflow-y-auto">
+        <div class="max-w-3xl mx-auto min-h-full flex flex-col justify-start px-6 py-12 md:py-16">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <p class="font-display italic text-champagne text-sm tracking-widest">Exhibition Directory</p>
+                    <h2 class="font-serif text-2xl text-white">展示室一覧・参加アーティスト</h2>
+                </div>
+                <button id="close-index-btn" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-gray-300 hover:text-champagne hover:border-champagne transition-colors cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 上段：展示室リスト -->
+            <div class="mb-12">
+                <h3 class="text-xs text-champagne tracking-[0.2em] uppercase mb-4 flex items-center gap-2">
+                    <span>✦</span>
+                    <span>Exhibition Rooms（展示室から選ぶ）</span>
+                </h3>
+                <div id="index-list" class="space-y-3">
+                    <!-- JSで部屋一覧を生成 -->
+                </div>
+            </div>
+
+            <!-- 下段：コラボアーティスト紹介（写真・プロフィール・リンク・展示室への導線） -->
+            <div class="pt-8 border-t border-white/10">
+                <div class="mb-5">
+                    <p class="font-display italic text-champagne text-xs tracking-widest">Collaborating Artists</p>
+                    <h3 class="font-serif text-xl text-white">参加アーティスト紹介</h3>
+                    <p class="text-xs text-stardust mt-1">星と音の物語を共に創り上げた表現者たち</p>
+                </div>
+                <div id="artist-directory-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- JSでアーティストカードを自動生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 展示室データ定義（ここを編集するだけでコラボ相手や楽曲を増やせます）
+         * ============================================================================
+         * ※本番環境では `audioUrl` に Cloudflare R2 の音源URLを指定してください。
+         *   今回のデモでは、URLが空またはデモ用のため、各部屋の音階（notes）をもとに
+         *   美しいアンビエント音が自動生成され、部屋移動時にクロスフェードします。
+         */
+        const GALLERY_ROOMS = [
+            {
+                id: 'room-0',
+                type: 'default', // あなたのデフォルトの部屋
+                roomNumber: 'Room 00 — Prologue',
+                astroTheme: '月のアトリエ / 導きの星',
+                astroSymbol: '☽',
+                accentColor: 'from-indigo-950/40 via-obsidian to-obsidian',
+                artTitle: '静寂のホロスコープ',
+                artistName: 'Your Name',
+                artistRole: 'Composer & Astrologer（主催）',
+                artistAvatar: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=300&q=80',
+                artistBio: '星々の配置からインスピレーションを受け、音と物語を紡ぐ音楽家・占星術師。',
+                artistRoleLabel: 'ホスト・メッセージ',
+                imageUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=80',
+                musicTitle: 'Nocturne of the Silver Moon',
+                audioUrl: '', // 本番用R2 URL例: 'https://pub-xxxx.r2.dev/moon-nocturne.mp3'
+                synthNotes: ['C4', 'G4', 'B4', 'D5'], // デモ用アンビエント和音
+                creatorNote: 'ようこそ、星と音のギャラリーへ。この空間は、私が星々の配置から受け取った旋律と、心に響く表現者たちの作品が出会う場所です。まずはこのエントランスで深呼吸をして、それぞれの展示室へと歩みを進めてみてください。',
+                musicNote: '新月から満ちていく月の静かな光をピアノと柔らかなパッド音で表現しました。心をニュートラルに戻すための序曲です。',
+                astroMessage: '月は私たちの無意識と感情の器。外の世界の騒がしさを手放し、あなた自身の内なる静けさに耳を澄ませる時間です。',
+                portfolioUrl: '#'
+            },
+            {
+                id: 'room-1',
+                type: 'collab', // コラボ展示室
+                roomNumber: 'Room 01 — Pisces × Neptune',
+                astroTheme: '魚座・海王星の部屋',
+                astroSymbol: '♓',
+                accentColor: 'from-cyan-950/40 via-obsidian to-obsidian',
+                artTitle: '境界の溶ける朝',
+                artistName: 'Haruka Sato',
+                artistRole: 'Photographer / 写真家',
+                artistAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                artistBio: '海辺の静謐な光や、夜明け前の淡い色彩をフィルムカメラで切り取る写真家。自然の微細なゆらぎをテーマに活動中。',
+                artistRoleLabel: '写真家の想い — Haruka Sato',
+                imageUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=80',
+                musicTitle: 'Tide of Dreams (feat. Haruka)',
+                audioUrl: '', // 本番用R2 URL
+                synthNotes: ['F3', 'C4', 'E4', 'A4'],
+                creatorNote: '夜明け前の海辺で、空と海の境界線が消える一瞬をフィルムに収めました。冷たい空気の中に、すべてを包み込むような優しさがあると感じた一枚です。',
+                musicNote: '佐藤さんの写真を見た瞬間、水面に広がる波紋のようなアルペジオが浮かびました。海王星がもたらす「夢と現実のあわい」を音に溶かしています。',
+                astroMessage: '魚座と海王星は、あらゆる境界線を越えて魂を癒やすエネルギー。理屈を手放し、ただ感じることで深い安心感へと導かれます。',
+                portfolioUrl: 'https://example.com'
+            },
+            {
+                id: 'room-2',
+                type: 'collab',
+                roomNumber: 'Room 02 — Leo × Sun',
+                astroTheme: '獅子座・太陽の部屋',
+                astroSymbol: '♌',
+                accentColor: 'from-amber-950/35 via-obsidian to-obsidian',
+                artTitle: '黄金の残響',
+                artistName: 'Ren Takahashi',
+                artistRole: 'Photographer / 写真家',
+                artistAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+                artistBio: '旅先で出会う圧倒的な光と影のコントラストを捉えるランドスケープ・フォトグラファー。写真集『SOLARIS』を刊行。',
+                artistRoleLabel: '写真家の想い — Ren Takahashi',
+                imageUrl: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=1200&q=80',
+                musicTitle: 'Solaris Bloom',
+                audioUrl: '',
+                synthNotes: ['D4', 'A4', 'F#5', 'E5'],
+                creatorNote: '夕暮れ時、雲の切れ間から差し込む圧倒的な光の柱に出会いました。誰の目も気にせず、ただそこに存在して輝く強さを表現したくてシャッターを切りました。',
+                musicNote: '力強い太陽の鼓動と、胸の奥が熱くなるような弦楽の響きを重ねました。聴く人の内なる創造性に火を灯すような楽曲です。',
+                astroMessage: '獅子座の太陽は「私は私である」という純粋な喜びの象徴。あなたの中に眠る情熱を恐れずに表現するタイミングが来ています。',
+                portfolioUrl: 'https://example.com'
+            },
+            {
+                id: 'room-3',
+                type: 'collab',
+                roomNumber: 'Room 03 — Aquarius × Uranus',
+                astroTheme: '水瓶座・天王星の部屋',
+                astroSymbol: '♒',
+                accentColor: 'from-violet-950/40 via-obsidian to-obsidian',
+                artTitle: '夜空のプリズム',
+                artistName: 'Mio Kurosawa',
+                artistRole: 'Visual Artist / 映像・写真作家',
+                artistAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80',
+                artistBio: '天体観測や光の屈折をモチーフに、幻想的なビジュアルアートを手掛けるクリエイター。音楽家のMVやジャケットも多数制作。',
+                artistRoleLabel: '作家の想い — Mio Kurosawa',
+                imageUrl: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80',
+                musicTitle: 'Electric Stardust',
+                audioUrl: '',
+                synthNotes: ['E4', 'B4', 'D5', 'G5'],
+                creatorNote: '遠く離れた星々から届く光は、何万年もの時を超えたメッセージのようです。過去の常識にとらわれない、未来への風通しをイメージして制作しました。',
+                musicNote: '透明感のあるベルの音色と、少し浮遊感のあるシンセサイザーで、宇宙空間を軽やかに旅するようなリズムを刻みました。',
+                astroMessage: '水瓶座と天王星は、古い枠組みを刷新し、自由な視点をもたらす星。あなただけのユニークな輝きが、新しい時代を照らします。',
+                portfolioUrl: 'https://example.com'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * オーディオエンジン（Cloudflare R2音源 & デモ用アンビエントのクロスフェード管理）
+         * ============================================================================
+         */
+        class GalleryAudioEngine {
+            constructor() {
+                this.isPlaying = false;
+                this.isMuted = false;
+                this.currentRoomIndex = -1;
+                
+                // デモ用シンセ（Tone.js）
+                this.synth = null;
+                this.reverb = null;
+                
+                // 本番用HTML5 Audio（クロスフェード用に2チャンネル用意）
+                this.audioChannels = [new Audio(), new Audio()];
+                this.activeChannel = 0;
+                this.audioChannels.forEach(a => {
+                    a.loop = true;
+                    a.crossOrigin = "anonymous";
+                    a.volume = 0;
+                });
+            }
+
+            async init() {
+                await Tone.start();
+                this.reverb = new Tone.Reverb({ decay: 6, wet: 0.7 }).toDestination();
+                this.synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 2.5, decay: 1.5, sustain: 0.8, release: 3.5 }
+                }).connect(this.reverb);
+                this.synth.volume.value = -14;
+                this.isPlaying = true;
+            }
+
+            // 部屋が切り替わった時のクロスフェード処理
+            switchRoomTrack(roomIndex) {
+                if (this.currentRoomIndex === roomIndex) return;
+                this.currentRoomIndex = roomIndex;
+                const room = GALLERY_ROOMS[roomIndex];
+                if (!room) return;
+
+                // UIの曲名更新
+                const titleEl = document.getElementById('current-track-title');
+                titleEl.textContent = `♪ ${room.musicTitle}`;
+
+                if (!this.isPlaying || this.isMuted) return;
+
+                // 1. 本番用：Cloudflare R2などのURLが設定されている場合はAudioタグでクロスフェード
+                if (room.audioUrl) {
+                    this.crossfadeHtmlAudio(room.audioUrl);
+                } else if (this.synth) {
+                    // 2. デモ用：星のイメージ和音をゆっくり切り替え
+                    this.synth.releaseAll();
+                    setTimeout(() => {
+                        if (!this.isMuted && this.isPlaying) {
+                            this.synth.triggerAttack(room.synthNotes);
+                        }
+                    }, 400);
+                }
+            }
+
+            crossfadeHtmlAudio(url) {
+                const nextChannel = 1 - this.activeChannel;
+                const currentAudio = this.audioChannels[this.activeChannel];
+                const nextAudio = this.audioChannels[nextChannel];
+
+                nextAudio.src = url;
+                nextAudio.volume = 0;
+                nextAudio.play().catch(e => console.warn('Audio play prevented:', e));
+
+                // 2秒かけて滑らかにクロスフェード
+                const steps = 20;
+                const interval = 100;
+                let step = 0;
+                const fadeTimer = setInterval(() => {
+                    step++;
+                    const progress = step / steps;
+                    nextAudio.volume = Math.min(0.7, progress * 0.7);
+                    currentAudio.volume = Math.max(0, (1 - progress) * 0.7);
+
+                    if (step >= steps) {
+                        clearInterval(fadeTimer);
+                        currentAudio.pause();
+                        this.activeChannel = nextChannel;
+                    }
+                }, interval);
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                const eqBars = document.querySelectorAll('.eq-bar');
+                const titleEl = document.getElementById('current-track-title');
+                const room = GALLERY_ROOMS[this.currentRoomIndex] || GALLERY_ROOMS[0];
+
+                if (this.isMuted) {
+                    if (this.synth) this.synth.releaseAll();
+                    this.audioChannels.forEach(a => a.pause());
+                    eqBars.forEach(bar => bar.style.animationPlayState = 'paused');
+                    titleEl.textContent = '♪ Muted';
+                } else {
+                    eqBars.forEach(bar => bar.style.animationPlayState = 'running');
+                    titleEl.textContent = `♪ ${room.musicTitle}`;
+                    if (room.audioUrl) {
+                        this.audioChannels[this.activeChannel].play();
+                    } else if (this.synth) {
+                        this.synth.triggerAttack(room.synthNotes);
+                    }
+                }
+            }
+        }
+
+        const audioEngine = new GalleryAudioEngine();
+
+        /**
+         * ============================================================================
+         * UI構築＆インタラクション制御
+         * ============================================================================
+         */
+        function renderGallery() {
+            const container = document.getElementById('gallery-container');
+            const dotsContainer = document.getElementById('room-dots');
+            const indexList = document.getElementById('index-list');
+            const artistDirectoryList = document.getElementById('artist-directory-list');
+
+            GALLERY_ROOMS.forEach((room, index) => {
+                // 1. 展示室セクションの生成
+                const section = document.createElement('section');
+                section.id = room.id;
+                section.dataset.index = index;
+                section.className = `gallery-room flex items-center justify-center px-5 sm:px-8 md:px-16 pt-24 pb-16 bg-gradient-to-b ${room.accentColor}`;
+
+                const badgeHtml = room.type === 'collab'
+                    ? `<span class="inline-block px-3 py-1 rounded-full text-[10px] tracking-widest uppercase border border-champagne/40 text-champagne bg-champagne/10">Collaboration Room</span>`
+                    : `<span class="inline-block px-3 py-1 rounded-full text-[10px] tracking-widest uppercase border border-white/20 text-gray-300 bg-white/5">Host Atelier</span>`;
+
+                section.innerHTML = `
+                    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+                        
+                        <!-- 左側：アート作品（額縁スタイル・クリックで拡大＆ライナーノーツ） -->
+                        <div class="lg:col-span-7 flex flex-col items-center">
+                            <div onclick="openArtModal(${index})" class="art-frame group relative cursor-pointer rounded-xl overflow-hidden bg-velvet p-2.5 sm:p-4 max-w-full">
+                                <div class="relative overflow-hidden rounded-lg">
+                                    <img 
+                                        src="${room.imageUrl}" 
+                                        alt="${room.artTitle}" 
+                                        onerror="this.src='https://placehold.co/800x600/13151c/e5d3b3?text=Artwork'"
+                                        class="w-full max-h-[36vh] sm:max-h-[48vh] lg:max-h-[55vh] object-cover transition-transform duration-1000 group-hover:scale-105"
+                                    >
+                                    <!-- ホバー時の鑑賞ガイド -->
+                                    <div class="absolute inset-0 bg-obsidian/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                                        <span class="px-5 py-2.5 rounded-full bg-obsidian/80 border border-champagne/50 text-champagne text-xs tracking-widest backdrop-blur-md">
+                                            作品を拡大・解説を読む
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右側：美術館キャプション（作品情報・コラボ紹介・楽曲） -->
+                        <div class="lg:col-span-5 space-y-3 sm:space-y-4 text-left pr-2">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                ${badgeHtml}
+                                <span class="text-xs text-stardust tracking-widest">${room.roomNumber}</span>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p class="text-champagne font-serif text-sm sm:text-base flex items-center gap-2">
+                                    <span>${room.astroSymbol}</span>
+                                    <span>${room.astroTheme}</span>
+                                </p>
+                                <h2 class="font-serif text-2xl sm:text-3xl text-white tracking-wide leading-snug">
+                                    ${room.artTitle}
+                                </h2>
+                            </div>
+
+                            <!-- コラボレーター（作家）プロフィール＆紹介カード（すぐ目に入る設計） -->
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-white/[0.04] border border-champagne/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-[10px] text-champagne uppercase tracking-widest">${room.type === 'collab' ? 'Collaborating Artist' : 'Gallery Host'}</p>
+                                        <p class="font-serif text-base sm:text-lg text-white font-medium">
+                                            ${room.artistName}
+                                            <span class="text-xs text-stardust font-sans font-normal ml-1.5">${room.artistRole}</span>
+                                        </p>
+                                    </div>
+                                    ${room.type === 'collab' ? `
+                                        <a href="${room.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-full bg-champagne/10 border border-champagne/40 text-champagne hover:bg-champagne hover:text-obsidian transition-colors text-[11px] flex items-center gap-1">
+                                            <span>SNS / Web</span>
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                        </a>
+                                    ` : ''}
+                                </div>
+                                <p class="text-xs text-gray-300 leading-relaxed font-light border-t border-white/10 pt-2">
+                                    ${room.artistBio}
+                                </p>
+                                <p class="text-xs text-gray-200/90 leading-relaxed font-light italic">
+                                    「${room.creatorNote}」
+                                </p>
+                            </div>
+
+                            <!-- ペアリング楽曲ボックス -->
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-velvet/70 border border-white/10 flex items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-stardust uppercase tracking-widest">Paired Soundscape</p>
+                                    <p class="font-serif text-sm sm:text-base text-champagne truncate">♪ ${room.musicTitle}</p>
+                                </div>
+                                <button onclick="openArtModal(${index})" class="shrink-0 px-4 py-2 rounded-full border border-champagne/40 text-champagne hover:bg-champagne hover:text-obsidian transition-colors text-xs tracking-wider cursor-pointer">
+                                    星と楽曲の解説
+                                </button>
+                            </div>
+
+                            <!-- スクロール誘導（最初の部屋のみ表示） -->
+                            ${index === 0 ? `
+                                <div class="pt-1 flex items-center gap-2 text-xs text-stardust animate-pulse">
+                                    <span>↓ スクロールしてコラボ展示室へ進む</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(section);
+
+                // 2. 右端のナビゲーションドット生成
+                const dot = document.createElement('button');
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-white/25 hover:bg-champagne transition-all duration-300 cursor-pointer';
+                dot.title = `${room.astroTheme} - ${room.artTitle}`;
+                dot.onclick = () => {
+                    document.getElementById(room.id).scrollIntoView({ behavior: 'smooth' });
+                };
+                dotsContainer.appendChild(dot);
+
+                // 3. 展示室一覧ドロワー内のアイテム生成
+                const listItem = document.createElement('button');
+                listItem.className = 'w-full text-left p-4 rounded-xl bg-velvet/80 border border-white/10 hover:border-champagne/50 transition-all flex items-center justify-between gap-4 cursor-pointer group';
+                listItem.innerHTML = `
+                    <div class="flex items-center gap-4 min-w-0">
+                        <span class="text-2xl text-champagne w-8 text-center">${room.astroSymbol}</span>
+                        <div class="min-w-0">
+                            <p class="text-[11px] text-stardust tracking-wider">${room.roomNumber} — ${room.astroTheme}</p>
+                            <p class="font-serif text-base sm:text-lg text-white group-hover:text-champagne transition-colors truncate">${room.artTitle}</p>
+                            <p class="text-xs text-gray-400 truncate">${room.artistName} (${room.artistRole})</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-champagne shrink-0">入室 →</span>
+                `;
+                listItem.onclick = () => {
+                    closeIndexDrawer();
+                    document.getElementById(room.id).scrollIntoView({ behavior: 'smooth' });
+                };
+                indexList.appendChild(listItem);
+
+                // 4. 参加アーティスト紹介カードの生成（コラボアーティストのみ表示）
+                if (room.type === 'collab' && artistDirectoryList) {
+                    const artistCard = document.createElement('div');
+                    artistCard.className = 'p-5 rounded-2xl bg-velvet/90 border border-white/10 hover:border-champagne/40 transition-all flex flex-col justify-between gap-4';
+                    artistCard.innerHTML = `
+                        <div class="space-y-3">
+                            <!-- アーティスト写真＆お名前 -->
+                            <div class="flex items-center gap-3.5">
+                                <img 
+                                    src="${room.artistAvatar}" 
+                                    alt="${room.artistName}" 
+                                    onerror="this.src='https://placehold.co/150x150/13151c/e5d3b3?text=Artist'"
+                                    class="w-14 h-14 rounded-full object-cover border border-champagne/40 shrink-0"
+                                >
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-champagne tracking-widest">${room.astroSymbol} ${room.astroTheme}</p>
+                                    <h4 class="font-serif text-lg text-white truncate">${room.artistName}</h4>
+                                    <p class="text-xs text-stardust truncate">${room.artistRole}</p>
+                                </div>
+                            </div>
+
+                            <!-- 紹介文 -->
+                            <p class="text-xs text-gray-300 leading-relaxed font-light">
+                                ${room.artistBio}
+                            </p>
+                        </div>
+
+                        <!-- リンク＆展示室へのジャンプボタン -->
+                        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                            <a href="${room.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="text-xs text-stardust hover:text-champagne transition-colors flex items-center gap-1">
+                                <span>SNS / Web</span>
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                            <button onclick="jumpToRoom('${room.id}')" class="px-3.5 py-1.5 rounded-full bg-champagne/10 border border-champagne/40 text-champagne hover:bg-champagne hover:text-obsidian transition-colors text-xs cursor-pointer">
+                                展示室を見る →
+                            </button>
+                        </div>
+                    `;
+                    artistDirectoryList.appendChild(artistCard);
+                }
+            });
+        }
+
+        // アーティストカードから直接その人の展示室へ移動する関数
+        function jumpToRoom(roomId) {
+            closeIndexDrawer();
+            const target = document.getElementById(roomId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // IntersectionObserverで「現在どの展示室にいるか」を検知し、BGMとドットを更新
+        function setupRoomObserver() {
+            const dots = document.querySelectorAll('#room-dots button');
+            const sections = document.querySelectorAll('.gallery-room');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const index = Number(entry.target.dataset.index);
+                        
+                        // ドットのアクティブ表示更新
+                        dots.forEach((d, i) => {
+                            if (i === index) {
+                                d.classList.remove('bg-white/25', 'scale-100');
+                                d.classList.add('bg-champagne', 'scale-150');
+                            } else {
+                                d.classList.remove('bg-champagne', 'scale-150');
+                                d.classList.add('bg-white/25', 'scale-100');
+                            }
+                        });
+
+                        // 音楽のクロスフェード切り替え
+                        audioEngine.switchRoomTrack(index);
+                    }
+                });
+            }, {
+                root: document.getElementById('gallery-container'),
+                threshold: 0.6 // 画面の60%以上その部屋が表示されたら切り替え
+            });
+
+            sections.forEach(sec => observer.observe(sec));
+        }
+
+        // ライナーノーツモーダルの開閉
+        function openArtModal(index) {
+            const room = GALLERY_ROOMS[index];
+            if (!room) return;
+
+            document.getElementById('modal-image').src = room.imageUrl;
+            document.getElementById('modal-astro-symbol').textContent = room.astroSymbol;
+            document.getElementById('modal-room-label').textContent = `${room.roomNumber} / ${room.astroTheme}`;
+            document.getElementById('modal-title').textContent = room.artTitle;
+            document.getElementById('modal-artist').textContent = `${room.artistName} — ${room.artistRole}`;
+            document.getElementById('modal-creator-role').textContent = room.artistRoleLabel;
+            document.getElementById('modal-creator-note').textContent = room.creatorNote;
+            document.getElementById('modal-music-title').textContent = room.musicTitle;
+            document.getElementById('modal-music-note').textContent = room.musicNote;
+            document.getElementById('modal-astro-message').textContent = room.astroMessage;
+            
+            const linkEl = document.getElementById('modal-collab-link');
+            linkEl.href = room.portfolioUrl;
+
+            const modal = document.getElementById('art-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+            });
+        }
+
+        function closeArtModal() {
+            const modal = document.getElementById('art-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 400);
+        }
+
+        // 展示室一覧ドロワーの開閉
+        function openIndexDrawer() {
+            const drawer = document.getElementById('index-drawer');
+            drawer.classList.remove('hidden');
+            requestAnimationFrame(() => drawer.classList.remove('opacity-0'));
+        }
+
+        function closeIndexDrawer() {
+            const drawer = document.getElementById('index-drawer');
+            drawer.classList.add('opacity-0');
+            setTimeout(() => drawer.classList.add('hidden'), 300);
+        }
+
+        // エントランス画面に流れ星を生成する関数
+        function initShootingStars() {
+            const container = document.getElementById('shooting-stars-container');
+            if (!container) return;
+
+            const starConfigs = [
+                { top: '12%', left: '75%', delay: '0.5s', duration: '5.5s' },
+                { top: '8%', left: '45%', delay: '2.8s', duration: '6.8s' },
+                { top: '28%', left: '92%', delay: '4.2s', duration: '6.0s' },
+                { top: '5%', left: '85%', delay: '6.5s', duration: '7.2s' },
+                { top: '35%', left: '65%', delay: '8.0s', duration: '5.8s' }
+            ];
+
+            starConfigs.forEach(cfg => {
+                const star = document.createElement('div');
+                star.className = 'shooting-star';
+                star.style.top = cfg.top;
+                star.style.left = cfg.left;
+                star.style.animationDelay = cfg.delay;
+                star.style.animationDuration = cfg.duration;
+                container.appendChild(star);
+            });
+        }
+
+        // 初期化とイベントリスナー
+        window.addEventListener('DOMContentLoaded', () => {
+            initShootingStars();
+            renderGallery();
+            setupRoomObserver();
+
+            // エントランスボタン（クリックで音を開始してギャラリーへ）
+            document.getElementById('enter-gallery-btn').addEventListener('click', async () => {
+                await audioEngine.init();
+                audioEngine.switchRoomTrack(0);
+
+                const overlay = document.getElementById('entrance-overlay');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => overlay.remove(), 1000);
+            });
+
+            // ミュート切替
+            document.getElementById('audio-toggle-btn').addEventListener('click', () => {
+                audioEngine.toggleMute();
+            });
+
+            // モーダル・ドロワー操作
+            document.getElementById('close-modal-btn').addEventListener('click', closeArtModal);
+            document.getElementById('art-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'art-modal') closeArtModal();
+            });
+
+            document.getElementById('open-index-btn').addEventListener('click', openIndexDrawer);
+            document.getElementById('close-index-btn').addEventListener('click', closeIndexDrawer);
+            document.getElementById('index-drawer').addEventListener('click', (e) => {
+                if (e.target.id === 'index-drawer') closeIndexDrawer();
+            });
+        });
+    </script>
+</body>
+</html>

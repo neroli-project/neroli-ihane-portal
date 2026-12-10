@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特別な開運日・開運カレンダー＆無料開運ツール案内</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif JP & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Noto Serif JP"', 'serif'],
+                    },
+                    colors: {
+                        cosmic: {
+                            950: '#070913',
+                            900: '#0e1326',
+                            800: '#171f3d',
+                            700: '#232e59',
+                        },
+                        gold: {
+                            300: '#fde68a',
+                            400: '#f5c451',
+                            500: '#d99b26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070913;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(245, 196, 81, 0.10) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 50%);
+            color: #f3f4f6;
+        }
+        .glass-card {
+            background: rgba(23, 31, 61, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body id="top" class="min-h-screen antialiased selection:bg-gold-400 selection:text-cosmic-950 pb-16">
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="sticky top-0 z-30 glass-card border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center text-cosmic-950 shadow-lg">
+                    <i class="fa-solid fa-moon text-base"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] tracking-widest uppercase text-gold-300 font-semibold">Music & Astrology Portal</p>
+                    <h1 class="font-serif text-base sm:text-lg font-bold text-white tracking-wide">開運暦・星と音のナビゲーション</h1>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-2 sm:space-x-4 text-xs sm:text-sm">
+                <a href="#special-days" class="px-3 py-1.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition">特別な開運日</a>
+                <a href="#calendar-section" class="px-3 py-1.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition">開運カレンダー</a>
+                <a href="#free-tools" class="px-3 py-1.5 rounded-xl bg-gold-400/15 text-gold-300 border border-gold-400/30 hover:bg-gold-400/25 transition font-medium">無料開運ツール</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 space-y-10">
+
+        <!-- 1. 本日の開運メッセージ＆暦ステータス -->
+        <section class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gold-400/10 blur-2xl pointer-events-none"></div>
+            
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                            <i class="fa-regular fa-calendar-check mr-1.5 text-gold-400"></i>
+                            <span id="today-date-label">読み込み中...</span>
+                        </span>
+                        <span id="api-cache-status" class="text-[11px] text-gray-400 bg-cosmic-950/60 px-2.5 py-1 rounded-full border border-white/5">
+                            暦データ準備中...
+                        </span>
+                    </div>
+
+                    <h2 id="today-headline" class="font-serif text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug">
+                        今日の星と暦のエネルギーを読み解いています...
+                    </h2>
+
+                    <!-- 今日の吉日バッジ一覧（クリックで解説モーダル） -->
+                    <div id="today-badges" class="flex flex-wrap gap-2 pt-1"></div>
+
+                    <p id="today-advice" class="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-3xl">
+                        暦API（zingsystem）連携・1日1回省負荷キャッシュエンジンにより、今日の六曜・干支・二十四節気・吉日をお届けします。
+                    </p>
+                </div>
+
+                <!-- 今日の基本暦データカード -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-80 shrink-0">
+                    <div class="rounded-2xl bg-cosmic-900/80 border border-white/10 p-3 text-center">
+                        <p class="text-[10px] text-gray-400 mb-1">六曜</p>
+                        <p id="today-rokuyo" class="font-serif text-base sm:text-lg font-bold text-gold-300">—</p>
+                    </div>
+                    <div class="rounded-2xl bg-cosmic-900/80 border border-white/10 p-3 text-center">
+                        <p class="text-[10px] text-gray-400 mb-1">干支</p>
+                        <p id="today-eto" class="font-serif text-base sm:text-lg font-bold text-white">—</p>
+                    </div>
+                    <div class="rounded-2xl bg-cosmic-900/80 border border-white/10 p-3 text-center">
+                        <p class="text-[10px] text-gray-400 mb-1">節気</p>
+                        <p id="today-sekki" class="font-serif text-xs sm:text-sm font-bold text-indigo-300 leading-tight pt-1">—</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. メインエリア：特別な開運日ピックアップ & 開運カレンダー -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+            <!-- 左カラム：今月の特別な開運日ピックアップ -->
+            <section id="special-days" class="lg:col-span-4 glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] text-gold-400 font-semibold tracking-wider uppercase">Special Fortune Days</p>
+                        <h3 class="font-serif text-lg sm:text-xl font-bold text-white mt-0.5">今月の特別な開運日</h3>
+                    </div>
+                    <span class="w-9 h-9 rounded-2xl bg-gold-400/15 text-gold-300 flex items-center justify-center">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    天赦日・一粒万倍日・寅の日・巳の日など、今月訪れる注目吉日の一覧です。タップするとカレンダーと連動します。
+                </p>
+
+                <div id="special-days-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+                    <!-- JSで動的に生成 -->
+                </div>
+            </section>
+
+            <!-- 右カラム：開運カレンダー -->
+            <section id="calendar-section" class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-7 shadow-xl">
+                <!-- カレンダーヘッダー（月切り替え＆手動再取得） -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <p class="text-[11px] text-indigo-300 font-semibold tracking-wider uppercase">Auspicious Calendar</p>
+                        <h3 id="calendar-month-title" class="font-serif text-xl sm:text-2xl font-bold text-white mt-0.5">
+                            2026年 12月
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button type="button" id="refresh-cache-btn" title="本日の暦キャッシュを更新" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs text-gray-300 border border-white/10 transition">
+                            <i class="fa-solid fa-rotate mr-1"></i>更新
+                        </button>
+                        <button type="button" id="prev-month-btn" aria-label="前の月へ" class="w-10 h-10 rounded-xl bg-cosmic-900/90 hover:bg-cosmic-700 border border-white/10 flex items-center justify-center text-gray-200 transition">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" id="next-month-btn" aria-label="次の月へ" class="w-10 h-10 rounded-xl bg-cosmic-900/90 hover:bg-cosmic-700 border border-white/10 flex items-center justify-center text-gray-200 transition">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 凡例（レジェンド）※クリックで吉日の解説ポップアップを表示 -->
+                <div class="mb-5">
+                    <p class="text-[11px] text-gray-400 mb-2"><i class="fa-solid fa-circle-info text-gold-400 mr-1"></i>気になる吉日バッジをタップすると詳しい意味が読めます</p>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <button type="button" onclick="openFortuneGuide('tensha')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>天赦日（最上吉日）
+                        </button>
+                        <button type="button" onclick="openFortuneGuide('ichiryu')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-200 border border-yellow-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-yellow-300 mr-1.5"></span>一粒万倍日
+                        </button>
+                        <button type="button" onclick="openFortuneGuide('tora')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-purple-400 mr-1.5"></span>寅の日
+                        </button>
+                        <button type="button" onclick="openFortuneGuide('mi')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>巳の日・己巳の日
+                        </button>
+                        <button type="button" onclick="openFortuneGuide('daimyo')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 mr-1.5"></span>大明日・母倉日
+                        </button>
+                        <button type="button" onclick="openFortuneGuide('taian')" class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 mr-1.5"></span>大安
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 曜日ヘッダー -->
+                <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold mb-2">
+                    <div class="text-rose-400 py-1">日</div>
+                    <div class="text-gray-300 py-1">月</div>
+                    <div class="text-gray-300 py-1">火</div>
+                    <div class="text-gray-300 py-1">水</div>
+                    <div class="text-gray-300 py-1">木</div>
+                    <div class="text-gray-300 py-1">金</div>
+                    <div class="text-sky-400 py-1">土</div>
+                </div>
+
+                <!-- カレンダーグリッド -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    <!-- JSで動的に生成 -->
+                </div>
+
+                <!-- 選択日の詳細パネル -->
+                <div class="mt-6 rounded-2xl bg-cosmic-950/75 border border-white/10 p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 id="detail-date" class="font-serif text-base sm:text-lg font-bold text-white">日付を選択してください</h4>
+                        <span id="detail-rokuyo" class="text-xs font-medium text-gold-300 bg-gold-400/10 px-3 py-1 rounded-full border border-gold-400/20">—</span>
+                    </div>
+                    <div id="detail-tags" class="flex flex-wrap gap-1.5"></div>
+                    <p id="detail-description" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                        カレンダーの日付をタップすると、その日の吉日と開運アクションが表示されます。
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3. 無料の開運ツール案内（音楽×占星術ポータル連携） -->
+        <section id="free-tools" class="space-y-6 pt-2">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <p class="text-xs font-semibold tracking-widest uppercase text-gold-400">Free Fortune & Sound Tools</p>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">無料の開運ツール案内</h3>
+                <p class="text-xs sm:text-sm text-gray-400">
+                    開運日のエネルギーをさらに高める、当サイトオリジナルの占星術＆ヒーリング音楽アプリを無料でお使いいただけます。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                <!-- ツール1：ホロスコープ診断 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-gold-400/40 transition group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-star-and-crescent"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">西洋占星術</span>
+                            <h4 class="font-serif text-lg font-bold text-white mt-2">ネイタル＆開運ホロスコープ診断</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                            生年月日・出生時間からあなたの星の配置を作成。一粒万倍日や天赦日に活かすべき「あなただけの強みと転機」を無料で読み解きます。
+                        </p>
+                    </div>
+                    <div class="pt-6">
+                        <button type="button" onclick="openToolPreview('ネイタル＆開運ホロスコープ診断', '生年月日と出生時間からあなたの10天体・ハウス・アスペクトを自動計算し、開運日に始めるべきテーマを提案する無料占星術ツールです。')" class="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-gold-400 hover:text-cosmic-950 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <span>ツールを開く</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ツール2：惑星周波数サウンド浴 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-gold-400/40 transition group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-gold-300 text-xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-gold-300">音律×ヒーリング</span>
+                            <h4 class="font-serif text-lg font-bold text-white mt-2">惑星周波数＆ソルフェジオ音響浴</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                            新月・満月や巳の日（弁財天の吉日）にぴったりの音律プレイヤー。528Hzや惑星周期の倍音サウンドで空間と心をクリアに整えます。
+                        </p>
+                    </div>
+                    <div class="pt-6">
+                        <button type="button" onclick="openToolPreview('惑星周波数＆ソルフェジオ音響浴', '今日の暦や月の満ち欠けに合わせた周波数サウンドをブラウザ上で即座に再生できる無料ヒーリング音楽アプリです。')" class="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-gold-400 hover:text-cosmic-950 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <span>音を聴いて整える</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ツール3：吉方位＆開運アクションコンパス -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-gold-400/40 transition group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl group-hover:scale-110 transition">
+                            <i class="fa-regular fa-compass"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">九星気学・方位</span>
+                            <h4 class="font-serif text-lg font-bold text-white mt-2">今日の吉方位＆お散歩コンパス</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                            九星気学と干支から今日のラッキー方位をナビゲート。寅の日や大明日の神社参拝・吉方位カフェ散歩の行き先選びに役立ちます。
+                        </p>
+                    </div>
+                    <div class="pt-6">
+                        <button type="button" onclick="openToolPreview('今日の吉方位＆お散歩コンパス', '本命星と日盤からあなたにとっての吉方位を地図上でわかりやすく表示する、お出かけ・神社参拝サポートツールです。')" class="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-gold-400 hover:text-cosmic-950 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <span>吉方位を調べる</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 公式ホームページトップへ戻る導線＆フッター -->
+        <footer class="pt-6 pb-4 border-t border-white/10 flex flex-col items-center justify-center text-center space-y-5">
+    <a href="../index.html" onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }" class="group inline-flex items-center gap-3 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cosmic-800 to-cosmic-900 hover:from-gold-500 hover:to-amber-500 text-gold-300 hover:text-cosmic-950 border border-gold-400/40 shadow-lg hover:shadow-gold-400/20 transition-all duration-300 font-semibold text-sm">
+        <i class="fa-solid fa-house text-base group-hover:-translate-x-0.5 transition-transform"></i>
+        <span>公式ホームページトップへ戻る</span>
+    </a>
+    <div class="space-y-1">
+        <p class="font-serif text-xs text-gray-400">Music & Astrology Official Portal</p>
+        <p class="text-[11px] text-gray-500">&copy; 2026 開運暦・星と音のナビゲーション All Rights Reserved.</p>
+    </div>
+</footer>
+
+    </main>
+
+    <!-- 吉日解説＆ツール案内共通モーダル -->
+    <div id="tool-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target === this) closeToolModal()">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-gold-400/30 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <h4 id="modal-title" class="font-serif text-lg font-bold text-gold-300">タイトル</h4>
+                <button type="button" onclick="closeToolModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="modal-desc" class="text-xs sm:text-sm text-gray-200 leading-relaxed"></p>
+            <div class="pt-2 flex justify-end space-x-3">
+                <button type="button" onclick="closeToolModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-gray-200 transition">
+                    閉じる
+                </button>
+                <a id="modal-action-link" href="#top" onclick="closeToolModal()" class="px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-cosmic-950 font-bold text-xs transition">
+                    アプリページへ移動する
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 暦API (zingsystem) 連携 & 1日1回キャッシュ制御エンジン
+         * ============================================================================
+         */
+
+        const CACHE_PREFIX = 'astral_koyomi_cache_v2_';
+        const TODAY_STR = formatDateYMD(new Date());
+
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth() + 1; // 1-12
+        let monthCalendarData = {}; // 現在表示中の月のデータマップ
+
+        // 曜日の日本語配列
+        const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+        // 開運日・吉日の解説辞書（クリックで表示されるガイド用）
+        const FORTUNE_GUIDES = {
+            tensha: {
+                title: '✨ 天赦日（てんしゃにち・てんしゃび）',
+                desc: '日本の暦の上で「最上の大吉日」とされ、年に5〜6回しか訪れない極めて貴重な開運日です。「天が万物の罪を赦（ゆる）す日」という意味を持ち、この日に始めたことは何事も成功すると言われます。\n\n【おすすめアクション】\n・新しい仕事やプロジェクトのスタート\n・お財布の新調や使い始め\n・結婚、入籍、告白、重要な契約'
+            },
+            ichiryu: {
+                title: '🌾 一粒万倍日（いちりゅうまんばいび）',
+                desc: '「一粒の籾（もみ）が万倍にも実る稲穂になる」という意味を持つ吉日です。わずかな行動や投資が、将来大きな成果や豊かさとなって返ってくるとされています。\n\n【おすすめアクション】\n・新しい趣味や学び、創作活動の開始\n・口座開設や貯蓄・投資のスタート\n・神社参拝や願い事の書き出し\n※借金や人への悪口も万倍になると言われるため注意しましょう。'
+            },
+            tora: {
+                title: '🐯 寅の日（とらのひ）',
+                desc: '十二支の「寅」にあたる日で、12日ごとに巡ってきます。虎の黄金色の縞模様は金運の象徴であり、「千里を行って千里を帰る」という俊足ぶりから、使ったお金がすぐに戻ってくると言われています。\n\n【おすすめアクション】\n・お財布の購入や使い始め\n・自己投資や楽器・仕事道具の購入\n・旅行への出発（安全に無事帰ってこられる日）'
+            },
+            mi: {
+                title: '🐍 巳の日・己巳の日（みのひ・つちのとみのひ）',
+                desc: '芸術・音楽・財運の女神「弁財天様」の使いである白蛇（巳）に願いを届けると、弁財天様が叶えてくれるとされる吉日です。特に60日に一度巡る「己巳の日」はさらに強力な金運・芸術運の日です。\n\n【おすすめアクション】\n・音楽鑑賞や楽器の演奏、アート創作\n・弁財天様を祀る神社へのお参り・銭洗い\n・お財布の整理整頓'
+            },
+            daimyo: {
+                title: '☀️ 大明日（だいみょうにち）・母倉日（ぼそうにち）',
+                desc: '「大明日」は天と地の道が開き、太陽の恵みが隅々まで照らす吉日。「母倉日」は母が子を育てるように天が人間を慈しむ吉日です。他の吉日と重なると開運パワーがさらに倍増します。\n\n【おすすめアクション】\n・引っ越し、旅行、建築・模様替え\n・大切な人との食事や家族との時間\n・お祝い事や新しい人間関係のスタート'
+            },
+            kishuku: {
+                title: '🌟 鬼宿日（きしゅくにち）',
+                desc: '二十八宿のひとつで、「鬼が宿にこもって外に出歩かない日」とされ、何事をするにも邪魔が入らない最良の吉日です。お釈迦様の誕生日とも伝えられています。\n\n【おすすめアクション】\n・お財布の新調、引っ越し、新規開店\n・お祝い事や新しいチャレンジ（※婚礼のみ避けるのが通例です）'
+            },
+            taian: {
+                title: '🌸 大安（たいあん）',
+                desc: '六曜の中で最も縁起が良いとされる吉日。「大いに安し」という意味を持ち、一日を通して凶の時間帯がなく、あらゆるお祝い事や新しい門出に最適な日です。\n\n【おすすめアクション】\n・結婚式、結納、お宮参りなどの慶事\n・契約事、納車、旅行の出発'
+            }
+        };
+
+        // 初期化処理
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const prevBtn = document.getElementById('prev-month-btn');
+                const nextBtn = document.getElementById('next-month-btn');
+                const refreshBtn = document.getElementById('refresh-cache-btn');
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        currentMonth--;
+                        if (currentMonth < 1) {
+                            currentMonth = 12;
+                            currentYear--;
+                        }
+                        loadMonthCalendar(currentYear, currentMonth);
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        currentMonth++;
+                        if (currentMonth > 12) {
+                            currentMonth = 1;
+                            currentYear++;
+                        }
+                        loadMonthCalendar(currentYear, currentMonth);
+                    });
+                }
+
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', () => {
+                        clearTodayCache();
+                        loadMonthCalendar(currentYear, currentMonth, true);
+                    });
+                }
+
+                loadMonthCalendar(currentYear, currentMonth);
+            } catch (err) {
+                console.error('初期化エラー:', err);
+            }
+        });
+
+        /**
+         * 1日1回キャッシュを削除するヘルパー
+         */
+        function clearTodayCache() {
+            try {
+                Object.keys(localStorage).forEach((key) => {
+                    if (key.startsWith(CACHE_PREFIX)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+            } catch (err) {
+                console.warn('キャッシュ削除に失敗しました:', err);
+            }
+        }
+
+        /**
+         * 指定年月のカレンダーデータを取得（1日1回APIアクセス制御付き）
+         */
+        async function loadMonthCalendar(year, month, forceRefresh = false) {
+            const cacheKey = `${CACHE_PREFIX}${year}_${String(month).padStart(2, '0')}_${TODAY_STR}`;
+            const statusBadge = document.getElementById('api-cache-status');
+
+            try {
+                if (!forceRefresh) {
+                    const cachedRaw = localStorage.getItem(cacheKey);
+                    if (cachedRaw) {
+                        const parsed = JSON.parse(cachedRaw);
+                        if (parsed && parsed.data) {
+                            monthCalendarData = parsed.data;
+                            if (statusBadge) {
+                                statusBadge.textContent = `本日取得済（キャッシュ利用・${TODAY_STR}）`;
+                            }
+                            renderAllViews(year, month);
+                            return;
+                        }
+                    }
+                }
+
+                // zingsystem 暦APIへのアクセス試行（環境やCORS状況によってはフォールバックへ遷移）
+                const daysInMonth = new Date(year, month, 0).getDate();
+                const apiResultMap = {};
+                let apiSuccessCount = 0;
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    try {
+                        const endpoint = `https://api.zingsystem.com/koyomi/?date=${encodeURIComponent(dateStr)}`;
+                        const response = await fetch(endpoint, { method: 'GET', mode: 'cors' });
+                        if (response.ok) {
+                            const json = await response.json();
+                            if (json) {
+                                apiResultMap[dateStr] = normalizeApiRecord(dateStr, json);
+                                apiSuccessCount++;
+                            }
+                        }
+                    } catch (_fetchErr) {
+                        // 個別日付の取得失敗時は後続のフォールバック補完へ回す
+                    }
+                }
+
+                const fallbackMap = generateFallbackMonthData(year, month);
+                const mergedMap = {};
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    mergedMap[dateStr] = apiResultMap[dateStr] || fallbackMap[dateStr];
+                }
+
+                monthCalendarData = mergedMap;
+
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify({
+                        fetchedDate: TODAY_STR,
+                        data: monthCalendarData
+                    }));
+                } catch (_storageErr) {
+                    // ストレージ上限やプライベートブラウズ時は無視
+                }
+
+                if (statusBadge) {
+                    if (apiSuccessCount > 0) {
+                        statusBadge.textContent = `暦API取得完了（本日分キャッシュ保存済）`;
+                    } else {
+                        statusBadge.textContent = `暦算出エンジン稼働中（本日分キャッシュ保存済）`;
+                    }
+                }
+
+                renderAllViews(year, month);
+            } catch (err) {
+                console.error('カレンダー読み込みエラー:', err);
+                monthCalendarData = generateFallbackMonthData(year, month);
+                if (statusBadge) {
+                    statusBadge.textContent = `オフライン暦算出モード（${TODAY_STR}）`;
+                }
+                renderAllViews(year, month);
+            }
+        }
+
+        /**
+         * 暦APIレスポンスをアプリ内の統一フォーマットへ正規化
+         */
+        function normalizeApiRecord(dateStr, raw) {
+            const fallback = generateFallbackMonthData(
+                Number(dateStr.slice(0, 4)),
+                Number(dateStr.slice(5, 7))
+            )[dateStr];
+
+            const eto = raw.eto || raw.kanshi || fallback.eto;
+            return {
+                date: dateStr,
+                rokuyo: raw.rokuyo || fallback.rokuyo,
+                eto,
+                sekki: raw.sekki || raw.twenty_four_solar_terms || fallback.sekki,
+                ichiryu: Boolean(raw.ichiryu ?? raw.ichiryumanbaibi ?? fallback.ichiryu),
+                tensha: Boolean(raw.tensha ?? raw.tenshanichi ?? fallback.tensha),
+                tora: Boolean(raw.tora ?? eto.endsWith('寅')),
+                mi: Boolean(raw.mi ?? eto.endsWith('巳')),
+                daimyo: Boolean(raw.daimyo ?? fallback.daimyo),
+                bosou: Boolean(raw.bosou ?? fallback.bosou),
+                kishuku: Boolean(raw.kishuku ?? fallback.kishuku),
+                holiday: raw.holiday || ''
+            };
+        }
+
+        /**
+         * 今日の運勢・開運日・カレンダーの全ビューを更新
+         */
+        function renderAllViews(year, month) {
+            renderTodayFortune();
+            renderSpecialDaysList(year, month);
+            renderCalendarGrid(year, month);
+        }
+
+        /**
+         * 1. 「今日の開運メッセージ」を描画
+         */
+        function renderTodayFortune() {
+            const todayInfo = monthCalendarData[TODAY_STR] || Object.values(monthCalendarData)[0];
+            if (!todayInfo) return;
+
+            const dateLabelEl = document.getElementById('today-date-label');
+            const rokuyoEl = document.getElementById('today-rokuyo');
+            const etoEl = document.getElementById('today-eto');
+            const sekkiEl = document.getElementById('today-sekki');
+
+            if (dateLabelEl) {
+                const dObj = new Date(todayInfo.date);
+                dateLabelEl.textContent = `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日 (${WEEKDAYS[dObj.getDay()]})`;
+            }
+            if (rokuyoEl) rokuyoEl.textContent = todayInfo.rokuyo || '—';
+            if (etoEl) etoEl.textContent = todayInfo.eto || '—';
+            if (sekkiEl) sekkiEl.textContent = todayInfo.sekki || '巡りの中';
+
+            const badgesEl = document.getElementById('today-badges');
+            if (!badgesEl) return;
+            badgesEl.innerHTML = '';
+
+            if (todayInfo.tensha) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('tensha')" class="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-400 text-cosmic-950 shadow hover:opacity-90 transition cursor-pointer">✨ 天赦日（最上吉日）</button>`;
+            }
+            if (todayInfo.ichiryu) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('ichiryu')" class="px-3 py-1 rounded-full text-xs font-bold bg-yellow-400/20 hover:bg-yellow-400/35 text-yellow-300 border border-yellow-400/40 transition cursor-pointer">🌾 一粒万倍日</button>`;
+            }
+            if (todayInfo.tora) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('tora')" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/25 hover:bg-purple-500/40 text-purple-200 border border-purple-400/40 transition cursor-pointer">🐯 寅の日</button>`;
+            }
+            if (todayInfo.mi) {
+                const miLabel = todayInfo.eto === '己巳' ? '🐍✨ 己巳の日（最強弁財天吉日）' : '🐍 巳の日';
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('mi')" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 transition cursor-pointer">${miLabel}</button>`;
+            }
+            if (todayInfo.kishuku) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('kishuku')" class="px-3 py-1 rounded-full text-xs font-bold bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 border border-pink-400/40 transition cursor-pointer">🌟 鬼宿日</button>`;
+            }
+            if (todayInfo.daimyo) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('daimyo')" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 transition cursor-pointer">☀️ 大明日</button>`;
+            }
+            if (todayInfo.bosou) {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('daimyo')" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/40 transition cursor-pointer">🌿 母倉日</button>`;
+            }
+            if (todayInfo.rokuyo === '大安') {
+                badgesEl.innerHTML += `<button type="button" onclick="openFortuneGuide('taian')" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition cursor-pointer">🌸 大安</button>`;
+            }
+            if (badgesEl.innerHTML === '') {
+                badgesEl.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-gray-200">🌙 静寂と内省の星回り</span>`;
+            }
+
+            const headlineEl = document.getElementById('today-headline');
+            const adviceEl = document.getElementById('today-advice');
+
+            if (headlineEl && adviceEl) {
+                if (todayInfo.tensha && todayInfo.ichiryu) {
+                    headlineEl.textContent = '天がすべてを許し、万倍に実る最強の開運日！';
+                    adviceEl.textContent = '新しいプロジェクトの始動、お財布の新調、大切な人への想いの伝達など、あらゆるアクションに宇宙からの強い追い風が吹く特別な一日です。';
+                } else if (todayInfo.tensha) {
+                    headlineEl.textContent = '百神が天に昇り、万物の罪を赦す「天赦日」';
+                    adviceEl.textContent = '年に数回しかない最上の大吉日です。これまで迷っていたことに一歩踏み出すことで、驚くほどスムーズに道が開けていきます。';
+                } else if (todayInfo.ichiryu) {
+                    headlineEl.textContent = '一粒の籾が万倍に実る「一粒万倍日」';
+                    adviceEl.textContent = '今日始めた小さな習慣や学び、種まきが未来に大きな豊かさとなって返ってきます。心地よい音楽を聴きながら願いを書き出してみましょう。';
+                } else if (todayInfo.tora) {
+                    headlineEl.textContent = '金運招来・旅立ちに最適な「寅の日」';
+                    adviceEl.textContent = '使ったお金がすぐに戻ってくるとされる吉日です。自己投資や新しい楽器・お気に入りのアイテムとの出会いにも良い日です。';
+                } else if (todayInfo.mi) {
+                    headlineEl.textContent = '芸術と財運の女神・弁財天とつながる「巳の日」';
+                    adviceEl.textContent = '音楽や創作活動、お財布の浄化にぴったりの吉日です。美しい旋律に耳を傾けることで豊かなインスピレーションが降りてきます。';
+                } else if (todayInfo.daimyo || todayInfo.bosou) {
+                    headlineEl.textContent = '天の明るい光と慈愛に包まれる吉日';
+                    adviceEl.textContent = '太陽のように前向きなエネルギーが満ちています。大切な人とのコミュニケーションや、新しい計画のスタートにおすすめです。';
+                } else {
+                    headlineEl.textContent = `${todayInfo.rokuyo}・${todayInfo.eto}のエネルギーが巡る日`;
+                    adviceEl.textContent = '星々のリズムに耳を澄ませ、心と空間を整えることで次の開運日に向けたエネルギーが充電されます。深呼吸と音楽でリラックスを。';
+                }
+            }
+        }
+
+        /**
+         * 2. 「特別な開運日ピックアップ」リストを描画
+         */
+        function renderSpecialDaysList(year, month) {
+            const listEl = document.getElementById('special-days-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            const specialDays = Object.values(monthCalendarData).filter(day => 
+                day.tensha || day.ichiryu || day.tora || day.mi || day.kishuku || (day.rokuyo === '大安' && (day.daimyo || day.bosou))
+            );
+
+            if (specialDays.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-400 py-4 text-center">この月の特別吉日データはありません。</p>`;
+                return;
+            }
+
+            specialDays.forEach(day => {
+                const dateObj = new Date(day.date);
+                const d = dateObj.getDate();
+                const w = WEEKDAYS[dateObj.getDay()];
+
+                let tagsHtml = '';
+                if (day.tensha) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-cosmic-950">天赦日</span>`;
+                if (day.ichiryu) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-yellow-400/20 text-yellow-200 border border-yellow-400/30">一粒万倍日</span>`;
+                if (day.tora) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-400/20 text-purple-200 border border-purple-400/30">寅の日</span>`;
+                if (day.mi) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">${day.eto === '己巳' ? '己巳の日' : '巳の日'}</span>`;
+                if (day.kishuku) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-pink-400/20 text-pink-200 border border-pink-400/30">鬼宿日</span>`;
+                if (day.daimyo) tagsHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-400/20 text-sky-200 border border-sky-400/30">大明日</span>`;
+
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'w-full text-left p-3 rounded-2xl bg-cosmic-900/75 hover:bg-cosmic-800 border border-white/5 hover:border-gold-400/30 transition flex items-center justify-between gap-2';
+                item.onclick = () => selectCalendarDay(day.date);
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="text-center min-w-[46px]">
+                            <span class="block font-serif text-sm font-bold text-white">${month}/${d}</span>
+                            <span class="block text-[10px] ${day.rokuyo === '大安' ? 'text-rose-300 font-semibold' : 'text-gray-400'}">(${w}) ${day.rokuyo}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            ${tagsHtml}
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-gray-500"></i>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        /**
+         * 3. 「開運カレンダー」グリッドを描画
+         */
+        function renderCalendarGrid(year, month) {
+            const monthTitleEl = document.getElementById('calendar-month-title');
+            if (monthTitleEl) {
+                monthTitleEl.textContent = `${year}年 ${month}月`;
+            }
+            const gridEl = document.getElementById('calendar-grid');
+            if (!gridEl) return;
+            gridEl.innerHTML = '';
+
+            const firstDayWeekday = new Date(year, month - 1, 1).getDay();
+            const daysInMonth = new Date(year, month, 0).getDate();
+
+            for (let i = 0; i < firstDayWeekday; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'min-h-[72px] sm:min-h-[86px] rounded-2xl bg-white/[0.02]';
+                gridEl.appendChild(emptyCell);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const info = monthCalendarData[dateStr] || { date: dateStr, rokuyo: '', eto: '', ichiryu: false, tensha: false };
+                const isToday = (dateStr === TODAY_STR);
+                const weekday = new Date(year, month - 1, d).getDay();
+
+                let dateColor = 'text-gray-200';
+                if (weekday === 0 || info.holiday) dateColor = 'text-rose-400';
+                else if (weekday === 6) dateColor = 'text-sky-400';
+
+                let borderClass = 'border-white/5 hover:border-white/25 bg-cosmic-900/60';
+                if (info.tensha) {
+                    borderClass = 'border-amber-400/70 bg-gradient-to-b from-amber-500/20 to-cosmic-900/80 shadow-[0_0_12px_rgba(245,196,81,0.2)]';
+                } else if (info.ichiryu) {
+                    borderClass = 'border-yellow-400/40 bg-yellow-500/10';
+                } else if (info.tora || info.mi) {
+                    borderClass = 'border-purple-400/35 bg-purple-500/10';
+                }
+
+                if (isToday) {
+                    borderClass += ' ring-2 ring-gold-400';
+                }
+
+                let rokuyoColor = 'text-gray-400';
+                if (info.rokuyo === '大安') rokuyoColor = 'text-rose-300 font-bold';
+                else if (info.rokuyo === '友引') rokuyoColor = 'text-amber-200/80';
+                else if (info.rokuyo === '先勝') rokuyoColor = 'text-sky-200/80';
+
+                let indicators = '';
+                if (info.tensha) indicators += `<span class="px-1 rounded text-[9px] font-bold bg-amber-400 text-cosmic-950 leading-tight">天赦</span>`;
+                if (info.ichiryu) indicators += `<span class="px-1 rounded text-[9px] font-semibold bg-yellow-400/25 text-yellow-200 leading-tight">万倍</span>`;
+                if (info.tora) indicators += `<span class="px-1 rounded text-[9px] font-semibold bg-purple-400/25 text-purple-200 leading-tight hidden sm:inline">寅</span><span class="w-1.5 h-1.5 rounded-full bg-purple-400 sm:hidden"></span>`;
+                if (info.mi) indicators += `<span class="px-1 rounded text-[9px] font-semibold bg-emerald-400/25 text-emerald-200 leading-tight hidden sm:inline">${info.eto === '己巳' ? '己巳' : '巳'}</span><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 sm:hidden"></span>`;
+                if (info.daimyo && !info.tensha && !info.ichiryu) indicators += `<span class="w-1.5 h-1.5 rounded-full bg-sky-400" title="大明日"></span>`;
+                if (info.bosou && !info.tensha && !info.ichiryu) indicators += `<span class="w-1.5 h-1.5 rounded-full bg-teal-400" title="母倉日"></span>`;
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = `min-h-[72px] sm:min-h-[86px] p-1.5 sm:p-2 rounded-2xl border ${borderClass} flex flex-col justify-between text-left transition transform active:scale-95`;
+                cell.onclick = () => selectCalendarDay(dateStr);
+
+                cell.innerHTML = `
+                    <div class="w-full flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-bold ${dateColor}">${d}</span>
+                        <span class="text-[9px] sm:text-[10px] ${rokuyoColor}">${info.rokuyo}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-0.5 mt-1">
+                        ${indicators}
+                    </div>
+                    <div class="w-full truncate text-[9px] text-indigo-300/90 hidden sm:block">
+                        ${info.sekki || info.eto}
+                    </div>
+                `;
+                gridEl.appendChild(cell);
+            }
+
+            const defaultSelect = monthCalendarData[TODAY_STR] ? TODAY_STR : `${year}-${String(month).padStart(2, '0')}-01`;
+            selectCalendarDay(defaultSelect);
+        }
+
+        /**
+         * カレンダーの日付クリック時の詳細表示更新（吉日タグをクリックすると説明モーダルが開く）
+         */
+        function selectCalendarDay(dateStr) {
+            const info = monthCalendarData[dateStr];
+            if (!info) return;
+
+            const dObj = new Date(dateStr);
+            const label = `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日 (${WEEKDAYS[dObj.getDay()]})`;
+
+            const detailDateEl = document.getElementById('detail-date');
+            const detailRokuyoEl = document.getElementById('detail-rokuyo');
+            if (detailDateEl) detailDateEl.textContent = label;
+            if (detailRokuyoEl) detailRokuyoEl.textContent = `${info.rokuyo} / 干支：${info.eto}`;
+
+            const tagsEl = document.getElementById('detail-tags');
+            if (!tagsEl) return;
+            tagsEl.innerHTML = '';
+            if (info.tensha) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('tensha')" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-300 text-cosmic-950 transition cursor-pointer">✨ 天赦日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.ichiryu) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('ichiryu')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-yellow-400/20 hover:bg-yellow-400/35 text-yellow-200 border border-yellow-400/30 transition cursor-pointer">🌾 一粒万倍日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.tora) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('tora')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-400/20 hover:bg-purple-400/35 text-purple-200 border border-purple-400/30 transition cursor-pointer">🐯 寅の日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.mi) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('mi')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-200 border border-emerald-400/30 transition cursor-pointer">🐍 ${info.eto === '己巳' ? '己巳の日' : '巳の日'} <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.kishuku) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('kishuku')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pink-400/20 hover:bg-pink-400/35 text-pink-200 border border-pink-400/30 transition cursor-pointer">🌟 鬼宿日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.daimyo) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('daimyo')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/35 text-sky-200 border border-sky-400/30 transition cursor-pointer">☀️ 大明日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.bosou) tagsEl.innerHTML += `<button type="button" onclick="openFortuneGuide('daimyo')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-400/20 hover:bg-teal-400/35 text-teal-200 border border-teal-400/30 transition cursor-pointer">🌿 母倉日 <i class="fa-solid fa-circle-question text-[10px] ml-0.5"></i></button>`;
+            if (info.sekki) tagsEl.innerHTML += `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">🌿 二十四節気：${info.sekki}</span>`;
+
+            let desc = `この日は「${info.rokuyo}」で、干支は「${info.eto}」が巡ります。`;
+            if (info.tensha) desc += ' 日本の暦の上で最上の吉日である天赦日です。新しい挑戦や契約、願い事の宣言に最適です。';
+            else if (info.ichiryu) desc += ' 一粒万倍日のため、将来の豊かさにつながる種まき（学習・貯蓄・創作活動）を始めると大きく実ります。';
+            else if (info.tora || info.mi) desc += ' 金運や芸術・財運と縁が深い吉日です。お財布の整理や美しい音楽に触れる時間が運気を高めます。';
+            else if (info.daimyo || info.bosou) desc += ' 天の恵みと慈しみが降り注ぐ穏やかな吉日です。大切な人との時間や新しい計画のスタートに向いています。';
+            else desc += ' 星々の流れに寄り添い、身の回りの整頓やセルフケアを行うことで良縁を引き寄せます。';
+
+            const detailDescEl = document.getElementById('detail-description');
+            if (detailDescEl) detailDescEl.textContent = desc;
+        }
+
+        /**
+         * フォールバック用：高精度な日本暦（六曜・十干十二支・二十四節気・各種吉日フラグ）算出エンジン
+         */
+        function generateFallbackMonthData(year, month) {
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const map = {};
+
+            const JIKKAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+            const JUNISHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+            const ROKUYO = ['先勝', '友引', '先負', '仏滅', '大安', '赤口'];
+
+            const SEKKI_TABLE = {
+                '1-5': '小寒', '1-20': '大寒', '2-4': '立春', '2-19': '雨水',
+                '3-5': '啓蟄', '3-20': '春分', '4-4': '清明', '4-20': '穀雨',
+                '5-5': '立夏', '5-21': '小満', '6-5': '芒種', '6-21': '夏至',
+                '7-7': '小暑', '7-22': '大暑', '8-7': '立秋', '8-23': '処暑',
+                '9-7': '白露', '9-23': '秋分', '10-8': '寒露', '10-23': '霜降',
+                '11-7': '立冬', '11-22': '小雪', '12-7': '大雪', '12-22': '冬至'
+            };
+
+            const baseDate = Date.UTC(2000, 0, 1);
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const targetUtc = Date.UTC(year, month - 1, d);
+                const diffDays = Math.floor((targetUtc - baseDate) / (1000 * 60 * 60 * 24));
+
+                const kanIdx = ((4 + diffDays) % 10 + 10) % 10;
+                const shiIdx = ((6 + diffDays) % 12 + 12) % 12;
+                const eto = `${JIKKAN[kanIdx]}${JUNISHI[shiIdx]}`;
+
+                const synodicMonth = 29.530589;
+                const newMoonRef = Date.UTC(2000, 0, 6);
+                const daysSinceNewMoon = (targetUtc - newMoonRef) / (1000 * 60 * 60 * 24);
+                const lunationIndex = Math.floor(daysSinceNewMoon / synodicMonth);
+                const lunarDay = Math.floor(daysSinceNewMoon - lunationIndex * synodicMonth) + 1;
+                const lunarMonth = ((11 + lunationIndex) % 12 + 12) % 12 + 1;
+                const rokuyoIdx = ((lunarMonth + lunarDay) % 6 + 6) % 6;
+                const rokuyo = ROKUYO[rokuyoIdx];
+
+                const tora = (shiIdx === 2);
+                const mi = (shiIdx === 5);
+
+                const ichiryuPairs = [
+                    [1, 6], [2, 9], [0, 3], [1, 4], [2, 5], [3, 6],
+                    [4, 7], [5, 8], [6, 9], [7, 10], [8, 11], [9, 0]
+                ];
+                const pair = ichiryuPairs[(month - 1) % 12];
+                const ichiryu = (shiIdx === pair[0] || shiIdx === pair[1]);
+
+                let tensha = false;
+                if ((month >= 2 && month <= 4) && eto === '戊寅') tensha = true;
+                if ((month >= 5 && month <= 7) && eto === '甲午') tensha = true;
+                if ((month >= 8 && month <= 10) && eto === '戊申') tensha = true;
+                if ((month >= 11 || month === 1) && eto === '甲子') tensha = true;
+
+                const DAIMYO_ETOS = ['壬午', '丁亥', '丙申', '丁酉', '庚子', '辛丑', '戊申', '己酉', '庚戌', '辛亥', '丙辰', '己未', '壬戌', '癸亥', '甲寅', '乙卯', '庚申', '辛酉', '壬子', '癸丑', '甲辰', '乙巳', '丙午', '丁未'];
+                const daimyo = DAIMYO_ETOS.includes(eto);
+
+                let bosou = false;
+                if ((month >= 2 && month <= 4) && (shiIdx === 11 || shiIdx === 0)) bosou = true;
+                if ((month >= 5 && month <= 7) && (shiIdx === 2 || shiIdx === 3)) bosou = true;
+                if ((month >= 8 && month <= 10) && (shiIdx === 4 || shiIdx === 10 || shiIdx === 1 || shiIdx === 7)) bosou = true;
+                if ((month >= 11 || month === 1) && (shiIdx === 8 || shiIdx === 9)) bosou = true;
+
+                const kishuku = (((diffDays % 28) + 28) % 28 === 11);
+
+                map[dateStr] = {
+                    date: dateStr,
+                    rokuyo,
+                    eto,
+                    sekki: SEKKI_TABLE[`${month}-${d}`] || '',
+                    ichiryu,
+                    tensha,
+                    tora,
+                    mi,
+                    daimyo,
+                    bosou,
+                    kishuku,
+                    holiday: ''
+                };
+            }
+            return map;
+        }
+
+        function formatDateYMD(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 吉日ガイドモーダル表示
+        function openFortuneGuide(typeKey) {
+            const guide = FORTUNE_GUIDES[typeKey];
+            if (!guide) return;
+
+            document.getElementById('modal-title').textContent = guide.title;
+            const descEl = document.getElementById('modal-desc');
+            descEl.style.whiteSpace = 'pre-line';
+            descEl.textContent = guide.desc;
+
+            document.getElementById('modal-action-link').classList.add('hidden');
+
+            const modal = document.getElementById('tool-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // 無料開運ツールモーダル制御
+        function openToolPreview(title, desc) {
+            document.getElementById('modal-title').textContent = title;
+            const descEl = document.getElementById('modal-desc');
+            descEl.style.whiteSpace = 'normal';
+            descEl.textContent = desc;
+
+            document.getElementById('modal-action-link').classList.remove('hidden');
+
+            const modal = document.getElementById('tool-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeToolModal() {
+            const modal = document.getElementById('tool-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

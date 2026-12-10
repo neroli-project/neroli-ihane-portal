@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTROLOGY｜星の部屋</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Shippori Mincho & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Astronomy Engine CDN (ブラウザで動く純粋な天文計算ライブラリ) -->
+    <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070913;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(88, 28, 135, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(30, 58, 138, 0.22) 0%, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mincho {
+            font-family: 'Shippori Mincho', serif;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(253, 224, 71, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #fef08a 0%, #eab308 50%, #ca8a04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .star-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 80px 120px, #fef08a, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 190px 60px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 260px 210px, #e0e7ff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 340px 90px, #ffffff, rgba(0,0,0,0));
+            background-size: 400px 400px;
+            opacity: 0.45;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body id="top" class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <!-- 背景の星空 -->
+    <div class="star-bg"></div>
+
+    <!-- ヘッダー＆ナビゲーション -->
+    <header class="w-full max-w-4xl mx-auto px-4 pt-8 pb-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-amber-500/15">
+        <div>
+            <p class="text-xs tracking-[0.25em] text-amber-400/80 uppercase mb-1">Celestial Sanctuary</p>
+            <h1 class="font-mincho text-2xl sm:text-3xl font-bold tracking-wider gold-text">
+                ASTROLOGY｜星の部屋
+            </h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="current-date-badge" class="text-xs sm:text-sm px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-400/20 text-amber-100/90">
+                計算中...
+            </span>
+        </div>
+    </header>
+
+    <!-- クイックジャンプナビゲーション（各セクションへすぐ飛べるリンクボタン） -->
+    <nav aria-label="ページ内目次" class="w-full max-w-4xl mx-auto px-4 pt-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+            <a href="#section-message" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
+                <span class="text-amber-300">✦</span>
+                <span>今日の星のメッセージ</span>
+            </a>
+            <a href="#section-planets" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
+                <span class="text-amber-300">🪐</span>
+                <span>今日の惑星の動きと星読み</span>
+            </a>
+            <a href="#section-zodiac" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
+                <span class="text-amber-300">♈</span>
+                <span>今日の12星座の開運ヒント</span>
+            </a>
+            <a href="#section-app" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-950/75 hover:bg-indigo-800/40 border border-indigo-400/30 hover:border-indigo-300/60 text-xs sm:text-sm text-indigo-100 font-medium transition shadow-sm">
+                <span class="text-indigo-300">🔮</span>
+                <span>無料開運アプリの案内</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-10">
+
+        <!-- 1. 今日の星のメッセージ（太陽と月のリアルタイム位置から生成） -->
+        <section id="section-message" class="scroll-mt-6 glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center gap-2 text-amber-300 text-xs tracking-widest uppercase mb-3">
+                <span>✦</span>
+                <span>Today's Celestial Message</span>
+            </div>
+            <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white mb-4">
+                今日の星のメッセージ
+            </h2>
+            <div id="daily-message-box" class="space-y-4 text-slate-300 leading-relaxed text-sm sm:text-base">
+                <p class="animate-pulse text-amber-200/70">現在の天体配置を計算しています...</p>
+            </div>
+            <!-- 月齢・ムーンフェイズインジケーター -->
+            <div class="mt-6 pt-5 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-3">
+                    <span id="moon-emoji" class="text-2xl">🌙</span>
+                    <div>
+                        <p class="text-slate-400 text-xs">現在の月相（ムーンフェイズ）</p>
+                        <p id="moon-phase-text" class="font-medium text-amber-200">取得中...</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-slate-400 text-xs">計算エンジン</p>
+                    <p class="text-slate-300 font-mono text-xs">Astronomy Engine (Real-time Ephemeris)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 今日の惑星の動きと星読み -->
+        <section id="section-planets" class="scroll-mt-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                <div>
+                    <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ Planetary Transits</p>
+                    <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white">
+                        今日の惑星の動きと星読み
+                    </h2>
+                </div>
+                <p class="text-xs text-slate-400">※現在の太陽系天体の黄道上の位置（トロピカル方式）をリアルタイム算出</p>
+            </div>
+
+            <!-- 操作ガイド説明文 -->
+            <div class="bg-slate-900/60 border border-amber-400/20 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
+                <span class="text-amber-300 text-base shrink-0 mt-0.5">💡</span>
+                <p>
+                    各惑星カードの右上にある<strong class="text-amber-200 font-semibold">「星座の選択バー」</strong>を選ぶと、それぞれの天体がもたらす<strong class="text-amber-200 font-semibold">あなたの星座の今日の運気・開運アクション</strong>が読めます。（下の「12星座の開運ヒント」で選んだ星座とも自動で連動します）
+                </p>
+            </div>
+
+            <div id="planets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JavaScriptで天体カードを自動生成 -->
+            </div>
+        </section>
+
+        <!-- 3. 12星座の開運ヒント -->
+        <section id="section-zodiac" class="scroll-mt-6 space-y-4">
+            <div class="px-1">
+                <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ 12 Zodiac Guidance</p>
+                <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white">
+                    12星座の開運ヒント
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    今日の太陽と月の配置から導く、各星座へのワンポイントアドバイス（タップで詳細表示）
+                </p>
+            </div>
+
+            <!-- 星座選択グリッド -->
+            <div id="zodiac-selector" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                <!-- JavaScriptで12星座ボタンを生成 -->
+            </div>
+
+            <!-- 選択された星座の開運ヒント表示パネル -->
+            <div id="zodiac-detail-card" class="glass-card rounded-2xl p-6 sm:p-8 transition-all duration-300 border border-amber-400/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+                    <div class="flex items-center gap-3">
+                        <span id="selected-zodiac-symbol" class="text-3xl sm:text-4xl text-amber-300">♈</span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="selected-zodiac-name" class="font-mincho text-lg sm:text-xl font-bold text-white">牡羊座（おひつじざ）</h3>
+                                <span id="moon-link-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-200">
+                                    月の影響反映中
+                                </span>
+                            </div>
+                            <p id="selected-zodiac-element" class="text-xs text-amber-300/80 mt-0.5">火のエレメント / 活動宮</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-900/70 px-3 py-1.5 rounded-lg border border-slate-700/60 self-start sm:self-auto">
+                        <span class="text-xs text-slate-400">ラッキーカラー:</span>
+                        <span id="selected-zodiac-color" class="text-xs font-semibold text-amber-200">クリムゾンレッド</span>
+                    </div>
+                </div>
+
+                <!-- 運勢とアドバイス本文 -->
+                <div class="pt-5 space-y-4">
+                    <div>
+                        <p class="text-xs text-amber-300/80 tracking-wider mb-1">✦ 今日の星回り・運勢</p>
+                        <p id="selected-zodiac-fortune" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
+                            星座を選択すると、今日の月の位置に合わせた運勢が表示されます。
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/50 rounded-xl p-4 border border-amber-400/15">
+                        <p class="text-xs text-amber-300 font-semibold mb-1">✨ 開運アドバイス</p>
+                        <p id="selected-zodiac-advice" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            迷ったら「一番ワクワクする方」を選んで正解。
+                        </p>
+                    </div>
+
+                    <!-- ラッキー要素グリッド（アイテム・場所・方位・アロマ） -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                        <div class="bg-slate-900/60 rounded-xl p-3 border border-slate-700/50">
+                            <p class="text-[11px] text-slate-400 mb-1">🎁 ラッキーアイテム</p>
+                            <p id="selected-zodiac-item" class="text-xs sm:text-sm font-medium text-amber-100">-</p>
+                        </div>
+                        <div class="bg-slate-900/60 rounded-xl p-3 border border-slate-700/50">
+                            <p class="text-[11px] text-slate-400 mb-1">📍 ラッキースポット</p>
+                            <p id="selected-zodiac-place" class="text-xs sm:text-sm font-medium text-amber-100">-</p>
+                        </div>
+                        <div class="bg-slate-900/60 rounded-xl p-3 border border-slate-700/50">
+                            <p class="text-[11px] text-slate-400 mb-1">🧭 ラッキー方位</p>
+                            <p id="selected-zodiac-direction" class="text-xs sm:text-sm font-medium text-amber-100">-</p>
+                        </div>
+                        <div class="bg-slate-900/60 rounded-xl p-3 border border-slate-700/50">
+                            <p class="text-[11px] text-slate-400 mb-1">🌿 ラッキーアロマ</p>
+                            <p id="selected-zodiac-aroma" class="text-xs sm:text-sm font-medium text-amber-100">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 無料開運アプリの案内 -->
+        <section id="section-app" class="scroll-mt-6 glass-card rounded-2xl p-6 sm:p-8 border border-indigo-400/25 bg-gradient-to-br from-indigo-950/60 via-slate-900/70 to-purple-950/50">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 text-center md:text-left">
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+                        FREE WEB APP
+                    </span>
+                    <h2 class="font-mincho text-xl sm:text-2xl font-bold text-white">
+                        無料開運アプリの案内
+                    </h2>
+                    <p class="text-sm text-slate-300 leading-relaxed max-w-xl">
+                        あなたの生年月日・出生時間から、さらに詳しいホロスコープや毎日の吉方位・開運タイミングをチェックできる無料Webアプリを公開中です。日々の運気アップにぜひお役立てください。
+                    </p>
+                </div>
+                <div class="shrink-0 w-full md:w-auto">
+                    <button onclick="openAppModal()" class="w-full md:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <span>✨ 無料開運アプリを開く</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. トップ画面に戻る -->
+        <div class="pt-4 pb-12 text-center">
+    <a href="../index.html" onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-200 text-sm transition">
+        <span>←</span>
+        <span>トップ画面に戻る</span>
+    </a>
+</div>
+
+    </main>
+
+    <!-- カスタムモーダル（alertの代わり・アプリ案内用） -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card max-w-md w-full rounded-2xl p-6 border border-amber-400/30 text-center space-y-4">
+            <div class="text-3xl">🔮</div>
+            <h3 id="modal-title" class="font-mincho text-xl font-bold text-white">無料開運アプリのご案内</h3>
+            <p id="modal-body" class="text-sm text-slate-300 leading-relaxed">
+                ここに無料開運アプリへのリンク（URL）を設定できます。ホームページのディレクトリ構成に合わせて遷移先を繋ぎ込みましょう！
+            </p>
+            <div class="pt-2">
+                <button onclick="closeModal()" class="px-6 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-sm font-medium transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 天文計算・星読みロジック -->
+    <script>
+        // 12星座マスターデータ
+        const ZODIAC_SIGNS = [
+            { id: 0, name: "牡羊座", reading: "おひつじざ", symbol: "♈", element: "火", quality: "活動宮", color: "クリムゾンレッド", keyword: "直感とスタート", moonEnergy: "迷わずスピード感を持って一歩踏み出すこと", action: "朝一番に今日やりたいことを1つ決める" },
+            { id: 1, name: "牡牛座", reading: "おうしざ", symbol: "♉", element: "地", quality: "不動宮", color: "エメラルドグリーン", keyword: "五感と豊かさ", moonEnergy: "美味しいものや心地よい手触りなど五感を満たすこと", action: "お気に入りの飲み物をゆっくり味わう" },
+            { id: 2, name: "双子座", reading: "ふたござ", symbol: "♊", element: "風", quality: "柔軟宮", color: "レモンイエロー", keyword: "知性とコミュニケーション", moonEnergy: "軽やかなフットワークで新しい情報や会話を楽しむこと", action: "気になっていた本や記事を少し読んでみる" },
+            { id: 3, name: "蟹座", reading: "かにざ", symbol: "♋", element: "水", quality: "活動宮", color: "パールホワイト", keyword: "安心感と優しさ", moonEnergy: "心がホッとする居場所を整え、親しい人を大切にすること", action: "身近な人や家族に感謝の言葉を伝える" },
+            { id: 4, name: "獅子座", reading: "ししざ", symbol: "♌", element: "火", quality: "不動宮", color: "サンシャインゴールド", keyword: "自己表現と輝き", moonEnergy: "自分の好きなことやワクワクする気持ちを堂々と表現すること", action: "背筋を伸ばして自信を持って行動する" },
+            { id: 5, name: "乙女座", reading: "おとめざ", symbol: "♍", element: "地", quality: "柔軟宮", color: "ネイビーブルー", keyword: "整頓と分析", moonEnergy: "身の回りの環境やスケジュールを丁寧に整えること", action: "デスク周りやスマホの画面を5分だけ整理する" },
+            { id: 6, name: "天秤座", reading: "てんびんざ", symbol: "♎", element: "風", quality: "活動宮", color: "ローズピンク", keyword: "調和とセンス", moonEnergy: "美しいものに触れたり、人との調和やバランスを大切にすること", action: "美しい音楽やアートに触れて心を整える" },
+            { id: 7, name: "蠍座", reading: "さそりざ", symbol: "♏", element: "水", quality: "不動宮", color: "ワインレッド", keyword: "集中と深い絆", moonEnergy: "表面的なことにとらわれず、1つの物事と深く向き合うこと", action: "1つのことにじっくり集中する時間を作る" },
+            { id: 8, name: "射手座", reading: "いてざ", symbol: "♐", element: "火", quality: "柔軟宮", color: "ロイヤルパープル", keyword: "冒険と視野の拡大", moonEnergy: "細かいことは気にせず、未来への希望や未知の世界へ視野を広げること", action: "いつもと違う道を通って散歩してみる" },
+            { id: 9, name: "山羊座", reading: "やぎざ", symbol: "♑", element: "地", quality: "活動宮", color: "チャコールグレー", keyword: "目標達成と誠実さ", moonEnergy: "現実的なゴールを見据えて、目の前のやるべきことを着実に進めること", action: "長期的な目標に向けた小さな一歩を踏み出す" },
+            { id: 10, name: "水瓶座", reading: "みずがめざ", symbol: "♒", element: "風", quality: "不動宮", color: "ターコイズブルー", keyword: "革新と自由な発想", moonEnergy: "これまでの枠にとらわれず、自分らしい自由な発想や個性を活かすこと", action: "常識にとらわれない新しいアイデアを歓迎する" },
+            { id: 11, name: "魚座", reading: "うおざ", symbol: "♓", element: "水", quality: "柔軟宮", color: "アクアマリン", keyword: "癒しとインスピレーション", moonEnergy: "心をゆるめてリラックスし、ふと湧き上がる直感や優しさを信じること", action: "深呼吸をして自分の直感に耳を澄ませる" }
+        ];
+
+        // =========================================================================
+        // 月の星座 × 12星座の運勢マトリクスデータ
+        // 構造: FORTUNE_MATRIX["月の星座"]["あなたの星座"]
+        // ※獅子座〜魚座のデータを作成されたら、下の該当箇所に貼り付けるだけで自動反映されます！
+        // =========================================================================
+        const FORTUNE_MATRIX = {
+            "牡羊座": {
+                "牡羊座": {
+                    "fortune": "自分のペースで物事が進み、主役として輝ける好調日。直感を信じて即行動を。",
+                    "advice": "迷ったら「一番ワクワクする方」を選んで正解。",
+                    "luckyItem": "新しいスニーカー",
+                    "color": "クリムゾンレッド",
+                    "place": "スタート地点・広場",
+                    "direction": "東",
+                    "aroma": "ローズマリー"
+                },
+                "牡牛座": {
+                    "fortune": "一人の時間を大切にしたい日。表に出るより裏方作業や心の整理が捗ります。",
+                    "advice": "無理に周囲に合わせず、静かな空間で深呼吸を。",
+                    "luckyItem": "お気に入りのマグカップ",
+                    "color": "オフホワイト",
+                    "place": "寝室・静かなカフェ",
+                    "direction": "北北西",
+                    "aroma": "サンダルウッド"
+                },
+                "双子座": {
+                    "fortune": "友人との会話やSNSから良い刺激をもらえる日。未来の計画を立てるのも吉。",
+                    "advice": "思いついたアイデアはすぐにメモして仲間と共有を。",
+                    "luckyItem": "最新ガジェット・スマホ",
+                    "color": "エレクトリックブルー",
+                    "place": "コワーキングスペース",
+                    "direction": "北東",
+                    "aroma": "ペパーミント"
+                },
+                "蟹座": {
+                    "fortune": "仕事や公的な場面で注目が集まりやすい日。責任ある役割を任される予感も。",
+                    "advice": "完璧を目指しすぎず、まずは勢いで一歩踏み出して。",
+                    "luckyItem": "腕時計",
+                    "color": "ロイヤルネイビー",
+                    "place": "オフィス・展望台",
+                    "direction": "南",
+                    "aroma": "ジンジャー"
+                },
+                "獅子座": {
+                    "fortune": "視野が広がり、新しい学びや遠出にツキがある日。専門知識の吸収にも最適。",
+                    "advice": "いつもより少し遠くまで足を伸ばすと発見がある。",
+                    "luckyItem": "旅行ガイド・洋書",
+                    "color": "ゴールドオレンジ",
+                    "place": "図書館・空港・高台",
+                    "direction": "南東",
+                    "aroma": "スイートオレンジ"
+                },
+                "乙女座": {
+                    "fortune": "ひとつのことに深く集中できる日。人からのサポートや嬉しい贈り物にも恵まれます。",
+                    "advice": "相手を信頼して委ねることで、物事がスムーズに回る。",
+                    "luckyItem": "アンティークの小物",
+                    "color": "ボルドー",
+                    "place": "隠れ家レストラン",
+                    "direction": "西南西",
+                    "aroma": "パチュリ"
+                },
+                "天秤座": {
+                    "fortune": "対人運が活発になり、新しい出会いやパートナーシップが進展するタイミング。",
+                    "advice": "相手の意見に耳を傾けつつ、自分の希望も素直に伝えて。",
+                    "luckyItem": "ペアのアクセサリー",
+                    "color": "コーラルピンク",
+                    "place": "ラウンジ・イベント会場",
+                    "direction": "西",
+                    "aroma": "ゼラニウム"
+                },
+                "蠍座": {
+                    "fortune": "日常のルーティンや体調管理を整えるのに最適な日。細かい作業もサクサク進みます。",
+                    "advice": "優先順位をつけてタスクを片付けると達成感大。",
+                    "luckyItem": "スケジュール帳",
+                    "color": "フォレストグリーン",
+                    "place": "ドラッグストア・ジム",
+                    "direction": "北西",
+                    "aroma": "ティートリー"
+                },
+                "射手座": {
+                    "fortune": "恋愛運・クリエイティブ運が絶好調！遊び心全開で楽しむほど運気が上がります。",
+                    "advice": "自分の「好き」という気持ちを全力で表現してみて。",
+                    "luckyItem": "カメラ・推しグッズ",
+                    "color": "サンシャインイエロー",
+                    "place": "映画館・テーマパーク",
+                    "direction": "南南西",
+                    "aroma": "ベルガモット"
+                },
+                "山羊座": {
+                    "fortune": "家の中や身近な人間関係に意識が向く日。部屋の模様替えや家族との団らんが吉。",
+                    "advice": "土台を固めることで、明日からの活力が生まれます。",
+                    "luckyItem": "クッション・ルームウェア",
+                    "color": "テラコッタ",
+                    "place": "リビング・地元の公園",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "水瓶座": {
+                    "fortune": "コミュニケーションが活発になり、耳寄りな情報や楽しいお誘いが舞い込む日。",
+                    "advice": "フットワーク軽く動いて、気になる場所へ顔を出そう。",
+                    "luckyItem": "ワイヤレスイヤホン",
+                    "color": "ターコイズブルー",
+                    "place": "本屋・駅ナカのカフェ",
+                    "direction": "東北東",
+                    "aroma": "ユーカリ"
+                },
+                "魚座": {
+                    "fortune": "自分の持ち物やスキルを活かして収入や豊かさにつなげられる、実りある日。",
+                    "advice": "五感が喜ぶ美味しいものや心地よい音楽に触れて。",
+                    "luckyItem": "本革の財布・ポーチ",
+                    "color": "パステルイエロー",
+                    "place": "デパ地下・セレクトショップ",
+                    "direction": "東南東",
+                    "aroma": "イランイラン"
+                }
+            },
+            "牡牛座": {
+                "牡羊座": {
+                    "fortune": "美味しい食事や買い物で心が満たされる日。自分のペースを保って着実に前進。",
+                    "advice": "焦らず五感を味わうことで、本来のパワーが回復します。",
+                    "luckyItem": "上質なハンカチ",
+                    "color": "エメラルドグリーン",
+                    "place": "ベーカリー・マルシェ",
+                    "direction": "東南東",
+                    "aroma": "ゼラニウム"
+                },
+                "牡牛座": {
+                    "fortune": "自分らしさが存分に発揮できる幸運日！マイペースに行動するほど魅力が輝きます。",
+                    "advice": "心地よさを最優先に、自分の感覚を信じて動いて吉。",
+                    "luckyItem": "パールのアクセサリー",
+                    "color": "パステルピンク",
+                    "place": "庭園・お気に入りの店",
+                    "direction": "東",
+                    "aroma": "ダマスクローズ"
+                },
+                "双子座": {
+                    "fortune": "少しペースを落として充電したい日。インスピレーションが湧きやすいので記録を。",
+                    "advice": "予定を詰め込みすぎず、早めに休んで心身を労って。",
+                    "luckyItem": "アロマディフューザー",
+                    "color": "ラベンダー",
+                    "place": "ヒーリングサロン・寝室",
+                    "direction": "北北西",
+                    "aroma": "ラベンダー"
+                },
+                "蟹座": {
+                    "fortune": "価値観の合う仲間と穏やかに過ごせる日。長期的な目標を語り合うと実現に近づきます。",
+                    "advice": "一人で抱え込まず、気心の知れた友人に相談してみて。",
+                    "luckyItem": "エコバッグ",
+                    "color": "ミントグリーン",
+                    "place": "植物園・オープンカフェ",
+                    "direction": "北東",
+                    "aroma": "ベルガモット"
+                },
+                "獅子座": {
+                    "fortune": "これまでコツコツ積み上げてきた努力が評価される日。信頼度がグッと高まります。",
+                    "advice": "丁寧な対応と落ち着いた振る舞いがさらなるチャンスを呼ぶ。",
+                    "luckyItem": "名刺入れ・万年筆",
+                    "color": "キャメルブラウン",
+                    "place": "ホテルのロビー・美術館",
+                    "direction": "南",
+                    "aroma": "フランキンセンス"
+                },
+                "乙女座": {
+                    "fortune": "知的探究心が満たされ、ワンランク上のステージへステップアップできる好調日。",
+                    "advice": "憧れの人の本を読んだり、専門的な学びを始めると吉。",
+                    "luckyItem": "皮革のブックカバー",
+                    "color": "インディゴブルー",
+                    "place": "大学キャンパス・書店",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "天秤座": {
+                    "fortune": "特定の誰かや物事と深く向き合う日。集中力が高まり、隠れた才能に気づくことも。",
+                    "advice": "表面的な付き合いより、本音で話せる相手との時間を大切に。",
+                    "luckyItem": "ティーポット",
+                    "color": "ワインレッド",
+                    "place": "アンティークショップ",
+                    "direction": "西南西",
+                    "aroma": "イランイラン"
+                },
+                "蠍座": {
+                    "fortune": "対人関係が穏やかに深まる日。大切な人との約束や交渉事もスムーズにまとまります。",
+                    "advice": "相手のペースを尊重しながら、誠実な態度で接して。",
+                    "luckyItem": "花束・観葉植物",
+                    "color": "ローズピンク",
+                    "place": "フラワーショップ・レストラン",
+                    "direction": "西",
+                    "aroma": "パルマローザ"
+                },
+                "射手座": {
+                    "fortune": "生活習慣の見直しやボディケアにツキがある日。丁寧な暮らしが運気を底上げします。",
+                    "advice": "ストレッチやヘルシーな食事で体の内側から整えて。",
+                    "luckyItem": "ヨガマット・タンブラー",
+                    "color": "オリーブグリーン",
+                    "place": "自然食品店・フィットネス",
+                    "direction": "北西",
+                    "aroma": "レモングラス"
+                },
+                "山羊座": {
+                    "fortune": "恋愛や趣味の時間が充実するクリエイティブな日！ものづくりやアート鑑賞もおすすめ。",
+                    "advice": "理屈で考えず、心が「心地よい」と感じることに没頭を。",
+                    "luckyItem": "スケッチブック・楽器",
+                    "color": "黄金色（ゴールド）",
+                    "place": "アトリエ・コンサートホール",
+                    "direction": "南南西",
+                    "aroma": "スイートオレンジ"
+                },
+                "水瓶座": {
+                    "fortune": "プライベートな空間を整えることで運気が安定する日。懐かしい人との連絡も吉。",
+                    "advice": "お気に入りのインテリアや寝具を新調すると気分一新。",
+                    "luckyItem": "陶器の食器",
+                    "color": "アイボリー",
+                    "place": "雑貨屋・自宅のキッチン",
+                    "direction": "北",
+                    "aroma": "カモミールローマン"
+                },
+                "魚座": {
+                    "fortune": "身近なやり取りの中に嬉しい発見がある日。言葉のやり取りが温かく心に響きます。",
+                    "advice": "感謝の言葉をメッセージで伝えると、良い縁が循環します。",
+                    "luckyItem": "レターセット・付箋",
+                    "color": "スカイブルー",
+                    "place": "散歩道・地元の喫茶店",
+                    "direction": "東北東",
+                    "aroma": "ネロリ"
+                }
+            },
+            "双子座": {
+                "牡羊座": {
+                    "fortune": "好奇心のアンテナが冴えわたる日！新しい情報やトレンドをキャッチしてチャンス拡大。",
+                    "advice": "気になったことはすぐ検索・行動に移すと波に乗れます。",
+                    "luckyItem": "ノートPC・タブレット",
+                    "color": "レモンイエロー",
+                    "place": "駅前のカフェ・書店",
+                    "direction": "東北東",
+                    "aroma": "ペパーミント"
+                },
+                "牡牛座": {
+                    "fortune": "自分のスキルや知識を活かしてプチ収入やお得情報に恵まれる、実利のある日。",
+                    "advice": "複数の選択肢を比較検討すると、一番良いものが見つかる。",
+                    "luckyItem": "電卓・ポイントカード",
+                    "color": "アップルグリーン",
+                    "place": "ショッピングモール",
+                    "direction": "東南東",
+                    "aroma": "レモン"
+                },
+                "双子座": {
+                    "fortune": "運気最高潮の主役日！会話もアイデアも弾み、どこへ行っても人気者になれます。",
+                    "advice": "自分の直感とフットワークの軽さを武器にどんどん発信を。",
+                    "luckyItem": "新作の雑誌・ペン",
+                    "color": "ライムイエロー",
+                    "place": "話題の新スポット・広場",
+                    "direction": "東",
+                    "aroma": "グレープフルーツ"
+                },
+                "蟹座": {
+                    "fortune": "頭の中をスッキリ整理したい日。デジタルデトックスや日記を書くことで心が軽くなります。",
+                    "advice": "情報の波に疲れたら、スマホを置いて静かな音楽を聴いて。",
+                    "luckyItem": "ヘッドホン・アロマキャンドル",
+                    "color": "ペールバイオレット",
+                    "place": "水辺の公園・プラネタリウム",
+                    "direction": "北北西",
+                    "aroma": "クラリセージ"
+                },
+                "獅子座": {
+                    "fortune": "多彩な人脈が広がる楽しい日！SNSでの発信やグループ活動から新しい企画が生まれます。",
+                    "advice": "普段話さないタイプの人とも気軽に言葉を交わしてみて。",
+                    "luckyItem": "名刺・SNSアプリ",
+                    "color": "シアンブルー",
+                    "place": "イベントスペース・ラウンジ",
+                    "direction": "北東",
+                    "aroma": "ローズマリー"
+                },
+                "乙女座": {
+                    "fortune": "マルチタスクを器用にこなせる仕事運好調日！周囲からの相談にも的確に答えられます。",
+                    "advice": "要点を簡潔にまとめて伝えると、評価がさらにアップ。",
+                    "luckyItem": "クリアファイル・付箋",
+                    "color": "ネイビーブルー",
+                    "place": "オフィス・セミナー会場",
+                    "direction": "南",
+                    "aroma": "ユーカリ"
+                },
+                "天秤座": {
+                    "fortune": "自由な発想で未来の可能性が広がる日。遠方からの吉報や学びのチャンスも到来。",
+                    "advice": "「面白そう！」と思ったら、まずは資料請求や体験予約を。",
+                    "luckyItem": "パスポートケース・地図",
+                    "color": "スカイブルー",
+                    "place": "空港・展望デッキ・図書館",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "蠍座": {
+                    "fortune": "特定のテーマを深く掘り下げることで真実にたどり着く日。秘密の打ち明け話にも縁あり。",
+                    "advice": "表面的な言葉の裏にある相手の真意を優しく汲み取って。",
+                    "luckyItem": "鍵付きの箱・ミステリー小説",
+                    "color": "ダークパープル",
+                    "place": "書斎・隠れ家バー",
+                    "direction": "西南西",
+                    "aroma": "ジュニパーベリー"
+                },
+                "射手座": {
+                    "fortune": "素敵な出会いや刺激的な会話が楽しめる対人運好調日！交渉やプレゼンも大成功の予感。",
+                    "advice": "聞き上手になることで、相手から有益な情報を引き出せます。",
+                    "luckyItem": "ミントタブレット",
+                    "color": "コーラルオレンジ",
+                    "place": "レストラン・交流会",
+                    "direction": "西",
+                    "aroma": "ベルガモット"
+                },
+                "山羊座": {
+                    "fortune": "効率よくタスクを片付けられる日。便利なツールや時短テクニックを取り入れると吉。",
+                    "advice": "完璧主義を少し緩めて、ゲーム感覚で作業を楽しんでみて。",
+                    "luckyItem": "スマートウォッチ",
+                    "color": "ミントグリーン",
+                    "place": "ドラッグストア・クリニック",
+                    "direction": "北西",
+                    "aroma": "ティートリー"
+                },
+                "水瓶座": {
+                    "fortune": "ユーモアとセンスが光る絶好調日！恋愛でも趣味でも、楽しいハプニングが期待できます。",
+                    "advice": "自分のアイデアを形にしてSNSや作品で発表してみよう。",
+                    "luckyItem": "トランプ・ボードゲーム",
+                    "color": "ネオンピンク",
+                    "place": "ライブハウス・遊園地",
+                    "direction": "南南西",
+                    "aroma": "スイートオレンジ"
+                },
+                "魚座": {
+                    "fortune": "家族や親しい仲間との何気ないおしゃべりに癒やされる日。家の片付けも捗ります。",
+                    "advice": "本や書類の整理をすると、探していた大切なものが見つかるかも。",
+                    "luckyItem": "収納ボックス・アルバム",
+                    "color": "ミルキーホワイト",
+                    "place": "リビング・地元の図書館",
+                    "direction": "北",
+                    "aroma": "マジョラムスイート"
+                }
+            },
+            "蟹座": {
+                "牡羊座": {
+                    "fortune": "家族や身近な人との絆が深まる日。心の拠り所を整えることで外での活動も安定します。",
+                    "advice": "感情のまま走らず、大切な人の気持ちも受け止めてみて。",
+                    "luckyItem": "エプロン・キッチンタイマー",
+                    "color": "ミルクティーベージュ",
+                    "place": "自宅のダイニング・家庭料理店",
+                    "direction": "北",
+                    "aroma": "カモミールローマン"
+                },
+                "牡牛座": {
+                    "fortune": "身近な人との会話や学びから温かいヒントが得られる日。お出かけも心地よく楽しめます。",
+                    "advice": "丁寧な言葉遣いと笑顔が、周囲との距離をぐっと縮めます。",
+                    "luckyItem": "ハンドクリーム",
+                    "color": "ピーチピンク",
+                    "place": "街角のベーカリー・遊歩道",
+                    "direction": "東北東",
+                    "aroma": "ネロリ"
+                },
+                "双子座": {
+                    "fortune": "自分の才能や持ち物を活かして、安心できる収入や豊かさを育てられる日。",
+                    "advice": "今あるものを大切に扱い、無理のないペースで積み上げて。",
+                    "luckyItem": "コインケース・小物入れ",
+                    "color": "クリームイエロー",
+                    "place": "地元の商店・雑貨店",
+                    "direction": "東南東",
+                    "aroma": "スイートオレンジ"
+                },
+                "蟹座": {
+                    "fortune": "感受性と共感力が最高潮の主役日！直感と優しさが周囲を癒やし、良い流れを引き寄せます。",
+                    "advice": "自分の心を守る境界線も忘れずに、心地よさを大切に。",
+                    "luckyItem": "シルクスカーフ",
+                    "color": "シルバーホワイト",
+                    "place": "水辺・海が見える場所",
+                    "direction": "東",
+                    "aroma": "ジャスミン"
+                },
+                "獅子座": {
+                    "fortune": "少し静かに自分の心と向き合う充電日。表舞台よりも内側を整えることが明日の力に。",
+                    "advice": "頑張りすぎず、温かい飲み物でホッと一息つく時間を。",
+                    "luckyItem": "アイマスク・ブランケット",
+                    "color": "ラベンダーグレー",
+                    "place": "静かな部屋・スパ",
+                    "direction": "北北西",
+                    "aroma": "ラベンダー"
+                },
+                "乙女座": {
+                    "fortune": "気心の知れた仲間と楽しい時間を過ごせる日。チームワークやコミュニティ活動にも吉。",
+                    "advice": "小さな気配りが感謝につながり、素敵なご縁が広がります。",
+                    "luckyItem": "トートバッグ",
+                    "color": "ペールグリーン",
+                    "place": "カフェ・コミュニティスペース",
+                    "direction": "北東",
+                    "aroma": "ベルガモット"
+                },
+                "天秤座": {
+                    "fortune": "仕事や役割において存在感を発揮できる日。誠実な姿勢が信頼と評価につながります。",
+                    "advice": "責任感を持ちつつも、肩の力を抜いて自然体で臨んで。",
+                    "luckyItem": "ボールペン・手帳カバー",
+                    "color": "ロイヤルブルー",
+                    "place": "オフィス・ホテルラウンジ",
+                    "direction": "南",
+                    "aroma": "フランキンセンス"
+                },
+                "蠍座": {
+                    "fortune": "世界観が広がり、新しい学びや遠出にワクワクできる日。未知の分野にも追い風が吹きます。",
+                    "advice": "「ちょっと難しそう」と思うことにも好奇心を持って挑戦を。",
+                    "luckyItem": "トラベルポーチ・文庫本",
+                    "color": "ターコイズ",
+                    "place": "展望台・図書館・旅先",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "射手座": {
+                    "fortune": "深い信頼関係やギフト運に恵まれる日。大切な人との絆をじっくり育てるのに最適。",
+                    "advice": "言葉少なでも、温かい眼差しや行動で気持ちを伝えて。",
+                    "luckyItem": "ペアマグ・アロマオイル",
+                    "color": "ワインボルドー",
+                    "place": "落ち着いたレストラン・Bar",
+                    "direction": "西南西",
+                    "aroma": "イランイラン"
+                },
+                "山羊座": {
+                    "fortune": "人とのご縁やパートナーシップが温かく動く日。相手の良いところを見つけると関係進展。",
+                    "advice": "主張しすぎず、相手の話を丁寧に受け止める姿勢が吉。",
+                    "luckyItem": "フラワーモチーフの小物",
+                    "color": "サーモンピンク",
+                    "place": "花屋・テラス席のある店",
+                    "direction": "西",
+                    "aroma": "ゼラニウム"
+                },
+                "水瓶座": {
+                    "fortune": "日々の生活リズムや健康管理を整えると調子が上がる日。身の回りの整理整頓もおすすめ。",
+                    "advice": "無理な予定を減らし、心地よい習慣をひとつ取り入れて。",
+                    "luckyItem": "ハーブティー・ボトル",
+                    "color": "セージグリーン",
+                    "place": "薬局・ヨガスタジオ",
+                    "direction": "北西",
+                    "aroma": "ティートリー"
+                },
+                "魚座": {
+                    "fortune": "愛情運・創作運が高まり、心がときめく日！好きなことや推し活に没頭すると運気アップ。",
+                    "advice": "理屈抜きで「好き！」と思える感覚を大切にしてみて。",
+                    "luckyItem": "レースやリボンの小物",
+                    "color": "シャンパンゴールド",
+                    "place": "美術館・映画館・スイーツ店",
+                    "direction": "南南西",
+                    "aroma": "スイートオレンジ"
+                }
+            },
+            "獅子座": {
+                "牡羊座": {
+                    "fortune": "恋愛運・クリエイティブ運が最高潮！遊び心全開で楽しむほど運気が上がります。",
+                    "advice": "「自分が一番楽しむ！」という気持ちで行動すると周囲も巻き込めます。",
+                    "luckyItem": "サングラス・カメラ",
+                    "color": "サンシャインゴールド",
+                    "place": "映画館・イベント会場",
+                    "direction": "南南西",
+                    "aroma": "スイートオレンジ"
+                },
+                "牡牛座": {
+                    "fortune": "自宅や安心できる居場所で心を整えたい日。インテリアの模様替えや料理も吉。",
+                    "advice": "外での頑張りを一度オフにして、自分のテリトリーでリラックスを。",
+                    "luckyItem": "クッション・アロマランプ",
+                    "color": "テラコッタオレンジ",
+                    "place": "リビング・地元の公園",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "双子座": {
+                    "fortune": "コミュニケーションが華やかに弾む日！SNS発信や友人とのおしゃべりから好機到来。",
+                    "advice": "思いついたアイデアはポジティブな言葉で周囲にシェアして。",
+                    "luckyItem": "カラフルなペン・スマホケース",
+                    "color": "サフランイエロー",
+                    "place": "話題のカフェ・本屋",
+                    "direction": "東北東",
+                    "aroma": "ベルガモット"
+                },
+                "蟹座": {
+                    "fortune": "自分のセンスやスキルを活かして収入や豊かさにつなげられる、実りある好調日。",
+                    "advice": "ちょっと贅沢なランチや上質なアイテムが運気を底上げします。",
+                    "luckyItem": "ゴールドのアクセサリー",
+                    "color": "シャンパンゴールド",
+                    "place": "百貨店・セレクトショップ",
+                    "direction": "東南東",
+                    "aroma": "イランイラン"
+                },
+                "獅子座": {
+                    "fortune": "堂々とした主役運が巡る絶好調日！自信を持って振る舞うことで注目と賛同が集まります。",
+                    "advice": "遠慮は不要。自分のやりたいことやビジョンを堂々と宣言して。",
+                    "luckyItem": "鏡・お気に入りの香水",
+                    "color": "ロイヤルゴールド",
+                    "place": "ステージ・展望レストラン",
+                    "direction": "東",
+                    "aroma": "フランキンセンス"
+                },
+                "乙女座": {
+                    "fortune": "一人の時間や裏方作業で力を発揮できる充電日。インスピレーションも冴えわたります。",
+                    "advice": "表舞台に出る前の準備期間と割り切り、心身のメンテナンスを。",
+                    "luckyItem": "入浴剤・日記帳",
+                    "color": "パールホワイト",
+                    "place": "スパ・静かな書斎",
+                    "direction": "北北西",
+                    "aroma": "サンダルウッド"
+                },
+                "天秤座": {
+                    "fortune": "華やかな交友関係が広がる楽しい日！未来の夢や理想を語り合う仲間と出会えそう。",
+                    "advice": "センスの合う人たちとの集まりには積極的に顔を出してみて。",
+                    "luckyItem": "招待状・パーティバッグ",
+                    "color": "コーラルオレンジ",
+                    "place": "ラウンジ・ギャラリー",
+                    "direction": "北東",
+                    "aroma": "ゼラニウム"
+                },
+                "蠍座": {
+                    "fortune": "仕事や公の場でスポットライトが当たる日。リーダーシップを発揮すると大きな成果に。",
+                    "advice": "細部にこだわりすぎず、大きな目標を見据えて堂々と決断を。",
+                    "luckyItem": "腕時計・ジャケット",
+                    "color": "バーガンディ",
+                    "place": "オフィス・ホテルのロビー",
+                    "direction": "南",
+                    "aroma": "ローズマリー"
+                },
+                "射手座": {
+                    "fortune": "冒険心が高まり、新しい学びや遠出に大きなツキがある日！スケール大きく動いて吉。",
+                    "advice": "普段行かない場所へ足を伸ばすと、人生を変えるヒントに出会えます。",
+                    "luckyItem": "旅行ガイド・スニーカー",
+                    "color": "ターコイズブルー",
+                    "place": "空港・大学・高台",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "山羊座": {
+                    "fortune": "ひとつのことに深く集中できる日。人からの信頼や嬉しいギフトを受け取る予感も。",
+                    "advice": "プライドを手放して周囲の好意を素直に受け取ると運気アップ。",
+                    "luckyItem": "アンティーク小物",
+                    "color": "ディープレッド",
+                    "place": "隠れ家レストラン",
+                    "direction": "西南西",
+                    "aroma": "パチュリ"
+                },
+                "水瓶座": {
+                    "fortune": "対人運がドラマチックに動く日！個性的な相手との出会いやパートナーシップの進展あり。",
+                    "advice": "相手の華やかさや情熱を素直に褒めることで、関係が一気に深まります。",
+                    "luckyItem": "ペアアイテム・花束",
+                    "color": "マゼンタピンク",
+                    "place": "劇場・おしゃれなバル",
+                    "direction": "西",
+                    "aroma": "ダマスクローズ"
+                },
+                "魚座": {
+                    "fortune": "日常のルーティンを楽しく工夫できる日。美容やボディケアに力を入れるのもおすすめ。",
+                    "advice": "音楽をかけながら作業すると、面倒なタスクも気分よく片付きます。",
+                    "luckyItem": "ヘアブラシ・タンブラー",
+                    "color": "ミントグリーン",
+                    "place": "美容院・フィットネス",
+                    "direction": "北西",
+                    "aroma": "グレープフルーツ"
+                }
+            },
+            "乙女座": {
+                "牡羊座": {
+                    "fortune": "日々の生活習慣や体調管理を整えるのに最適な日。細かい作業も驚くほどスムーズに。",
+                    "advice": "デスク周りやスマホのデータを整理すると、思考もスッキリします。",
+                    "luckyItem": "スケジュール帳・付箋",
+                    "color": "セージグリーン",
+                    "place": "ドラッグストア・自宅のデスク",
+                    "direction": "北西",
+                    "aroma": "ティートリー"
+                },
+                "牡牛座": {
+                    "fortune": "趣味や創作活動にじっくり没頭できる日。丁寧なものづくりや鑑賞から喜びが生まれます。",
+                    "advice": "細部までこだわって仕上げることで、満足度の高い作品や結果に。",
+                    "luckyItem": "万年筆・スケッチブック",
+                    "color": "マスタードイエロー",
+                    "place": "アトリエ・美術館",
+                    "direction": "南南西",
+                    "aroma": "ベルガモット"
+                },
+                "双子座": {
+                    "fortune": "プライベートな空間を整えることで運気が安定する日。家族や身近な人への気配りも吉。",
+                    "advice": "まずは足元の環境を綺麗に整えると、外での活動もスムーズになります。",
+                    "luckyItem": "収納ボックス・スリッパ",
+                    "color": "アイボリーホワイト",
+                    "place": "リビング・雑貨店",
+                    "direction": "北",
+                    "aroma": "マジョラムスイート"
+                },
+                "蟹座": {
+                    "fortune": "身近な情報交換やちょっとしたお出かけにツキがある日。有益な豆知識が手に入ります。",
+                    "advice": "気になったことはメモを取り、整理しておくと後で必ず役立ちます。",
+                    "luckyItem": "文庫本・メモ帳",
+                    "color": "スカイブルー",
+                    "place": "図書館・駅前のカフェ",
+                    "direction": "東北東",
+                    "aroma": "ペパーミント"
+                },
+                "獅子座": {
+                    "fortune": "自分のスキルや持ち物を堅実に活かせる日。家計の見直しやお得な買い物にも最適。",
+                    "advice": "派手さよりも実用性と品質を重視して選ぶと大正解。",
+                    "luckyItem": "本革の財布・電卓",
+                    "color": "オリーブグリーン",
+                    "place": "自然食品店・文具店",
+                    "direction": "東南東",
+                    "aroma": "レモン"
+                },
+                "乙女座": {
+                    "fortune": "観察眼と分析力が冴えわたる主役日！周囲からの頼られ度も高く、実力を存分に発揮できます。",
+                    "advice": "完璧を求めすぎて自分を追い込まず、7割できたら合格点を出して。",
+                    "luckyItem": "ハンカチ・腕時計",
+                    "color": "ネイビーブルー",
+                    "place": "書店・整ったオフィス",
+                    "direction": "東",
+                    "aroma": "ラベンダー"
+                },
+                "天秤座": {
+                    "fortune": "静かな空間で心身をデトックスしたい充電日。直感や夢からのメッセージにも注目を。",
+                    "advice": "予定を詰め込まず、ハーブティーを飲んでゆっくり過ごす時間を。",
+                    "luckyItem": "ハーブティー・キャンドル",
+                    "color": "ペールラベンダー",
+                    "place": "ヒーリングサロン・寝室",
+                    "direction": "北北西",
+                    "aroma": "クラリセージ"
+                },
+                "蠍座": {
+                    "fortune": "信頼できる仲間と建設的な話し合いができる日。チーム内の調整役としても大活躍。",
+                    "advice": "的確なアドバイスやサポートが周囲から深く感謝されます。",
+                    "luckyItem": "クリアファイル・タブレット",
+                    "color": "フォレストグリーン",
+                    "place": "コワーキングスペース・植物園",
+                    "direction": "北東",
+                    "aroma": "ユーカリ"
+                },
+                "射手座": {
+                    "fortune": "仕事や社会的役割で着実に成果を出せる好調日。丁寧な仕事ぶりが高い評価につながります。",
+                    "advice": "手順やスケジュールを明確にして進めると、信頼度がさらにアップ。",
+                    "luckyItem": "ビジネスバッグ・名刺入れ",
+                    "color": "チャコールグレー",
+                    "place": "オフィス・セミナー会場",
+                    "direction": "南",
+                    "aroma": "ローズマリー"
+                },
+                "山羊座": {
+                    "fortune": "知的探究心が満たされる好調日！専門分野の勉強や資格取得に向けた計画作りに最適。",
+                    "advice": "実践的なスキルを身につけるための第一歩を踏み出してみて。",
+                    "luckyItem": "専門書・ブックカバー",
+                    "color": "インディゴブルー",
+                    "place": "大学キャンパス・図書館",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "水瓶座": {
+                    "fortune": "ひとつのテーマを深く分析・研究することで突破口が開ける日。集中力が抜群に高まります。",
+                    "advice": "表面的な情報に惑わされず、データの裏付けや本質を見極めて。",
+                    "luckyItem": "ルーペ・キーホルダー",
+                    "color": "ダークボルドー",
+                    "place": "書斎・アンティークショップ",
+                    "direction": "西南西",
+                    "aroma": "ジュニパーベリー"
+                },
+                "魚座": {
+                    "fortune": "対人運が活発になり、誠実なパートナーシップが育まれる日。相談事にも良い答えが出ます。",
+                    "advice": "相手の話を整理しながら聞いてあげると、信頼関係がグッと深まります。",
+                    "luckyItem": "レターセット・フラワー小物",
+                    "color": "パステルピンク",
+                    "place": "落ち着いたカフェ・花屋",
+                    "direction": "西",
+                    "aroma": "パルマローザ"
+                }
+            },
+            "天秤座": {
+                "牡羊座": {
+                    "fortune": "対人運が華やかに盛り上がる日！素敵な出会いやパートナーとの楽しい時間が期待できます。",
+                    "advice": "一人突っ走るより、相手と呼吸を合わせることで物事が倍速で進みます。",
+                    "luckyItem": "ペアの小物・香水",
+                    "color": "コーラルピンク",
+                    "place": "ラウンジ・おしゃれなレストラン",
+                    "direction": "西",
+                    "aroma": "ゼラニウム"
+                },
+                "牡牛座": {
+                    "fortune": "日常のルーティンを美しく整える日。美容ケアやファッションのコーディネートにもツキあり。",
+                    "advice": "「心地よくて美しいもの」を身の回りに置くと運気が上がります。",
+                    "luckyItem": "リップクリーム・手鏡",
+                    "color": "ミントグリーン",
+                    "place": "コスメショップ・美容サロン",
+                    "direction": "北西",
+                    "aroma": "パルマローザ"
+                },
+                "双子座": {
+                    "fortune": "恋愛運・社交運が絶好調！軽やかなトークとセンスの良さでどこへ行っても人気者に。",
+                    "advice": "気になるイベントや遊びのお誘いには迷わず参加して吉。",
+                    "luckyItem": "アクセサリー・チケット",
+                    "color": "レモンイエロー",
+                    "place": "ギャラリー・カフェテラス",
+                    "direction": "南南西",
+                    "aroma": "ベルガモット"
+                },
+                "蟹座": {
+                    "fortune": "家の中を美しく整えることで心が満たされる日。おもてなしや家族との団らんにも最適。",
+                    "advice": "季節の花を飾ったり、お気に入りの食器を使うと幸福感アップ。",
+                    "luckyItem": "花瓶・ティーカップ",
+                    "color": "パールベージュ",
+                    "place": "リビング・インテリアショップ",
+                    "direction": "北",
+                    "aroma": "ネロリ"
+                },
+                "獅子座": {
+                    "fortune": "コミュニケーションが洗練され、素敵な情報や人脈が舞い込む日。SNS発信も好反応。",
+                    "advice": "相手の長所をさりげなく褒める一言が、幸運の扉を開きます。",
+                    "luckyItem": "メッセージカード・スマホ",
+                    "color": "スカイブルー",
+                    "place": "話題のスポット・書店",
+                    "direction": "東北東",
+                    "aroma": "スイートオレンジ"
+                },
+                "乙女座": {
+                    "fortune": "美的センスやバランス感覚を活かして収入や豊かさにつなげられる、実りある日。",
+                    "advice": "長く愛用できる上質なファッションアイテムを手に入れるのも吉。",
+                    "luckyItem": "シルクスカーフ・ポーチ",
+                    "color": "シャンパンピンク",
+                    "place": "セレクトショップ・百貨店",
+                    "direction": "東南東",
+                    "aroma": "ダマスクローズ"
+                },
+                "天秤座": {
+                    "fortune": "魅力と社交性が最高潮に輝く主役日！どんな場面でもスマートに立ち回り、好印象を残せます。",
+                    "advice": "周囲に気を遣いすぎず、まずは「自分が一番心地よい選択」を。",
+                    "luckyItem": "お気に入りのアクセサリー",
+                    "color": "ローズピンク",
+                    "place": "ホテルラウンジ・美術館",
+                    "direction": "東",
+                    "aroma": "ゼラニウム"
+                },
+                "蠍座": {
+                    "fortune": "静かに自分の内側と向き合い、心のバランスを取り戻す充電日。芸術鑑賞もおすすめ。",
+                    "advice": "人間関係の疲れを感じたら、一人の時間を作って心をリセットして。",
+                    "luckyItem": "アロマオイル・イヤホン",
+                    "color": "ラベンダーブルー",
+                    "place": "静かなカフェ・スパ",
+                    "direction": "北北西",
+                    "aroma": "ラベンダー"
+                },
+                "射手座": {
+                    "fortune": "多彩な仲間と楽しく交流できる日！グループ活動やSNSでのつながりから新しい展開が。",
+                    "advice": "立場や年齢の違う人たちとの会話にこそ、面白いヒントが隠れています。",
+                    "luckyItem": "名刺・SNSアプリ",
+                    "color": "アクアブルー",
+                    "place": "イベントスペース・オープンカフェ",
+                    "direction": "北東",
+                    "aroma": "グレープフルーツ"
+                },
+                "山羊座": {
+                    "fortune": "仕事や公の場で洗練された振る舞いが評価される日。交渉やプレゼンもスマートに成功。",
+                    "advice": "正論だけでなく、相手が受け入れやすい表現を選ぶと完璧です。",
+                    "luckyItem": "腕時計・ジャケット",
+                    "color": "ロイヤルネイビー",
+                    "place": "オフィス・ホテルのロビー",
+                    "direction": "南",
+                    "aroma": "フランキンセンス"
+                },
+                "水瓶座": {
+                    "fortune": "知的好奇心が広がり、洗練された学びや旅にツキがある好調日！視野が一気に広がります。",
+                    "advice": "アートや海外の文化に触れると、素晴らしいインスピレーションが。",
+                    "luckyItem": "洋書・パスポートケース",
+                    "color": "ターコイズ",
+                    "place": "美術館・空港・展望デッキ",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "魚座": {
+                    "fortune": "特定の誰かや趣味と深く心を通わせられる日。相手の優しさに癒やされる場面も。",
+                    "advice": "遠慮せず甘えたり頼ったりすることで、絆がより一層深まります。",
+                    "luckyItem": "アンティークジュエリー",
+                    "color": "ワインピンク",
+                    "place": "隠れ家カフェ・ギャラリー",
+                    "direction": "西南西",
+                    "aroma": "イランイラン"
+                }
+            },
+            "蠍座": {
+                "牡羊座": {
+                    "fortune": "ひとつのことに深く集中できる日。人からのサポートや嬉しい贈り物にも恵まれます。",
+                    "advice": "表面的な駆け引きは不要。誠実な態度で向き合うと信頼を勝ち取れます。",
+                    "luckyItem": "鍵付きの小物・革製品",
+                    "color": "ディープレッド",
+                    "place": "隠れ家レストラン・書斎",
+                    "direction": "西南西",
+                    "aroma": "パチュリ"
+                },
+                "牡牛座": {
+                    "fortune": "大切な人との絆がじっくり深まる対人運好調日！本音で語り合う時間が心を満たします。",
+                    "advice": "相手の言葉をじっくり受け止めることで、揺るぎない信頼関係に。",
+                    "luckyItem": "ペアマグ・観葉植物",
+                    "color": "ボルドーピンク",
+                    "place": "落ち着いたレストラン・花屋",
+                    "direction": "西",
+                    "aroma": "イランイラン"
+                },
+                "双子座": {
+                    "fortune": "生活習慣や体調管理を根本から見直すのに最適な日。集中してタスクも片付きます。",
+                    "advice": "不要な情報やモノを思い切って手放すと、心身ともにスッキリ。",
+                    "luckyItem": "ハーブティー・手帳",
+                    "color": "ダークグリーン",
+                    "place": "ドラッグストア・整体院",
+                    "direction": "北西",
+                    "aroma": "ジュニパーベリー"
+                },
+                "蟹座": {
+                    "fortune": "愛情運・創作運が深く盛り上がる日！好きなことや大切な人への想いが形になります。",
+                    "advice": "自分の直感と情熱を信じて、心の奥から湧き出る表現を楽しんで。",
+                    "luckyItem": "お守り・アルバム",
+                    "color": "ルビーレッド",
+                    "place": "美術館・映画館",
+                    "direction": "南南西",
+                    "aroma": "ジャスミン"
+                },
+                "獅子座": {
+                    "fortune": "家の中や心の拠り所を整えることでパワーが湧いてくる日。身近な人との絆も深まります。",
+                    "advice": "外での緊張を解き、安心できる空間でゆっくり英気を養って。",
+                    "luckyItem": "ブランケット・アロマキャンドル",
+                    "color": "テラコッタブラウン",
+                    "place": "自宅の寝室・リビング",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "乙女座": {
+                    "fortune": "鋭い洞察力で有益な情報や真実にたどり着く日。専門的な調べ物や文章作成も捗ります。",
+                    "advice": "表面的なニュースより、深く掘り下げた専門記事にヒントあり。",
+                    "luckyItem": "万年筆・ミステリー小説",
+                    "color": "ディープブルー",
+                    "place": "図書館・静かな喫茶店",
+                    "direction": "東北東",
+                    "aroma": "ローズマリー"
+                },
+                "天秤座": {
+                    "fortune": "自分の隠れた才能や価値を再発見できる日。じっくり育ててきたものが実を結びます。",
+                    "advice": "目先の流行に流されず、自分が本当に価値を感じるものを選んで。",
+                    "luckyItem": "本革の財布・アンティーク時計",
+                    "color": "プラムパープル",
+                    "place": "骨董品店・老舗のショップ",
+                    "direction": "東南東",
+                    "aroma": "サンダルウッド"
+                },
+                "蠍座": {
+                    "fortune": "直感力とカリスマ性が最高潮に高まる主役日！狙った目標を確実に射抜くパワーがあります。",
+                    "advice": "自分の信念を貫いて正解。迷いを捨てて一点集中すると奇跡が起きます。",
+                    "luckyItem": "パワーストーン・黒の小物",
+                    "color": "クリムゾンボルドー",
+                    "place": "水辺・静かな聖域",
+                    "direction": "東",
+                    "aroma": "パチュリ"
+                },
+                "射手座": {
+                    "fortune": "心の奥底を浄化し、次のステージへ備える充電日。一人の時間で驚くほど直感が冴えます。",
+                    "advice": "無理に動かず、瞑想や入浴で心身のデトックスを最優先に。",
+                    "luckyItem": "バスソルト・アイマスク",
+                    "color": "ディープバイオレット",
+                    "place": "温泉・スパ・寝室",
+                    "direction": "北北西",
+                    "aroma": "フランキンセンス"
+                },
+                "山羊座": {
+                    "fortune": "志を同じくする仲間と深い信頼で結ばれる日。長期的なプロジェクトの始動にも最適。",
+                    "advice": "少人数でも本音で語り合える仲間との時間を大切にすると運気上昇。",
+                    "luckyItem": "手帳・名刺入れ",
+                    "color": "モスグリーン",
+                    "place": "隠れ家カフェ・書斎",
+                    "direction": "北東",
+                    "aroma": "サイプレス"
+                },
+                "水瓶座": {
+                    "fortune": "仕事や使命感を持って取り組むことで大きな成果が出る日。底力と粘り強さが光ります。",
+                    "advice": "周囲の雑音に惑わされず、自分の信じるやり方を最後まで貫いて。",
+                    "luckyItem": "腕時計・黒のボールペン",
+                    "color": "ミッドナイトブルー",
+                    "place": "オフィス・展望台",
+                    "direction": "南",
+                    "aroma": "ベチバー"
+                },
+                "魚座": {
+                    "fortune": "精神的な学びや神秘的な体験にツキがある好調日！直感が導くままに視野を広げて。",
+                    "advice": "哲学書や占星術など、目に見えない世界の学びに触れると大発見が。",
+                    "luckyItem": "タロットカード・文庫本",
+                    "color": "インディゴパープル",
+                    "place": "神社仏閣・プラネタリウム",
+                    "direction": "南東",
+                    "aroma": "ミルラ"
+                }
+            },
+            "射手座": {
+                "牡羊座": {
+                    "fortune": "冒険心が高まり、新しい学びや未知の分野に大きな追い風が吹く好調日！行動範囲を広げて吉。",
+                    "advice": "迷ったら「よりスケールが大きくワクワクする方」へ飛び込んでみて。",
+                    "luckyItem": "スニーカー・旅行ガイド",
+                    "color": "ターコイズブルー",
+                    "place": "空港・大学・見晴らしの良い丘",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "牡牛座": {
+                    "fortune": "ひとつのテーマを深く掘り下げることで新しい発見がある日。周囲からのサポートも受けやすい時。",
+                    "advice": "目の前のことにじっくり腰を据えて取り組むと、思わぬギフトが舞い込みます。",
+                    "luckyItem": "革のブックカバー・紅茶",
+                    "color": "ディープボルドー",
+                    "place": "隠れ家カフェ・書斎",
+                    "direction": "西南西",
+                    "aroma": "パチュリ"
+                },
+                "双子座": {
+                    "fortune": "対人運が活発になり、刺激的な出会いや熱い議論が楽しめる日！視野が一気に広がります。",
+                    "advice": "自分とは違う価値観を持つ人の意見こそ、面白がって聞いてみて。",
+                    "luckyItem": "名刺・最新の雑誌",
+                    "color": "コーラルオレンジ",
+                    "place": "交流会・イベント会場",
+                    "direction": "西",
+                    "aroma": "ベルガモット"
+                },
+                "蟹座": {
+                    "fortune": "日常のルーティンや体調管理を前向きに整えられる日。体を動かすと運気もスッキリ巡ります。",
+                    "advice": "ストレッチやウォーキングなど、少しアクティブなケアを取り入れて。",
+                    "luckyItem": "スポーツタオル・タンブラー",
+                    "color": "ライムグリーン",
+                    "place": "公園のジョギングコース・ジム",
+                    "direction": "北西",
+                    "aroma": "レモングラス"
+                },
+                "獅子座": {
+                    "fortune": "恋愛運・クリエイティブ運が最高潮に盛り上がる日！情熱と遊び心全開で主役を楽しめます。",
+                    "advice": "遠慮せず自分の表現や「好き！」というエネルギーを思い切り外に出して。",
+                    "luckyItem": "カメラ・チケット",
+                    "color": "サンシャインゴールド",
+                    "place": "映画館・テーマパーク",
+                    "direction": "南南西",
+                    "aroma": "スイートオレンジ"
+                },
+                "乙女座": {
+                    "fortune": "家の中や身近な環境を心地よく整えることでパワーが湧く日。将来の計画を練るのにも最適。",
+                    "advice": "部屋の風通しを良くすると、新しいアイデアと幸運が舞い込みます。",
+                    "luckyItem": "観葉植物・ルームシューズ",
+                    "color": "テラコッタ",
+                    "place": "リビング・ホームセンター",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "天秤座": {
+                    "fortune": "フットワーク軽く動くほど耳寄りな情報や楽しいお誘いが集まる日！SNS発信も好調です。",
+                    "advice": "気になった場所へはすぐ足を運び、軽やかなコミュニケーションを楽しんで。",
+                    "luckyItem": "ワイヤレスイヤホン・手帳",
+                    "color": "スカイブルー",
+                    "place": "書店・駅ナカのカフェ",
+                    "direction": "東北東",
+                    "aroma": "グレープフルーツ"
+                },
+                "蠍座": {
+                    "fortune": "自分のスキルや知識を活かして実りや豊かさにつなげられる日。未来への自己投資も吉。",
+                    "advice": "専門書や学びのための道具など、成長につながるものにお金を使うと◎。",
+                    "luckyItem": "本革の財布・万年筆",
+                    "color": "マスタードイエロー",
+                    "place": "セレクトショップ・書店",
+                    "direction": "東南東",
+                    "aroma": "フランキンセンス"
+                },
+                "射手座": {
+                    "fortune": "直感力と行動力が最高潮に輝く主役日！自由な発想でどこまでも高く飛躍できるタイミングです。",
+                    "advice": "細かいことは気にせず、自分の信じる理想に向かって一直線に突き進んで。",
+                    "luckyItem": "パスポートケース・スニーカー",
+                    "color": "ロイヤルパープル",
+                    "place": "広場・展望台・旅先",
+                    "direction": "東",
+                    "aroma": "ジュニパーベリー"
+                },
+                "山羊座": {
+                    "fortune": "表舞台から少し離れて心身を解放する充電日。自然の中で深呼吸すると直感が冴えわたります。",
+                    "advice": "「ねばならない」を一度手放し、のんびり空を眺める時間を作ってみて。",
+                    "luckyItem": "アロマディフューザー・アイマスク",
+                    "color": "ペールバイオレット",
+                    "place": "静かな公園・スパ",
+                    "direction": "北北西",
+                    "aroma": "サンダルウッド"
+                },
+                "水瓶座": {
+                    "fortune": "志を同じくする仲間と未来のビジョンを語り合える楽しい日！新しい企画やSNS活動にも吉。",
+                    "advice": "ユニークなアイデアほど仲間にシェアすると、面白い化学反応が起きます。",
+                    "luckyItem": "タブレット・SNSアプリ",
+                    "color": "エレクトリックブルー",
+                    "place": "コワーキングスペース・カフェ",
+                    "direction": "北東",
+                    "aroma": "ローズマリー"
+                },
+                "魚座": {
+                    "fortune": "仕事や公の場で大きなチャンスが巡ってくる日。持ち前の優しさと柔軟性が周囲を動かします。",
+                    "advice": "小さな枠にとらわれず、大きな理想を描いて堂々と振る舞って正解。",
+                    "luckyItem": "腕時計・お気に入りのペン",
+                    "color": "ロイヤルネイビー",
+                    "place": "オフィス・ホテルラウンジ",
+                    "direction": "南",
+                    "aroma": "ユーカリ"
+                }
+            },
+            "山羊座": {
+                "牡羊座": {
+                    "fortune": "仕事や社会的役割において着実に結果を出せる日。責任ある行動が周囲からの信頼を集めます。",
+                    "advice": "勢いだけでなく、具体的なゴールと段取りを決めてから動くと大成功。",
+                    "luckyItem": "腕時計・ビジネスバッグ",
+                    "color": "チャコールグレー",
+                    "place": "オフィス・展望台",
+                    "direction": "南",
+                    "aroma": "フランキンセンス"
+                },
+                "牡牛座": {
+                    "fortune": "知的探究心が深まり、専門的な学びや資格取得にツキがある好調日！一歩上のステージへ。",
+                    "advice": "コツコツ積み上げる学びが、将来の大きな財産へとつながります。",
+                    "luckyItem": "専門書・革のブックカバー",
+                    "color": "インディゴブルー",
+                    "place": "図書館・大学キャンパス",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "双子座": {
+                    "fortune": "ひとつのテーマに集中して本質を見抜ける日。信頼できる人からの引き立ても期待できます。",
+                    "advice": "情報を広げすぎるより、今一番大切な案件に一点集中すると成果大。",
+                    "luckyItem": "鍵付きの小物・万年筆",
+                    "color": "ダークボルドー",
+                    "place": "書斎・老舗の喫茶店",
+                    "direction": "西南西",
+                    "aroma": "ベチバー"
+                },
+                "蟹座": {
+                    "fortune": "対人関係やパートナーシップが堅実に深まる日。大切な約束や交渉事も誠実にまとまります。",
+                    "advice": "礼儀正しさと相手を尊重する姿勢が、長く続く信頼関係を築きます。",
+                    "luckyItem": "ペアの小物・ハンカチ",
+                    "color": "ローズベージュ",
+                    "place": "落ち着いたレストラン・ホテルロビー",
+                    "direction": "西",
+                    "aroma": "ゼラニウム"
+                },
+                "獅子座": {
+                    "fortune": "日々の生活習慣や仕事の効率化にツキがある日。タスク管理を徹底すると達成感が味わえます。",
+                    "advice": "優先順位をリスト化して、ひとつずつ着実にクリアしていきましょう。",
+                    "luckyItem": "スケジュール帳・タイマー",
+                    "color": "フォレストグリーン",
+                    "place": "整ったデスク・フィットネス",
+                    "direction": "北西",
+                    "aroma": "ティートリー"
+                },
+                "乙女座": {
+                    "fortune": "創作活動や趣味にじっくり打ち込める充実日！完成度の高いアウトプットができる好調な時です。",
+                    "advice": "自分のこだわりを形にする時間を大切に。丁寧な作業が喜びを生みます。",
+                    "luckyItem": "スケッチブック・工芸品",
+                    "color": "アンティークゴールド",
+                    "place": "美術館・アトリエ",
+                    "direction": "南南西",
+                    "aroma": "ベルガモット"
+                },
+                "天秤座": {
+                    "fortune": "家の中や自分の居場所をシンプルに整えることで運気が安定する日。家族との対話も吉。",
+                    "advice": "不要なものを手放して空間に余白を作ると、新しい運気が入ってきます。",
+                    "luckyItem": "陶器の食器・収納ボックス",
+                    "color": "アイボリー",
+                    "place": "リビング・インテリアショップ",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "蠍座": {
+                    "fortune": "有益な情報収集や実務的なやり取りがスムーズに進む日。的確な言葉が相手の心に響きます。",
+                    "advice": "結論から簡潔に伝えることで、ビジネスもプライベートも円滑に回ります。",
+                    "luckyItem": "メモ帳・ボールペン",
+                    "color": "ネイビーブルー",
+                    "place": "書店・静かなカフェ",
+                    "direction": "東北東",
+                    "aroma": "ローズマリー"
+                },
+                "射手座": {
+                    "fortune": "自分のスキルや経験を堅実に収入・成果へと結びつけられる実りある日！貯蓄計画も◎。",
+                    "advice": "一時的なお得感より、長く価値が続く本物を選ぶと運気が上がります。",
+                    "luckyItem": "本革の財布・電卓",
+                    "color": "オリーブグリーン",
+                    "place": "銀行・百貨店",
+                    "direction": "東南東",
+                    "aroma": "パチュリ"
+                },
+                "山羊座": {
+                    "fortune": "揺るぎない自信と実行力が備わる主役日！これまで努力してきたことが形になり始めます。",
+                    "advice": "自分のペースとルールを信じて堂々と行動を。周囲も自然とついてきます。",
+                    "luckyItem": "腕時計・レザーアイテム",
+                    "color": "ブラック・ダークブラウン",
+                    "place": "歴史ある建物・オフィス",
+                    "direction": "東",
+                    "aroma": "サンダルウッド"
+                },
+                "水瓶座": {
+                    "fortune": "静かに心を休め、次の目標に向けてエネルギーを蓄える充電日。一人の時間が癒やしに。",
+                    "advice": "無理に社交的にならず、温かい飲み物と静かな音楽で心身を労って。",
+                    "luckyItem": "ハーブティー・ブランケット",
+                    "color": "スモーキーラベンダー",
+                    "place": "寝室・温泉・スパ",
+                    "direction": "北北西",
+                    "aroma": "ラベンダー"
+                },
+                "魚座": {
+                    "fortune": "信頼できる仲間との協力で目標に一歩近づける日。堅実なアドバイスが周囲を助けます。",
+                    "advice": "役割分担を明確にすると、チーム全体の力が最大限に発揮されます。",
+                    "luckyItem": "クリアファイル・名刺入れ",
+                    "color": "モスグリーン",
+                    "place": "コワーキングスペース・カフェ",
+                    "direction": "北東",
+                    "aroma": "ユーカリ"
+                }
+            },
+            "水瓶座": {
+                "牡羊座": {
+                    "fortune": "未来志向の仲間と刺激的なアイデアを交換できる日！SNSやコミュニティ活動から好機到来。",
+                    "advice": "従来のやり方にとらわれず、自由でユニークな発想をどんどん提案して。",
+                    "luckyItem": "最新ガジェット・SNSアプリ",
+                    "color": "エレクトリックブルー",
+                    "place": "コワーキングスペース・イベント会場",
+                    "direction": "北東",
+                    "aroma": "ペパーミント"
+                },
+                "牡牛座": {
+                    "fortune": "仕事や公の場で独自性とセンスが注目される日。新しいツールや手法を取り入れると吉。",
+                    "advice": "変化を恐れず、時代に合ったスマートなやり方にアップデートしてみて。",
+                    "luckyItem": "スマートウォッチ・PC",
+                    "color": "メタリックシルバー",
+                    "place": "オフィス・最新スポット",
+                    "direction": "南",
+                    "aroma": "ローズマリー"
+                },
+                "双子座": {
+                    "fortune": "知的好奇心が最高潮に広がる好調日！新しい学問やテクノロジー、遠方の情報にツキあり。",
+                    "advice": "「面白い！」と感じた直感に従って行動すると、素晴らしい世界が開けます。",
+                    "luckyItem": "タブレット・洋書",
+                    "color": "ターコイズブルー",
+                    "place": "科学館・空港・図書館",
+                    "direction": "南東",
+                    "aroma": "サイプレス"
+                },
+                "蟹座": {
+                    "fortune": "特定のテーマを独自の視点で深く研究できる日。思いがけない閃きや突破口が見つかります。",
+                    "advice": "周囲の常識に合わせず、自分が納得いくまで探究すると大発見に。",
+                    "luckyItem": "ルーペ・アロマオイル",
+                    "color": "ディープバイオレット",
+                    "place": "プラネタリウム・書斎",
+                    "direction": "西南西",
+                    "aroma": "ジュニパーベリー"
+                },
+                "獅子座": {
+                    "fortune": "個性豊かな人との出会いや刺激的な対話が楽しめる対人運好調日！新しい風が入ってきます。",
+                    "advice": "お互いの違いを面白がり、対等な関係で語り合うことで絆が深まります。",
+                    "luckyItem": "ユニークなデザインの小物",
+                    "color": "ネオンピンク",
+                    "place": "ギャラリー・おしゃれなバル",
+                    "direction": "西",
+                    "aroma": "グレープフルーツ"
+                },
+                "乙女座": {
+                    "fortune": "最新のアプリや便利グッズを取り入れて日常のタスクを劇的に効率化できる日！",
+                    "advice": "これまでのルーティンを見直し、もっと自由な時間を作る工夫を。",
+                    "luckyItem": "デジタルメモ・タンブラー",
+                    "color": "ミントブルー",
+                    "place": "家電量販店・カフェ",
+                    "direction": "北西",
+                    "aroma": "ユーカリ"
+                },
+                "天秤座": {
+                    "fortune": "ユーモアとセンスが光るクリエイティブな絶好調日！恋愛でも趣味でも楽しいサプライズあり。",
+                    "advice": "人と同じことをするより、自分だけのオリジナルな表現を楽しんで。",
+                    "luckyItem": "カメラ・アート作品",
+                    "color": "レモンイエロー",
+                    "place": "美術館・ライブハウス",
+                    "direction": "南南西",
+                    "aroma": "ベルガモット"
+                },
+                "蠍座": {
+                    "fortune": "プライベート空間を自分らしくカスタマイズすると運気が上がる日。デジタル環境の整理も吉。",
+                    "advice": "誰にも邪魔されない自由な空間を確保することで、心がリフレッシュします。",
+                    "luckyItem": "間接照明・クッション",
+                    "color": "アイスブルー",
+                    "place": "自宅の部屋・雑貨店",
+                    "direction": "北",
+                    "aroma": "シダーウッド"
+                },
+                "射手座": {
+                    "fortune": "軽やかなコミュニケーションから斬新なアイデアが生まれる日！情報発信にも追い風が吹きます。",
+                    "advice": "思いついたことはすぐに言葉や文章にして発信すると、共感する人が集まります。",
+                    "luckyItem": "ワイヤレスイヤホン・スマホ",
+                    "color": "シアンブルー",
+                    "place": "駅前のカフェ・書店",
+                    "direction": "東北東",
+                    "aroma": "レモングラス"
+                },
+                "山羊座": {
+                    "fortune": "独自のスキルやアイデアを活かして新しい収入源や豊かさにつなげられる日！",
+                    "advice": "既存の枠にとらわれず、自分ならではの価値を堂々と打ち出して。",
+                    "luckyItem": "スマホ決済アプリ・ポーチ",
+                    "color": "ライムイエロー",
+                    "place": "セレクトショップ・マルシェ",
+                    "direction": "東南東",
+                    "aroma": "スイートオレンジ"
+                },
+                "水瓶座": {
+                    "fortune": "自分らしさと独創性が最高潮に輝く主役日！時代の先を行く直感で周囲を魅了できます。",
+                    "advice": "「変わっているね」は最高の褒め言葉。自分の個性と信念を貫いて正解。",
+                    "luckyItem": "最新ガジェット・シルバー小物",
+                    "color": "アクアブルー",
+                    "place": "展望デッキ・話題の新スポット",
+                    "direction": "東",
+                    "aroma": "フランキンセンス"
+                },
+                "魚座": {
+                    "fortune": "デジタルデトックスをして心の声に耳を澄ませたい充電日。不思議なシンクロニシティも。",
+                    "advice": "スマホの通知をオフにして、音楽やアートの世界に浸ると心が整います。",
+                    "luckyItem": "ヘッドホン・アロマキャンドル",
+                    "color": "オーロラホワイト",
+                    "place": "プラネタリウム・静かな水辺",
+                    "direction": "北北西",
+                    "aroma": "クラリセージ"
+                }
+            },
+            "魚座": {
+                "牡羊座": {
+                    "fortune": "直感とインスピレーションが冴えわたる充電日。静かな時間の中で素晴らしい閃きが降りてきます。",
+                    "advice": "無理に結論を出そうとせず、心の流れに身を委ねてリラックスを。",
+                    "luckyItem": "アロマオイル・日記帳",
+                    "color": "ペールラベンダー",
+                    "place": "静かなカフェ・水辺の公園",
+                    "direction": "北北西",
+                    "aroma": "ラベンダー"
+                },
+                "牡牛座": {
+                    "fortune": "優しい仲間との心の交流に癒やされる日。夢や理想を語り合うことで実現への糸口が見えます。",
+                    "advice": "損得勘定を離れて、純粋に「応援したい」と思う気持ちで人と接して。",
+                    "luckyItem": "エコバッグ・ハーブティー",
+                    "color": "ミントグリーン",
+                    "place": "植物園・オープンカフェ",
+                    "direction": "北東",
+                    "aroma": "ベルガモット"
+                },
+                "双子座": {
+                    "fortune": "仕事や創作の場でイマジネーションが活かされる日。人の心を動かす表現ができます。",
+                    "advice": "理屈で説明するより、ストーリーやイメージを伝えると相手の心に響きます。",
+                    "luckyItem": "カラーペン・スカーフ",
+                    "color": "パールブルー",
+                    "place": "ギャラリー・ホテルラウンジ",
+                    "direction": "南",
+                    "aroma": "ネロリ"
+                },
+                "蟹座": {
+                    "fortune": "感受性が豊かになり、芸術や精神的な学びに深い感動を味わえる好調日！旅への憧れも吉。",
+                    "advice": "美しい音楽や映画に触れると、心の奥から温かいエネルギーが湧いてきます。",
+                    "luckyItem": "文庫本・お守り",
+                    "color": "アクアマリン",
+                    "place": "海辺・美術館・神社仏閣",
+                    "direction": "南東",
+                    "aroma": "ジャスミン"
+                },
+                "獅子座": {
+                    "fortune": "大切な人との心の境界線が溶け合い、深い一体感を味わえる日。嬉しいギフトにも縁あり。",
+                    "advice": "強がりを手放して素直な気持ちを打ち明けると、温かい愛を受け取れます。",
+                    "luckyItem": "キャンドル・ペアアイテム",
+                    "color": "ワインピンク",
+                    "place": "隠れ家レストラン・プラネタリウム",
+                    "direction": "西南西",
+                    "aroma": "イランイラン"
+                },
+                "乙女座": {
+                    "fortune": "対人運が優しく盛り上がる日！相手の気持ちに寄り添うことで、素敵なご縁が深まります。",
+                    "advice": "完璧なアドバイスより、ただ隣で共感してあげる姿勢が一番の癒やしに。",
+                    "luckyItem": "花束・ハンカチ",
+                    "color": "パステルピンク",
+                    "place": "フラワーショップ・カフェ",
+                    "direction": "西",
+                    "aroma": "パルマローザ"
+                },
+                "天秤座": {
+                    "fortune": "心身のデトックスやボディケアに最適な日。バスタイムやアロマで自分をたっぷり甘やかして。",
+                    "advice": "頑張りすぎた心と体を緩めることで、本来の美しさと運気が蘇ります。",
+                    "luckyItem": "バスソルト・ボディクリーム",
+                    "color": "セージグリーン",
+                    "place": "スパ・美容サロン",
+                    "direction": "北西",
+                    "aroma": "カモミールローマン"
+                },
+                "蠍座": {
+                    "fortune": "ロマンチックな恋愛運と芸術的な創造力が最高潮に高まる好調日！心のときめきを大切に。",
+                    "advice": "理屈抜きで「美しい」「愛おしい」と感じるものに心を委ねてみて。",
+                    "luckyItem": "アクセサリー・楽器",
+                    "color": "シャンパンゴールド",
+                    "place": "コンサートホール・映画館",
+                    "direction": "南南西",
+                    "aroma": "ダマスクローズ"
+                },
+                "射手座": {
+                    "fortune": "家の中や安心できる場所で心を整える日。懐かしい思い出や音楽が温かい癒やしをくれます。",
+                    "advice": "外の世界の喧騒から離れ、お気に入りの空間でゆったり過ごしましょう。",
+                    "luckyItem": "ブランケット・アルバム",
+                    "color": "ミルキーホワイト",
+                    "place": "自宅のリビング・地元の喫茶店",
+                    "direction": "北",
+                    "aroma": "サンダルウッド"
+                },
+                "山羊座": {
+                    "fortune": "優しい言葉のやり取りから心が温まる日。ふとした会話やメッセージに嬉しいヒントが。",
+                    "advice": "感謝や労いの言葉を素直に伝えると、素敵な優しさが循環します。",
+                    "luckyItem": "レターセット・ハンドクリーム",
+                    "color": "スカイブルー",
+                    "place": "散歩道・街角のベーカリー",
+                    "direction": "東北東",
+                    "aroma": "スイートオレンジ"
+                },
+                "水瓶座": {
+                    "fortune": "直感で選んだものや五感が喜ぶものにツキがある日。アートや音楽への投資も吉。",
+                    "advice": "効率やコスパだけでなく、「心が潤うかどうか」を基準に選んでみて。",
+                    "luckyItem": "香水・ガラスの小物",
+                    "color": "パステルイエロー",
+                    "place": "雑貨店・デパ地下",
+                    "direction": "東南東",
+                    "aroma": "マジョラムスイート"
+                },
+                "魚座": {
+                    "fortune": "優しさと直感力が最高潮に輝く主役日！周囲を癒やしながら、思い通りの流れを引き寄せます。",
+                    "advice": "自分の直感を100%信じて大丈夫。流れに身を任せるほど奇跡が起きます。",
+                    "luckyItem": "パール小物・お気に入りの香水",
+                    "color": "シェルピンク・クリアホワイト",
+                    "place": "海・噴水のある広場",
+                    "direction": "東",
+                    "aroma": "ネロリ"
+                }
+            }
+        };
+
+        // =========================================================================
+        // 天体別 × 滞在星座 × 12星座の開運アクションマトリクス
+        // 構造: PLANET_ACTION_MATRIX["天体名"]["その天体がいる星座"]["あなたの星座"]
+        // =========================================================================
+        const PLANET_ACTION_MATRIX = {
+            "太陽": {
+                "牡羊座": {
+                    "牡羊座": "自分の直感を信じて、一番ワクワクすることに最初の一歩を踏み出そう。",
+                    "牡牛座": "心地よい音楽や美味しい食事を楽しみながら、自分のペースを大切に過ごそう。",
+                    "双子座": "気になったアイデアやニュースをすぐメモして、身近な人にシェアしてみよう。",
+                    "蟹座": "家族や大切な人との時間を温かく過ごし、心の安心感を満たそう。",
+                    "獅子座": "遠慮せずに自分の魅力やアイデアを堂々と表現して、周囲を明るく照らそう。",
+                    "乙女座": "デスク周りやスマホの中をスッキリ整えて、思考をクリアにしてみよう。",
+                    "天秤座": "素敵な人との会話やおしゃれな空間で、心地よいバランスを楽しもう。",
+                    "蠍座": "ひとつのテーマに深く集中して、自分の本音や隠れた力と向き合ってみよう。",
+                    "射手座": "いつもより少し広い世界へ目を向けて、新しい学びや冒険にワクワクしよう。",
+                    "山羊座": "小さな目標をひとつ決めて着実に進め、達成感を味わってみよう。",
+                    "水瓶座": "自由な発想で「やってみたい！」と思ったことを気軽に試してみよう。",
+                    "魚座": "インスピレーションや優しい感覚を大切にして、心が潤う時間を作ろう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "勢いだけでなく、五感が喜ぶ心地よさを味わいながら着実に進めてみよう。",
+                    "牡牛座": "「これが好き！」という感覚を大切に、自分らしい豊かさを満喫しよう。",
+                    "双子座": "情報を詰め込みすぎず、ゆっくりお茶を飲みながら心を休めてみよう。",
+                    "蟹座": "お気に入りの食器やブランケットなど、身近なものを丁寧に扱ってみよう。",
+                    "獅子座": "コツコツ積み重ねてきた自分の良さを認めて、自信を持って過ごそう。",
+                    "乙女座": "丁寧なケアや質の良いアイテムを選んで、日常の心地よさを高めよう。",
+                    "天秤座": "美しい景色やアート、香りなどに触れて、感性を豊かに満たそう。",
+                    "蠍座": "大切な人との穏やかな時間を味わい、深い信頼を育んでみよう。",
+                    "射手座": "体や生活リズムを少し整えて、次の冒険に向けた土台を作ろう。",
+                    "山羊座": "ものづくりや趣味など、手を動かして形に残る楽しさを味わってみよう。",
+                    "水瓶座": "自分の居場所を心地よく整えて、ホッと落ち着く時間を作ろう。",
+                    "魚座": "優しい言葉や音楽に包まれて、心の疲れをふわりと癒やしてみよう。"
+                },
+                "双子座": {
+                    "牡羊座": "好奇心のままに調べたり話しかけたりして、新しい風を取り込もう。",
+                    "牡牛座": "お得な情報や実用的なアイデアを上手に選んで、賢く取り入れてみよう。",
+                    "双子座": "軽やかな言葉とフットワークで、楽しい会話や発信を思い切り楽しもう。",
+                    "蟹座": "頭の中が忙しくなったら、日記に書き出して気持ちを整理してみよう。",
+                    "獅子座": "SNSや会話の中でポジティブな言葉を届けて、楽しい輪を広げよう。",
+                    "乙女座": "要点をシンプルにまとめて伝えると、スムーズに物事が進みそう。",
+                    "天秤座": "気になるイベントや話題に触れて、軽やかな交流を楽しんでみよう。",
+                    "蠍座": "表面的な情報だけでなく、本当に知りたい核心を静かに探ってみよう。",
+                    "射手座": "いろんな人の視点や新しい知識に触れて、視野をぐっと広げてみよう。",
+                    "山羊座": "便利なツールや時短の工夫を取り入れて、スマートに動いてみよう。",
+                    "水瓶座": "ユニークな閃きを言葉にして、自由なアイデア交換を楽しもう。",
+                    "魚座": "身近な人との何気ないおしゃべりや整理整頓で、心を軽くしてみよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "心の安心できる居場所を大切にしながら、温かい気持ちで人と関わろう。",
+                    "牡牛座": "美味しい手料理や優しい気配りで、身近な人との絆を深めてみよう。",
+                    "双子座": "今ある大切なものや経験を活かして、安心できる豊かさを育てよう。",
+                    "蟹座": "自分の感受性や優しさを信じて、心がホッとする時間を大切にしよう。",
+                    "獅子座": "無理に背伸びせず、静かに自分の心と向き合う癒やしの時間を作ろう。",
+                    "乙女座": "気心の知れた仲間と温かく支え合いながら、穏やかに過ごしてみよう。",
+                    "天秤座": "部屋に花を飾ったりお気に入りの空間を作ったりして、心を整えよう。",
+                    "蠍座": "直感や深い共感力を大切にして、心の通う時間を味わってみよう。",
+                    "射手座": "ストレッチや深呼吸で体をゆるめ、内面から元気をチャージしよう。",
+                    "山羊座": "大切な人との温かいやり取りを通じて、心の距離を縮めてみよう。",
+                    "水瓶座": "生活リズムを優しく整えて、心と体のバランスを保ってみよう。",
+                    "魚座": "心がときめく作品や優しい世界に触れて、感性を自由に泳がせよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "遊び心を全開にして、自分が一番楽しめることに思い切り飛び込もう。",
+                    "牡牛座": "自分のテリトリーでリラックスしながら、好きなものをじっくり味わおう。",
+                    "双子座": "明るい言葉や楽しい企画をシェアして、周囲に笑顔を広げてみよう。",
+                    "蟹座": "自分のセンスや魅力を活かして、ちょっと特別な喜びを受け取ろう。",
+                    "獅子座": "堂々と自分らしさを輝かせて、今日の主役時間を思い切り楽しもう！",
+                    "乙女座": "裏方の準備やメンテナンスを楽しみながら、次の輝きに備えよう。",
+                    "天秤座": "華やかで心地よい集まりや会話に顔を出して、楽しい刺激をもらおう。",
+                    "蠍座": "大きな目標や情熱にフォーカスして、力強く一歩を進めてみよう。",
+                    "射手座": "いつもと違う場所や新しい学びにワクワクして、行動を広げてみよう。",
+                    "山羊座": "周囲からの温かい好意やサポートを素直に受け取ってみよう。",
+                    "水瓶座": "個性的な相手との楽しいやり取りから、新しいときめきを見つけよう。",
+                    "魚座": "好きな音楽やアートを楽しみながら、軽やかに気分を上げてみよう。"
+                },
+                "乙女座": {
+                    "牡羊座": "身の回りの整理や体調ケアをして、スッキリした気分で動いてみよう。",
+                    "牡牛座": "細部までこだわって丁寧に取り組むと、心地よい満足感が得られそう。",
+                    "双子座": "足元の環境を整えてから動くと、頭も気持ちもスムーズに巡るよ。",
+                    "蟹座": "小さなメモや気づきを大切にして、日々の暮らしに役立ててみよう。",
+                    "獅子座": "派手さよりも実用性や丁寧さを意識すると、信頼がぐっと高まるよ。",
+                    "乙女座": "観察力や気配りを活かして、自分らしいペースで丁寧な一日を作ろう。",
+                    "天秤座": "静かな時間を作って心身を労わり、穏やかな呼吸を取り戻そう。",
+                    "蠍座": "信頼できる人との丁寧なやり取りで、安心感を深めてみよう。",
+                    "射手座": "手順やスケジュールを少し整えると、物事が気持ちよく進みそう。",
+                    "山羊座": "実践的な学びやスキルアップのヒントを探して、一歩前進しよう。",
+                    "水瓶座": "ひとつのテーマをじっくり掘り下げて、納得のいく答えを見つけてみよう。",
+                    "魚座": "相手の話を優しく受け止めながら、誠実なつながりを大切にしてみよう。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手との呼吸やタイミングを合わせて、心地よい交流を楽しんでみよう。",
+                    "牡牛座": "美しいものや心地よい香りに囲まれて、日常を上品に彩ってみよう。",
+                    "双子座": "軽やかな会話やおしゃれなスポットで、楽しいご縁を広げてみよう。",
+                    "蟹座": "お部屋や食卓を心地よく整えて、穏やかな調和を楽しんでみよう。",
+                    "獅子座": "相手の素敵なところをさりげなく伝えて、温かい空気を作ろう。",
+                    "乙女座": "自分が長く心地よく使える上質なものを選んでみよう。",
+                    "天秤座": "自分自身の心地よさとバランスを大切に、スマートな一日を楽しもう。",
+                    "蠍座": "一人の静かな時間を作って、心のバランスを優しく整えてみよう。",
+                    "射手座": "いろんなタイプの人と気軽に話して、新しい視野を楽しんでみよう。",
+                    "山羊座": "丁寧で柔らかな言葉選びを意識すると、やり取りがスムーズになるよ。",
+                    "水瓶座": "アートや美しい世界に触れて、感性に新しい風を吹き込もう。",
+                    "魚座": "大切な人と穏やかに心を通わせて、優しい時間を過ごしてみよう。"
+                },
+                "蠍座": {
+                    "牡羊座": "ひとつのことにじっくり集中して、誠実な姿勢を大切にしてみよう。",
+                    "牡牛座": "本音で語り合える時間や深い信頼関係を、じっくり温めてみよう。",
+                    "双子座": "不要な情報やモノを少し手放して、心と空間を軽くしてみよう。",
+                    "蟹座": "心の奥から湧き出る想いや直感を大切にして、表現してみよう。",
+                    "獅子座": "安心できる居場所でほっと一息つき、内面のパワーを充電しよう。",
+                    "乙女座": "気になるテーマを深く調べてみると、有益な発見がありそう。",
+                    "天秤座": "流行よりも「自分が本当に価値を感じるもの」を選んでみよう。",
+                    "蠍座": "深い集中力と直感を信じて、自分の信念を静かに貫いてみよう。",
+                    "射手座": "お風呂やリラックスタイムで心身をデトックスし、直感を研ぎ澄まそう。",
+                    "山羊座": "気の合う仲間とじっくり語り合い、信頼の絆を深めてみよう。",
+                    "水瓶座": "自分のペースと粘り強さを信じて、目の前のことに取り組んでみよう。",
+                    "魚座": "神秘的な本や音楽、星や言葉の世界に触れて、心を深く満たそう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする方へ一歩踏み出して、新しい景色や学びに触れてみよう。",
+                    "牡牛座": "気になることをじっくり深掘りすると、嬉しい気づきがありそう。",
+                    "双子座": "違う価値観や面白い話に耳を傾けて、視野をぐっと広げてみよう。",
+                    "蟹座": "体を動かしたり外の空気を吸ったりして、気分をスッキリ巡らせよう。",
+                    "獅子座": "「好き！」という気持ちを伸びやかに表現して、楽しい時間を満喫しよう。",
+                    "乙女座": "部屋の風通しを良くして、新しいアイデアや未来の計画を描こう。",
+                    "天秤座": "フットワーク軽く動いて、楽しいお誘いや情報にアンテナを張ろう。",
+                    "蠍座": "自分の学びや成長につながることに、前向きな一歩を踏み出そう。",
+                    "射手座": "自由な発想と冒険心を解き放って、大きな理想に向かって楽しもう！",
+                    "山羊座": "「〜しなければならない」を少し手放して、空を見上げて深呼吸しよう。",
+                    "水瓶座": "面白いアイデアを仲間に話して、未来のワクワクを共有してみよう。",
+                    "魚座": "大きな視野で物事を見て、柔軟で温かい気持ちを大切にしてみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "小さなゴールを決めて着実に進めると、気持ちよい達成感が得られるよ。",
+                    "牡牛座": "コツコツ続ける学びや習慣を大切にして、確かな手応えを感じよう。",
+                    "双子座": "今はあれこれ広げるより、一番大切なことに集中してみよう。",
+                    "蟹座": "誠実な言葉と約束を大切にして、あたたかな信頼を築いてみよう。",
+                    "獅子座": "やることリストを整理して、ひとつずつ着実に片付けてみよう。",
+                    "乙女座": "自分のこだわりや丁寧な手仕事を形にして、充実感を味わおう。",
+                    "天秤座": "身の回りをシンプルに整えて、心に穏やかな余白を作ろう。",
+                    "蠍座": "必要な情報を的確にキャッチして、落ち着いた判断をしてみよう。",
+                    "射手座": "長く大切にできる本物や、確かな実りにつながる選択をしてみよう。",
+                    "山羊座": "自分のペースと誠実さを信じて、着実な一歩を踏みしめよう。",
+                    "水瓶座": "温かい飲み物や静かな時間で心を休め、次のエネルギーを蓄えよう。",
+                    "魚座": "信頼できる仲間と力を合わせて、無理のないペースで進めてみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークなアイデアを気軽に試して、新しい刺激を楽しもう。",
+                    "牡牛座": "新しいやり方や便利な工夫を取り入れて、日常を少しアップデートしよう。",
+                    "双子座": "「面白そう！」という直感に従って、新しい知識や世界に触れてみよう。",
+                    "蟹座": "周囲に合わせすぎず、自分ならではの視点でじっくり考えてみよう。",
+                    "獅子座": "個性的な人との会話を楽しんで、新しい風を心地よく迎えよう。",
+                    "乙女座": "便利なアプリや工夫を使って、日々の作業を軽やかに進めてみよう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分らしい表現やセンスを楽しもう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心を自由にリフレッシュしよう。",
+                    "射手座": "思いついたアイデアを言葉にして、楽しい共感の輪を広げてみよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの強みを活かしてみよう。",
+                    "水瓶座": "自分らしさと独創性を思い切り発揮して、自由な一日を楽しもう！",
+                    "魚座": "スマホを少し置いて音楽やアートに浸り、心の声を聴いてみよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで答えを出さず、ふと降りてくる直感や優しい感覚を大切にしよう。",
+                    "牡牛座": "優しい仲間との温かい交流や、心がほっとする時間を味わおう。",
+                    "双子座": "理屈よりもイメージや物語を大切にすると、気持ちが心地よく伝わるよ。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う景色に触れてみよう。",
+                    "獅子座": "強がりを手放して素直な気持ちを打ち明けて、温かい優しさを受け取ろう。",
+                    "乙女座": "相手の気持ちにそっと寄り添うことで、優しいつながりが深まるよ。",
+                    "天秤座": "バスタイムやアロマで心と体をゆるめて、自分をたっぷり労わろう。",
+                    "蠍座": "心がときめく美しいものやロマンチックな感覚を大切にしてみよう。",
+                    "射手座": "お気に入りの場所でゆったり過ごして、懐かしい心地よさに癒やされよう。",
+                    "山羊座": "「ありがとう」や優しい言葉を伝えて、温かい循環を作ってみよう。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、好きなものを選んでみよう。",
+                    "魚座": "豊かな感受性と優しい言葉で、心が通い合う時間を楽しもう！"
+                }
+            },
+            "月": {
+                "牡羊座": {
+                    "牡羊座": "思い立ったらすぐ動いてOK！一番ワクワクする選択で勢いをつけよう。",
+                    "牡牛座": "静かな時間や好きな飲み物で心を整え、マイペースに過ごそう。",
+                    "双子座": "浮かんだアイデアをメモして、気になる人に気軽に声をかけてみよう。",
+                    "蟹座": "まずは一歩踏み出してみよう。小さな行動が前向きな気分を呼ぶよ。",
+                    "獅子座": "少し遠くの景色や新しい学びに触れて、気分をリフレッシュしよう。",
+                    "乙女座": "頼れる人には素直に任せて、自分の集中時間を大切にしてみよう。",
+                    "天秤座": "笑顔と素直な気持ちを大切に、楽しい対話やご縁を広げよう。",
+                    "蠍座": "優先順位をひとつ決めて動くと、スッキリした達成感が味わえるよ。",
+                    "射手座": "「好き！」という気持ちを素直に出して、遊び心を楽しまよう。",
+                    "山羊座": "部屋を整えたり家族とほっと話したりして、心の土台を固めよう。",
+                    "水瓶座": "フットワーク軽く動いて、気になるカフェやお店をのぞいてみよう。",
+                    "魚座": "美味しいものや心地よい音など、五感が喜ぶ時間を味わってみよう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "焦らず五感を味わいながら、自分のペースで着実に進んでみよう。",
+                    "牡牛座": "心地よさを最優先にして、自分らしい魅力をたっぷり味わおう！",
+                    "双子座": "予定を詰め込みすぎず、早めに休んで心身を優しく労わろう。",
+                    "蟹座": "気心の知れた人と穏やかに話して、安心感を分かち合おう。",
+                    "獅子座": "丁寧な振る舞いと落ち着きを大切に、信頼の輪を広げてみよう。",
+                    "乙女座": "気になる本や学びに触れて、心地よい知的好奇心を満たそう。",
+                    "天秤座": "本音で話せる相手との時間を大切にして、深い安心感を味わおう。",
+                    "蠍座": "相手のペースを尊重しながら、誠実で穏やかなやり取りをしよう。",
+                    "射手座": "ストレッチやヘルシーな食事で、体の内側から心地よく整えよう。",
+                    "山羊座": "理屈抜きで「心地よい」と感じる趣味や創作に没頭してみよう。",
+                    "水瓶座": "お気に入りの雑貨や寝具に触れて、居心地の良い空間を作ろう。",
+                    "魚座": "温かいメッセージや優しい言葉を送って、心のつながりを温めよう。"
+                },
+                "双子座": {
+                    "牡羊座": "気になったことはすぐ検索・行動！軽やかなアンテナを活かそう。",
+                    "牡牛座": "複数の選択肢を比べてみて、納得できるお得な一手を選ぼう。",
+                    "双子座": "会話や発信を思い切り楽しんで、軽やかな追い風に乗ろう！",
+                    "蟹座": "情報の波に疲れたら、スマホを置いて静かな音で心を休めよう。",
+                    "獅子座": "普段話さない人とも気軽に言葉を交わして、楽しい刺激をもらおう。",
+                    "乙女座": "要点を短くまとめて伝えると、やり取りがぐっとスムーズになるよ。",
+                    "天秤座": "「面白そう！」と思ったことに、まずは気軽に触れてみよう。",
+                    "蠍座": "言葉の裏にある優しい気持ちや真意を、そっと汲み取ってみよう。",
+                    "射手座": "相手の話に耳を傾けると、面白いヒントや情報が見つかりそう。",
+                    "山羊座": "完璧を目指しすぎず、ゲーム感覚でサクッと進めてみよう。",
+                    "水瓶座": "ユーモアや楽しい閃きを形にして、ワクワクする時間を増やそう。",
+                    "魚座": "本や書類を少し片付けて、頭の中と部屋をスッキリさせよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "感情のまま走らず、大切な人の気持ちも優しく受け止めてみよう。",
+                    "牡牛座": "温かい笑顔と丁寧な言葉で、身近な人との距離を縮めよう。",
+                    "双子座": "今あるものを大切に扱いながら、無理のないペースで育てよう。",
+                    "蟹座": "自分の心を守る境界線も大切にしながら、優しさと直感を味わおう！",
+                    "獅子座": "頑張りすぎず、温かい飲み物でホッと一息つく時間を作ろう。",
+                    "乙女座": "小さな気配りを大切にして、穏やかで温かい時間を過ごそう。",
+                    "天秤座": "肩の力を抜いて自然体でいると、心地よい信頼が生まれるよ。",
+                    "蠍座": "「ちょっと難しそう」と思うことにも、好奇心で触れてみよう。",
+                    "射手座": "言葉少なでも、温かい行動や眼差しで気持ちを伝えてみよう。",
+                    "山羊座": "相手の素敵なところを見つけて、温かな関係を育んでみよう。",
+                    "水瓶座": "無理な予定を減らして、心地よい習慣をひとつ取り入れよう。",
+                    "魚座": "理屈抜きで「好き！」と思える感覚を大切にして、心をときめかせよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "「自分が一番楽しむ！」という気持ちで、明るいエネルギーを巡らせよう。",
+                    "牡牛座": "外の頑張りを少しお休みして、安心できる居場所でくつろごう。",
+                    "双子座": "楽しいアイデアを明るい言葉でシェアして、会話を弾ませよう。",
+                    "蟹座": "ちょっと贅沢な時間や好きなアイテムで、自分を喜ばせてみよう。",
+                    "獅子座": "遠慮せずに自分のやりたいことを表現して、堂々と輝こう！",
+                    "乙女座": "静かな時間や入浴で心身をケアして、次の輝きに備えよう。",
+                    "天秤座": "センスの合う人たちとの集まりや会話で、楽しい刺激をもらおう。",
+                    "蠍座": "細かいことにこだわりすぎず、大きな目標を見て堂々と進もう。",
+                    "射手座": "いつもと違う場所へ足を伸ばして、ワクワクする発見をしよう。",
+                    "山羊座": "周囲の好意やサポートを素直に受け取って、心を温めよう。",
+                    "水瓶座": "相手の素敵なところを素直に褒めると、楽しい空気が広がるよ。",
+                    "魚座": "好きな音楽をかけながら動くと、日常の作業も気分よく進むよ。"
+                },
+                "乙女座": {
+                    "牡羊座": "デスクやスマホの整理をして、スッキリした気分でスタートしよう。",
+                    "牡牛座": "細部まで丁寧に仕上げると、気持ちよい満足感が得られるよ。",
+                    "双子座": "まずは足元の環境を整えてから、軽やかに動いてみよう。",
+                    "蟹座": "気になったことはメモに残して、後で活かせるようにしておこう。",
+                    "獅子座": "実用性や丁寧さを意識して選ぶと、心地よい選択ができるよ。",
+                    "乙女座": "完璧を求めすぎず、7割できたら自分を褒めてあげよう。",
+                    "天秤座": "ハーブティーや静かな時間で、心身をふわりと休めてみよう。",
+                    "蠍座": "丁寧なサポートや気づきを大切に、穏やかな信頼を築こう。",
+                    "射手座": "手順や予定を少し見える化すると、安心して進められるよ。",
+                    "山羊座": "実践的な学びや本に触れて、知的なワクワクを育てよう。",
+                    "水瓶座": "表面的な情報より、自分が納得できる本質を見つめてみよう。",
+                    "魚座": "相手の話を整理しながら聞いてあげると、温かい安心感が広がるよ。"
+                },
+                "天秤座": {
+                    "牡羊座": "一人突っ走るより、相手と呼吸を合わせて心地よく進んでみよう。",
+                    "牡牛座": "「心地よくて美しいもの」を身近に置いて、気分を上げてみよう。",
+                    "双子座": "気になるお誘いや楽しい時間に、軽やかに参加してみよう。",
+                    "蟹座": "季節の花やお気に入りのカップで、お部屋に優しい彩りを添えよう。",
+                    "獅子座": "相手の長所をさりげなく伝えて、心地よい会話を楽しまよう。",
+                    "乙女座": "長く愛用したくなる上質なアイテムに触れてみよう。",
+                    "天秤座": "周囲に気を遣いすぎず、「自分が一番心地よい選択」をしよう！",
+                    "蠍座": "一人の時間を作って心をリセットし、穏やかなバランスを取り戻そう。",
+                    "射手座": "いろんな立場の人との会話から、面白いヒントを見つけてみよう。",
+                    "山羊座": "相手が受け取りやすい優しい表現を意識すると、スムーズに伝わるよ。",
+                    "水瓶座": "アートや美しい景色に触れて、感性をのびのび満たしてみよう。",
+                    "魚座": "遠慮せず甘えたり頼ったりして、優しいつながりを深めよう。"
+                },
+                "蠍座": {
+                    "牡羊座": "駆け引きよりも誠実さを大切にして、じっくり向き合ってみよう。",
+                    "牡牛座": "本音で語り合える時間を大切にして、深い安心感を味わおう。",
+                    "双子座": "不要な情報やモノを少し手放して、心と頭を軽くしよう。",
+                    "蟹座": "心の奥から湧き出る想いや直感を大切にして、味わってみよう。",
+                    "獅子座": "安心できる空間で緊張を解き、ゆっくり英気を養おう。",
+                    "乙女座": "気になるテーマを深く掘り下げて、静かな発見を楽しもう。",
+                    "天秤座": "目先の流行より、自分が本当に価値を感じるものを選ぼう。",
+                    "蠍座": "自分の直感と信念を信じて、一点集中で深く味わってみよう！",
+                    "射手座": "お風呂やリラックスタイムで心身を浄化し、静かな時間を過ごそう。",
+                    "山羊座": "少人数でも本音で話せる人との時間を、大切に育んでみよう。",
+                    "水瓶座": "周囲の雑音に惑わされず、自分の信じるやり方を大切にしてみよう。",
+                    "魚座": "占いや哲学、優しい物語などに触れて、心を深く癒やしてみよう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする大きな方向へ一歩踏み出して、新しい風を感じよう。",
+                    "牡牛座": "目の前のことにじっくり腰を据えて、丁寧に取り組んでみよう。",
+                    "双子座": "自分と違う意見や視点も面白がって、視野を広げてみよう。",
+                    "蟹座": "ウォーキングやストレッチなど、体を動かして気分を巡らせよう。",
+                    "獅子座": "「好き！」というエネルギーを伸びやかに出して、思い切り楽しもう。",
+                    "乙女座": "部屋の空気を入れ替えて、新しいアイデアや未来を描いてみよう。",
+                    "天秤座": "フットワーク軽く動いて、楽しいお誘いや情報を受け取ろう。",
+                    "蠍座": "自分の学びや成長につながることに、前向きな一歩を踏み出そう。",
+                    "射手座": "自由な発想と冒険心を信じて、ワクワクする方へ飛び出そう！",
+                    "山羊座": "「〜ねば」を少し手放して、空を見上げてのんびり深呼吸しよう。",
+                    "水瓶座": "ユニークなアイデアを仲間に話して、楽しい未来を思い描こう。",
+                    "魚座": "小さな枠にとらわれず、大きな理想や優しい視点を大切にしてみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "勢いだけでなく、小さな段取りを決めてから動くとスムーズだよ。",
+                    "牡牛座": "コツコツ積み上げる学びや習慣を大切にして、一歩ずつ進もう。",
+                    "双子座": "今はあれこれ広げず、一番大切なことに集中してみよう。",
+                    "蟹座": "礼儀正しさと相手を尊重する気持ちで、確かな信頼を築こう。",
+                    "獅子座": "優先順位をリストにして、ひとつずつ着実にクリアしていこう。",
+                    "乙女座": "自分のこだわりや丁寧な作業を形にして、満足感を味わおう。",
+                    "天秤座": "不要なものを手放して空間に余白を作り、穏やかに過ごそう。",
+                    "蠍座": "結論をシンプルに伝えると、やり取りがスムーズに進むよ。",
+                    "射手座": "一時的なお得感より、長く価値が続くものを選んでみよう。",
+                    "山羊座": "自分のペースと誠実さを信じて、着実な一歩を踏みしめよう！",
+                    "水瓶座": "温かい飲み物と静かな時間で心を休め、ゆっくり充電しよう。",
+                    "魚座": "役割やペースを無理なく整えて、協力しながら進めてみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークな発想を気軽に話して、新しい刺激を楽しもう。",
+                    "牡牛座": "新しいやり方や便利な工夫を取り入れて、日常を軽やかにしよう。",
+                    "双子座": "「面白そう！」という直感に従って、新しい知識に触れてみよう。",
+                    "蟹座": "周囲の常識に合わせすぎず、自分の納得感を大切にしてみよう。",
+                    "獅子座": "個性的な人との会話を楽しんで、新しい風を心地よく迎えよう。",
+                    "乙女座": "便利なツールや工夫を使って、日々の作業をスマートにしよう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分だけの表現を楽しんでみよう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心をリフレッシュしよう。",
+                    "射手座": "思いついたアイデアを言葉にして、楽しい共感を広げてみよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの良さを活かしてみよう。",
+                    "水瓶座": "自分らしさと独創性を思い切り発揮して、自由な一日を楽しもう！",
+                    "魚座": "スマホの通知を少しオフにして、音楽やアートで心を整えよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで決めず、静かな時間の中で浮かぶ直感や感覚を大切にしよう。",
+                    "牡牛座": "優しい仲間との温かい時間や、心がほっとするひとときを味わおう。",
+                    "双子座": "理屈よりもイメージや物語を大切にすると、心がふわっと軽くなるよ。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う景色に触れてみよう。",
+                    "獅子座": "強がりを手放して素直な気持ちを伝え、温かい優しさを受け取ろう。",
+                    "乙女座": "相手の気持ちにそっと寄り添うことで、優しいご縁が深まるよ。",
+                    "天秤座": "バスタイムやアロマで心身をゆるめて、自分をたっぷり労わろう。",
+                    "蠍座": "心がときめく美しいものやロマンチックな感覚を大切にしてみよう。",
+                    "射手座": "お気に入りの場所でゆったり過ごして、懐かしい心地よさに癒やされよう。",
+                    "山羊座": "感謝や労いの言葉を伝えて、温かい優しさを循環させよう。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、好きなものを選んでみよう。",
+                    "魚座": "豊かな感受性と直感を信じて、優しい流れに身を委ねてみよう！"
+                }
+            },
+            "水星": {
+                "牡羊座": {
+                    "牡羊座": "思いついたことはテンポよく言葉にして、直感のまま動いてみよう。",
+                    "牡牛座": "急いで結論を出さず、自分の感覚で確かめながら言葉を選ぼう。",
+                    "双子座": "会話やメッセージが弾む日！面白い話題をどんどんシェアしよう。",
+                    "蟹座": "相手を気遣う優しい言葉を選ぶと、気持ちがスムーズに伝わるよ。",
+                    "獅子座": "明るく前向きな言葉で表現すると、周囲の心もパッと明るくなるよ。",
+                    "乙女座": "メモや箇条書きを活用すると、頭の中がスッキリ整理できるよ。",
+                    "天秤座": "相手の意見も丁寧に聞きながら、心地よい言葉でやり取りしよう。",
+                    "蠍座": "言葉数を絞って、本当に伝えたい核心をシンプルに届けてみよう。",
+                    "射手座": "新しい知識や面白い話に耳を傾けて、会話の視野を広げよう。",
+                    "山羊座": "事実や段取りを分かりやすく伝えると、信頼につながりやすいよ。",
+                    "水瓶座": "ユニークな比喩や自由なアイデアを、気軽に言葉にしてみよう。",
+                    "魚座": "理屈よりも「どんな気持ちか」を優しい言葉で伝えてみよう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "勢いで話しすぎる前に、少し一呼吸おいてから言葉を届けてみよう。",
+                    "牡牛座": "自分のペースでじっくり考え、納得のいく言葉で伝えてみよう。",
+                    "双子座": "いろんな情報に触れたら、本当に役立つものだけを厳選しよう。",
+                    "蟹座": "温かい声や優しいトーンを意識すると、安心感が伝わりやすいよ。",
+                    "獅子座": "丁寧で落ち着いた話し方を心がけると、魅力がぐっと引き立つよ。",
+                    "乙女座": "細かな確認や丁寧なメモが、ミスを防いで安心につながるよ。",
+                    "天秤座": "美しい言葉遣いや心地よいリズムを意識して、会話を楽しもう。",
+                    "蠍座": "じっくり時間をかけて話を聞くことで、深い信頼が生まれるよ。",
+                    "射手座": "新しい学びを日常の暮らしにどう活かせるか、具体的に考えてみよう。",
+                    "山羊座": "着実で分かりやすい説明が、周囲からの安心感につながるよ。",
+                    "水瓶座": "自分の感覚で「これはいい！」と思えるアイデアを形にしてみよう。",
+                    "魚座": "静かな時間の中で、心がホッとする言葉や音楽に触れてみよう。"
+                },
+                "双子座": {
+                    "牡羊座": "気になることはすぐ質問・検索！軽やかな動きがチャンスを呼ぶよ。",
+                    "牡牛座": "お得な情報や実用的なコツを、暮らしに上手に取り入れてみよう。",
+                    "双子座": "知的好奇心とコミュニケーションが全開！会話や発信を楽しもう！",
+                    "蟹座": "情報が多くなりすぎたら、日記に書いて心を落ち着かせよう。",
+                    "獅子座": "楽しい話題やワクワクする企画を、明るくシェアしてみよう。",
+                    "乙女座": "要点を短く整理して伝えると、相手にもすっと届きやすいよ。",
+                    "天秤座": "軽やかなトークやおしゃれな話題で、楽しいご縁を広げてみよう。",
+                    "蠍座": "気になるテーマの背景や理由まで、静かに深く調べてみよう。",
+                    "射手座": "いろんな人の話や新しい学びに触れて、視野を大きく広げよう。",
+                    "山羊座": "便利なツールや時短メモを使って、やり取りをスマートにしよう。",
+                    "水瓶座": "自由な閃きを言葉にして、面白いアイデア交換を楽しもう。",
+                    "魚座": "身近な人との優しいおしゃべりや整理で、心を軽やかにしよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "相手の気持ちに少し耳を傾けてから話すと、温かいやり取りになるよ。",
+                    "牡牛座": "優しい言葉と笑顔を添えて、身近な人との絆を温めよう。",
+                    "双子座": "懐かしい話題や身近な出来事から、温かいヒントが見つかりそう。",
+                    "蟹座": "心の寄り添いや共感の言葉を大切にして、優しい時間を過ごそう！",
+                    "獅子座": "気心の知れた人と温かく語り合い、心をほっとゆるめてみよう。",
+                    "乙女座": "細やかな気配りの言葉が、相手の心をふわりと軽くするよ。",
+                    "天秤座": "穏やかで調和のとれた言葉遣いが、心地よい空気を作ってくれるよ。",
+                    "蠍座": "心の奥にある大切な気持ちを、信頼できる人にそっと話してみよう。",
+                    "射手座": "温かい気持ちで人と関わりながら、新しい視野も楽しんでみよう。",
+                    "山羊座": "誠実で優しい言葉遣いが、長く続く信頼関係を育んでくれるよ。",
+                    "水瓶座": "少し距離をとって静かに考える時間も、心のバランスを保つよ。",
+                    "魚座": "優しいイメージや共感の言葉で、心が通い合う時間を楽しもう。"
+                },
+                "獅子座": {
+                    "牡羊座": "ワクワクする気持ちを素直な言葉にして、楽しい勢いを作ろう。",
+                    "牡牛座": "自分の好きなものや心地よい時間を、温かい言葉で表現しよう。",
+                    "双子座": "楽しい話題や明るいアイデアをシェアして、会話を盛り上げよう。",
+                    "蟹座": "大切な人への感謝や愛情を、素直な言葉で伝えてみよう。",
+                    "獅子座": "堂々と自分の想いやアイデアを言葉にして、魅力を輝かせよう！",
+                    "乙女座": "丁寧な言葉の中に明るさを添えると、周囲からの信頼が高まるよ。",
+                    "天秤座": "相手の素敵なところを褒める言葉を届けると、楽しい輪が広がるよ。",
+                    "蠍座": "情熱や本音を込めた言葉が、相手の心に深く響きやすいよ。",
+                    "射手座": "大きな夢や面白い発見を、伸びやかな言葉で語ってみよう。",
+                    "山羊座": "落ち着いた言葉の中に芯の強さを見せると、信頼につながりやすいよ。",
+                    "水瓶座": "ユニークな視点やアイデアを、楽しく自由に発信してみよう。",
+                    "魚座": "物語やイメージを交えて話すと、優しい世界観が伝わりやすいよ。"
+                },
+                "乙女座": {
+                    "牡羊座": "勢いに任せる前に、やることや伝えたいポイントを整理しよう。",
+                    "牡牛座": "丁寧で分かりやすい言葉を選ぶと、安心感と信頼につながるよ。",
+                    "双子座": "メモや整理整頓を活用して、情報をスッキリまとめてみよう。",
+                    "蟹座": "小さな気づきや気配りを言葉にすると、温かく伝わりやすいよ。",
+                    "獅子座": "細部まで丁寧に整えた言葉や資料が、高い評価につながるよ。",
+                    "乙女座": "観察力と整理力を活かして、分かりやすく丁寧なやり取りをしよう！",
+                    "天秤座": "バランスの取れた丁寧な言葉遣いが、心地よい関係を築くよ。",
+                    "蠍座": "事実や本質を落ち着いて見極めると、的確な言葉が見つかるよ。",
+                    "射手座": "大きなアイデアを具体的なステップに落とし込んでみよう。",
+                    "山羊座": "正確で誠実な言葉遣いが、確かな信頼を積み上げてくれるよ。",
+                    "水瓶座": "分かりやすい仕組みや工夫を言葉にして、スマートに伝えてみよう。",
+                    "魚座": "相手の話を優しく整理しながら受け止めると、安心感が生まれるよ。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手のペースや意見にも耳を傾けて、心地よい対話を楽しもう。",
+                    "牡牛座": "穏やかで心地よい言葉遣いを心がけると、安心感が広がるよ。",
+                    "双子座": "軽やかな会話やおしゃれな話題で、楽しい交流を広げてみよう。",
+                    "蟹座": "相手を気遣う優しい言葉で、温かい調和を作ってみよう。",
+                    "獅子座": "素敵なところをさりげなく伝える言葉が、良いご縁を呼ぶよ。",
+                    "乙女座": "丁寧でスマートなやり取りが、心地よい信頼につながるよ。",
+                    "天秤座": "お互いの良さを引き出す言葉とバランスで、素敵な対話を楽しもう！",
+                    "蠍座": "表面的な言葉だけでなく、相手の気持ちにもそっと目を向けよう。",
+                    "射手座": "いろんな人の意見を楽しんで聞くと、新しい視点が見つかるよ。",
+                    "山羊座": "礼儀正しさと柔らかな表現を合わせると、スムーズに伝わるよ。",
+                    "水瓶座": "自由で洗練されたアイデアを、軽やかにシェアしてみよう。",
+                    "魚座": "優しい共感の言葉が、相手の心をふわりと癒やしてくれるよ。"
+                },
+                "蠍座": {
+                    "牡羊座": "言葉数を少し抑えて、本当に大切なポイントだけを伝えてみよう。",
+                    "牡牛座": "じっくり時間をかけて話を聞くことで、深い信頼が生まれるよ。",
+                    "双子座": "噂や表面的な情報より、自分が確かめたことを大切にしてみよう。",
+                    "蟹座": "心の奥にある本音や優しい想いを、信頼できる人に伝えてみよう。",
+                    "獅子座": "芯のある落ち着いた言葉が、周囲からの信頼を集めるよ。",
+                    "乙女座": "気になるテーマを深く調べてみると、確かな答えが見つかるよ。",
+                    "天秤座": "相手の本音や背景を丁寧に汲み取ると、深い理解につながるよ。",
+                    "蠍座": "洞察力と集中力を活かして、本質を見抜く言葉や学びを深めよう！",
+                    "射手座": "深い学びや探究のテーマに触れて、知的な世界を広げてみよう。",
+                    "山羊座": "誠実でブレない言葉が、揺るぎない信頼につながっていくよ。",
+                    "水瓶座": "独自の視点で深く考えたアイデアは、大きなヒントになるよ。",
+                    "魚座": "目に見えない感覚や直感的な気づきを、大切に味わってみよう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクするアイデアや学びを、伸びやかな言葉で表現しよう。",
+                    "牡牛座": "新しい知識を、自分の暮らしにどう活かせるかじっくり考えよう。",
+                    "双子座": "いろんな話や新しい学びに触れて、会話の幅を広げよう。",
+                    "蟹座": "温かい気持ちを添えて話すと、新しい視点もすっと伝わるよ。",
+                    "獅子座": "明るい夢や面白い発見を、楽しそうに語ってみよう。",
+                    "乙女座": "広い視野で集めた情報を、丁寧に整理してまとめてみよう。",
+                    "天秤座": "自由な発想や楽しい話題で、心地よい会話を広げよう。",
+                    "蠍座": "専門的な学びや深いテーマに、前向きに挑戦してみよう。",
+                    "射手座": "自由な発想と探究心を広げて、ワクワクする言葉や学びを楽しもう！",
+                    "山羊座": "大きなビジョンと現実的なステップの両方を大切に考えてみよう。",
+                    "水瓶座": "未来志向のアイデアを仲間に話して、楽しい刺激をもらおう。",
+                    "魚座": "おおらかで優しい言葉が、周囲の心をのびのびと解きほぐすよ。"
+                },
+                "山羊座": {
+                    "牡羊座": "勢いで決める前に、現実的な段取りや期限を確認してみよう。",
+                    "牡牛座": "コツコツ積み上げる学びや、確かな情報をもとに考えてみよう。",
+                    "双子座": "情報を広げすぎず、今必要なことに絞って整理してみよう。",
+                    "蟹座": "誠実で温かい言葉遣いが、安心できるつながりを育むよ。",
+                    "獅子座": "落ち着いて要点を伝えると、周囲からの信頼が高まるよ。",
+                    "乙女座": "正確さと丁寧さを意識したやり取りが、安心感につながるよ。",
+                    "天秤座": "丁寧で礼儀正しい言葉遣いが、心地よい関係を築くよ。",
+                    "蠍座": "冷静で深い分析力が、大切な判断を助けてくれるよ。",
+                    "射手座": "長期的な視点で学びや計画を立てると、確かな力になるよ。",
+                    "山羊座": "誠実で分かりやすい言葉と計画性で、着実に進めてみよう！",
+                    "水瓶座": "静かに考える時間を作って、頭の中をスッキリ整理しよう。",
+                    "魚座": "優しい気遣いと現実的な優しさを合わせて、丁寧に伝えてみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "ユニークなアイデアを気軽に言葉にして、新しい動きを作ろう。",
+                    "牡牛座": "便利なツールや新しい工夫を取り入れて、やり取りを軽やかにしよう。",
+                    "双子座": "面白い情報や新しい知識を、軽やかにシェアしてみよう。",
+                    "蟹座": "少し客観的な視点も取り入れると、気持ちがスッキリ整理できるよ。",
+                    "獅子座": "個性的な発想や楽しいアイデアを、明るく発信してみよう。",
+                    "乙女座": "分かりやすい仕組みや工夫を言葉にして、スマートに伝えよう。",
+                    "天秤座": "自由で洗練された言葉やアイデアで、楽しい対話をしよう。",
+                    "蠍座": "独自の視点で深く考えた気づきを、大切に温めてみよう。",
+                    "射手座": "未来のアイデアや新しい学びに触れて、ワクワクを広げよう。",
+                    "山羊座": "従来のやり方にこだわらず、新しい工夫を試してみよう。",
+                    "水瓶座": "自由な発想と独創的な言葉で、新しいアイデアを楽しもう！",
+                    "魚座": "直感的な閃きを、優しい言葉やアートの形にしてみよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで言葉にするより、ふと浮かぶ優しい感覚を大切にしてみよう。",
+                    "牡牛座": "穏やかで優しい言葉遣いが、心をほっと温めてくれるよ。",
+                    "双子座": "理屈よりもイメージや物語で伝えると、気持ちが心地よく届くよ。",
+                    "蟹座": "共感や優しさのこもった言葉が、心の距離を縮めてくれるよ。",
+                    "獅子座": "温かい想いや優しい表現が、周囲の心を明るく癒やすよ。",
+                    "乙女座": "相手の気持ちに寄り添う優しい言葉が、安心感を生むよ。",
+                    "天秤座": "柔らかな言葉と優しい空気感が、心地よい調和を作るよ。",
+                    "蠍座": "言葉にできない深い感覚や直感を、大切に味わってみよう。",
+                    "射手座": "おおらかで優しい言葉が、心をのびのびと解きほぐすよ。",
+                    "山羊座": "優しい気遣いの言葉を添えると、やり取りが温かく進むよ。",
+                    "水瓶座": "直感やインスピレーションを、優しい言葉や作品にしてみよう。",
+                    "魚座": "豊かな感受性と優しい言葉で、心が通い合う時間を楽しもう！"
+                }
+            },
+            "金星": {
+                "牡羊座": {
+                    "牡羊座": "「好き！」というトキメキを素直に出して、恋もオシャレも思い切り楽しもう。",
+                    "牡牛座": "お気に入りの香りと心地よい質感に包まれて、自分をたっぷり甘やかそう。",
+                    "双子座": "軽やかなトークや可愛い小物で、楽しいご縁やときめきを広げてみよう。",
+                    "蟹座": "大切な人への優しい気遣いや手料理で、あたたかな愛を育んでみよう。",
+                    "獅子座": "華やかな気分やおしゃれを楽しんで、パッと目を引く魅力を放とう！",
+                    "乙女座": "清潔感のある装いや丁寧なケアで、心地よい美しさを磨いてみよう。",
+                    "天秤座": "素敵な人との会話や美しい空間で、心地よいときめきを味わおう。",
+                    "蠍座": "惹かれる気持ちや深いご縁を大切に、じっくり心を温めてみよう。",
+                    "射手座": "新しい場所やワクワクする出会いに心を開いて、楽しい恋や刺激を呼ぼう。",
+                    "山羊座": "長く愛せる上質なアイテムや、誠実なつながりを大切にしてみよう。",
+                    "水瓶座": "ちょっと個性的なセンスや楽しい会話で、新しいときめきを見つけてみよう。",
+                    "魚座": "ロマンチックな音楽や優しい世界に触れて、心をふわっと潤してみよう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "五感が喜ぶ美味しいものや心地よい時間を味わって、心をほっとゆるめよう。",
+                    "牡牛座": "「これが大好き！」という感覚を満喫して、自分らしい豊かさを輝かせよう！",
+                    "双子座": "心地よい声や穏やかな会話で、ゆったりとした安心感を楽しもう。",
+                    "蟹座": "お気に入りの食器や肌触りの良い布で、お部屋を心地よく彩ってみよう。",
+                    "獅子座": "自分の魅力やセンスをじっくり味わって、自信と豊かさを育てよう。",
+                    "乙女座": "質の良いスキンケアや香りを選んで、日常の心地よさを高めてみよう。",
+                    "天秤座": "美しいアートや花、甘いスイーツなど、感性が喜ぶものを味わおう。",
+                    "蠍座": "大切な人と穏やかに寄り添い、深くあたたかな信頼を育んでみよう。",
+                    "射手座": "自然の中や心地よい空間で体をゆるめ、五感から元気をチャージしよう。",
+                    "山羊座": "手を動かして作る楽しさや、形に残る心地よさを味わってみよう。",
+                    "水瓶座": "お気に入りの雑貨や香りで、自分がホッと落ち着く居場所を作ろう。",
+                    "魚座": "優しい音色や甘い香りに包まれて、心の疲れをそっと癒やしてみよう。"
+                },
+                "双子座": {
+                    "牡羊座": "軽やかな言葉と笑顔で話しかけて、楽しいご縁やワクワクを広げよう。",
+                    "牡牛座": "気になるおしゃれ情報やお得なスイーツなど、楽しい発見を楽しもう。",
+                    "双子座": "会話もセンスも軽やかに弾む日！楽しい交流や発信を思い切り楽しもう！",
+                    "蟹座": "身近な人との何気ないおしゃべりで、優しい笑顔を交わしてみよう。",
+                    "獅子座": "明るい言葉や楽しい企画をシェアして、周囲にときめきを届けよう。",
+                    "乙女座": "可愛いメモやちょっとした差し入れなど、軽やかな気配りをしてみよう。",
+                    "天秤座": "おしゃれなカフェや話題のスポットで、楽しい会話とご縁を楽しもう。",
+                    "蠍座": "言葉の裏にある優しい気持ちを感じ取りながら、静かに心を通わせよう。",
+                    "射手座": "いろんな人との楽しい会話や新しい話題から、ワクワクを受け取ろう。",
+                    "山羊座": "便利なツールや可愛い文具など、気分が上がる工夫を取り入れてみよう。",
+                    "水瓶座": "ユーモアと軽やかなセンスで、楽しいアイデアや恋の風を呼ぼう。",
+                    "魚座": "優しいメッセージや好きな音楽で、心をふんわり軽くしてみよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "温かい気持ちで人と関わりながら、安心できる居場所の心地よさを味わおう。",
+                    "牡牛座": "手作りの味や優しい気遣いで、身近な人との絆をふわりと深めよう。",
+                    "双子座": "今ある大切なものや思い出を慈しんで、あたたかな豊かさを育てよう。",
+                    "蟹座": "優しい共感と愛情を大切に、心がホッと温まる時間を過ごそう！",
+                    "獅子座": "無理せず安心できる場所でくつろぎ、優しい気持ちに包まれてみよう。",
+                    "乙女座": "小さな気配りや温かい言葉で、穏やかで優しい空気を作ってみよう。",
+                    "天秤座": "お部屋に花を飾ったり優しい音楽を流したりして、心を整えよう。",
+                    "蠍座": "心の奥にある大切な想いや直感を信じて、深い優しさを味わおう。",
+                    "射手座": "深呼吸やリラックスタイムで心をゆるめ、内面から潤いを満たそう。",
+                    "山羊座": "大切な人との温かいやり取りを通じて、心の距離を優しく縮めよう。",
+                    "水瓶座": "自分のペースで心を休めながら、優しいつながりを大切にしてみよう。",
+                    "魚座": "心がときめく優しい物語や美しい景色に触れて、感性を満たしてみよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "遊び心と情熱を全開にして、恋もおしゃれも思い切り楽しもう！",
+                    "牡牛座": "自分の好きなものに囲まれて、ゆったりと贅沢な気分を味わおう。",
+                    "双子座": "明るい言葉や楽しい話題で周囲を笑顔にして、ときめきを広げよう。",
+                    "蟹座": "自分のセンスや魅力を活かして、ちょっと特別な喜びを受け取ろう。",
+                    "獅子座": "堂々と自分らしさを輝かせて、愛される魅力と華やかさを楽しもう！",
+                    "乙女座": "上品で丁寧な装いや振る舞いで、静かな魅力を引き立ててみよう。",
+                    "天秤座": "華やかで心地よい空間や会話で、素敵なときめきを楽しもう。",
+                    "蠍座": "惹かれる想いや情熱を大切に、深い魅力と絆を育んでみよう。",
+                    "射手座": "いつもと違う場所やワクワクする出会いに飛び込んで、恋や遊びを満喫しよう。",
+                    "山羊座": "周囲からの温かい好意やギフトを、素直に笑顔で受け取ってみよう。",
+                    "水瓶座": "個性的な魅力や楽しいやり取りから、新しいときめきを見つけよう。",
+                    "魚座": "好きな音楽やアートに触れて、心を華やかに潤してみよう。"
+                },
+                "乙女座": {
+                    "牡羊座": "身だしなみや身の回りを整えて、スッキリ爽やかな魅力を放とう。",
+                    "牡牛座": "丁寧なケアや質の良いものを選んで、心地よい美しさを楽しもう。",
+                    "双子座": "清潔感と軽やかさを意識して、気持ちよいやり取りをしてみよう。",
+                    "蟹座": "小さな気配りや優しい言葉で、あたたかな安心感を届けてみよう。",
+                    "獅子座": "派手さよりも上品さや丁寧さを意識すると、魅力がぐっと引き立つよ。",
+                    "乙女座": "丁寧なケアや心地よい整頓で、自分らしい美しさと安心感を作ろう！",
+                    "天秤座": "美しいバランスや上品な装いで、心地よい調和を楽しんでみよう。",
+                    "蠍座": "信頼できる人との丁寧な関わりで、深い安心感を育んでみよう。",
+                    "射手座": "ちょっとした工夫や整理で、日常を気持ちよく整えてみよう。",
+                    "山羊座": "誠実な気配りや丁寧な手仕事で、確かな信頼と心地よさを得よう。",
+                    "水瓶座": "シンプルで洗練されたスタイルや工夫で、軽やかに過ごしてみよう。",
+                    "魚座": "相手の気持ちに優しく寄り添うことで、穏やかな愛が深まるよ。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手との呼吸や心地よい距離感を大切にして、素敵な関係を築こう。",
+                    "牡牛座": "美しい景色や香り、美味しいもので、五感を上品に満たしてみよう。",
+                    "双子座": "軽やかな会話とおしゃれなスポットで、楽しいご縁を広げよう。",
+                    "蟹座": "お部屋や食卓を美しく整えて、穏やかで心地よい調和を楽しもう。",
+                    "獅子座": "相手の素敵なところをさりげなく褒めて、温かい空気を作ろう。",
+                    "乙女座": "自分が長く心地よく使える美しいアイテムを選んでみよう。",
+                    "天秤座": "自分自身の心地よさと美しさを大切に、素敵なご縁と調和を楽しもう！",
+                    "蠍座": "一人の静かな時間を作って心を整え、穏やかな魅力を取り戻そう。",
+                    "射手座": "いろんな人との楽しい交流から、おしゃれで新しい刺激をもらおう。",
+                    "山羊座": "丁寧で柔らかな言葉遣いを意識すると、素敵な関係につながるよ。",
+                    "水瓶座": "アートや美しい世界に触れて、感性に心地よい風を吹き込もう。",
+                    "魚座": "大切な人と穏やかに心を通わせて、優しい愛を味わってみよう。"
+                },
+                "蠍座": {
+                    "牡羊座": "駆け引きよりも誠実な想いを大切にして、じっくり向き合ってみよう。",
+                    "牡牛座": "本音で語り合える時間や深い信頼関係を、じっくり温めてみよう。",
+                    "双子座": "表面的なやり取りより、本当に心が通う時間を大切にしてみよう。",
+                    "蟹座": "心の奥から湧き出る優しい想いや直感を、大切に味わってみよう。",
+                    "獅子座": "安心できる居場所でほっと一息つき、内面の魅力を温めよう。",
+                    "乙女座": "気になるテーマや好きなものを深く味わって、静かな満足を得よう。",
+                    "天秤座": "流行よりも「自分が本当に心惹かれるもの」を選んでみよう。",
+                    "蠍座": "深い集中力と直感を信じて、心惹かれる想いやご縁を大切にしよう！",
+                    "射手座": "お風呂やリラックスタイムで心身をゆるめ、深い癒やしを味わおう。",
+                    "山羊座": "気の合う人とじっくり語り合い、深い信頼の絆を深めてみよう。",
+                    "水瓶座": "自分らしくくつろげる空間で、心からの安心感を楽しんでみよう。",
+                    "魚座": "美しい音楽や神秘的な世界に触れて、心を深く潤してみよう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする方へ一歩踏み出して、新しい出会いや楽しい体験をしよう！",
+                    "牡牛座": "気になることをじっくり楽しみながら、心地よい発見を味わおう。",
+                    "双子座": "いろんな話や新しい話題に耳を傾けて、楽しい交流を広げよう。",
+                    "蟹座": "外の空気を吸ったり体を動かしたりして、軽やかな気分を楽しもう。",
+                    "獅子座": "「好き！」という気持ちを伸びやかに出して、楽しい時間を満喫しよう。",
+                    "乙女座": "部屋の風通しを良くして、ワクワクする未来の計画を描いてみよう。",
+                    "天秤座": "フットワーク軽く動いて、楽しいお誘いや素敵なご縁を受け取ろう。",
+                    "蠍座": "自分の感性や学びを広げることに、前向きな一歩を踏み出そう。",
+                    "射手座": "自由な発想と冒険心を解き放って、恋も遊びも思い切り楽しもう！",
+                    "山羊座": "「〜ねば」を少し手放して、空を見上げてのんびり深呼吸しよう。",
+                    "水瓶座": "面白いアイデアや楽しい予定を仲間に話して、ワクワクを共有しよう。",
+                    "魚座": "おおらかで優しい気持ちを大切に、楽しい広がりを楽しんでみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "小さな約束や誠実な行動を大切にして、確かな信頼を築いてみよう。",
+                    "牡牛座": "コツコツ続ける心地よい習慣や、長く使えるものを大切にしてみよう。",
+                    "双子座": "あれこれ広げるより、本当に大切な人との時間を大切にしてみよう。",
+                    "蟹座": "誠実な言葉と温かい気遣いで、あたたかな信頼を育んでみよう。",
+                    "獅子座": "落ち着いた魅力と丁寧な行動で、周囲からの信頼を集めてみよう。",
+                    "乙女座": "丁寧な手仕事や心地よい整頓で、確かな満足感を味わおう。",
+                    "天秤座": "身の回りをシンプルに整えて、心に穏やかな余白を作ろう。",
+                    "蠍座": "じっくり時間をかけて築く信頼やご縁を、大切にしてみよう。",
+                    "射手座": "長く大切にできる本物や、確かな心地よさにつながる選択をしよう。",
+                    "山羊座": "自分の誠実さと落ち着いた魅力を信じて、確かな絆と豊かさを育てよう！",
+                    "水瓶座": "温かい飲み物や静かな時間で心を休め、穏やかな安心感を味わおう。",
+                    "魚座": "優しい気遣いと誠実な言葉で、あたたかなつながりを育んでみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークなアイデアやファッションで、楽しい刺激を楽しもう。",
+                    "牡牛座": "新しいやり方や便利な工夫を取り入れて、日常を軽やかに彩ろう。",
+                    "双子座": "「面白そう！」という直感に従って、新しい交流や世界に触れてみよう。",
+                    "蟹座": "周囲に合わせすぎず、自分らしい心地よさや感性を大切にしてみよう。",
+                    "獅子座": "個性的な人との楽しい会話から、新しいときめきを受け止めよう。",
+                    "乙女座": "便利なツールや工夫を使って、日々の時間を軽やかに作ろう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分だけのセンスや表現を楽しもう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心を自由にリフレッシュしよう。",
+                    "射手座": "楽しいアイデアを気軽にシェアして、ワクワクするつながりを広げよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの良さを活かしてみよう。",
+                    "水瓶座": "自分らしさと独創性を思い切り発揮して、自由で楽しいときめきを呼ぼう！",
+                    "魚座": "スマホを少し置いて音楽やアートに浸り、心を自由に潤してみよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで決めず、ふと浮かぶ優しい感覚やときめきを大切にしてみよう。",
+                    "牡牛座": "優しい仲間との温かい交流や、心がほっとする時間を味わおう。",
+                    "双子座": "理屈よりも優しいイメージや物語で、心をふわっと軽くしてみよう。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う景色に触れてみよう。",
+                    "獅子座": "強がらず素直な気持ちを伝えて、温かい優しさを受け取ろう。",
+                    "乙女座": "相手の気持ちにそっと寄り添うことで、優しい愛が深まるよ。",
+                    "天秤座": "バスタイムやアロマで心身をゆるめて、自分をたっぷり労わろう。",
+                    "蠍座": "心がときめく美しいものやロマンチックな感覚を大切にしてみよう。",
+                    "射手座": "お気に入りの場所でゆったり過ごして、懐かしい心地よさに癒やされよう。",
+                    "山羊座": "「ありがとう」や優しい言葉を伝えて、温かい優しさを循環させよう。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、好きなものを選んでみよう。",
+                    "魚座": "豊かな感受性と優しい愛を信じて、心地よい流れに身を委ねてみよう！"
+                }
+            },
+            "火星": {
+                "牡羊座": {
+                    "牡羊座": "思い立ったら即行動！自分の直感とエネルギーを信じて勢いよく進もう！",
+                    "牡牛座": "焦らず自分のペースを守りながら、着実に一歩ずつ進めてみよう。",
+                    "双子座": "フットワーク軽く動いて、気になることや会話にすぐ飛び込もう。",
+                    "蟹座": "大切な人や居場所を守る気持ちで動くと、力強いパワーが湧くよ。",
+                    "獅子座": "「やってみたい！」という情熱を堂々と出して、思い切り動こう！",
+                    "乙女座": "段取りや準備を整えてから動くと、スムーズに力を発揮できるよ。",
+                    "天秤座": "相手とタイミングを合わせながら動くと、物事が軽やかに進むよ。",
+                    "蠍座": "ひとつの目標に集中して、粘り強く力を注いでみよう。",
+                    "射手座": "ワクワクする大きな方向へ一歩踏み出して、行動範囲を広げよう！",
+                    "山羊座": "小さなゴールを決めて着実に進め、確かな手応えを作ろう。",
+                    "水瓶座": "ユニークなアイデアを気軽に試して、新しい動きを作ってみよう。",
+                    "魚座": "無理に力みすぎず、心が乗るタイミングを大切に動いてみよう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "勢いだけで突っ走らず、心地よさや手応えを確かめながら進もう。",
+                    "牡牛座": "自分のペースと粘り強さを活かして、着実に形にしていこう！",
+                    "双子座": "あれこれ手を広げすぎず、今一番大切なことに集中して動こう。",
+                    "蟹座": "安心できる環境や大切なものを整える行動が、力につながるよ。",
+                    "獅子座": "自分のやり方やこだわりを大切に、じっくり腰を据えて進もう。",
+                    "乙女座": "丁寧な作業やコツコツとした積み重ねが、確かな成果を生むよ。",
+                    "天秤座": "心地よいリズムを大切にしながら、無理のないペースで進めよう。",
+                    "蠍座": "じっくり時間をかけて取り組むことで、深い手応えが得られるよ。",
+                    "射手座": "体や生活リズムを整える行動が、次のステップの力になるよ。",
+                    "山羊座": "粘り強くコツコツ続けることで、確かな実績を積み上げよう！",
+                    "水瓶座": "自分の感覚で「これはいい！」と思えることを、着実に試してみよう。",
+                    "魚座": "心を落ち着かせながら、無理のない歩幅で一歩ずつ進んでみよう。"
+                },
+                "双子座": {
+                    "牡羊座": "好奇心のままにすぐ調べて動いてみよう！軽やかな行動が道を拓くよ。",
+                    "牡牛座": "役立つ情報や実用的な工夫を見つけて、暮らしに活かしてみよう。",
+                    "双子座": "フットワークと会話力を活かして、軽やかにどんどん動いてみよう！",
+                    "蟹座": "頭の中が忙しくなったら、書き出して整理してから動いてみよう。",
+                    "獅子座": "楽しい企画やアイデアを言葉にして、周囲をワクワクさせよう。",
+                    "乙女座": "要点を整理してから動くと、効率よくサクサク進められるよ。",
+                    "天秤座": "気になる話題や場所へ軽やかに足を運んで、楽しい刺激を得よう。",
+                    "蠍座": "本当に知りたいことをじっくり調べて、核心に迫ってみよう。",
+                    "射手座": "新しい学びやいろんな人の話に触れて、行動の幅を広げよう。",
+                    "山羊座": "便利なツールや時短の工夫を取り入れて、スマートに動こう。",
+                    "水瓶座": "自由な閃きをすぐ形にして、面白い実験を楽しんでみよう。",
+                    "魚座": "身近なやり取りや整理整頓から、軽やかに一歩を踏み出してみよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "感情のまま走らず、大切な人の気持ちも受け止めながら動こう。",
+                    "牡牛座": "身近な人を助ける行動や、温かい気配りが力になるよ。",
+                    "双子座": "今ある大切なものを守る気持ちで、無理なく着実に進もう。",
+                    "蟹座": "心の安心感や優しさを原動力にして、大切なことを進めてみよう！",
+                    "獅子座": "安心できる居場所で力を蓄えながら、大切なことに取り組もう。",
+                    "乙女座": "細やかな気配りやサポートが、周囲を温かく動かす力になるよ。",
+                    "天秤座": "肩の力を抜いて自然体で動くと、心地よい流れが生まれるよ。",
+                    "蠍座": "直感や深い想いを大切に、本当に守りたいことに力を注ごう。",
+                    "射手座": "ストレッチや深呼吸で体をゆるめ、内面からエネルギーを巡らせよう。",
+                    "山羊座": "大切な人との温かい関わりを大切にしながら、着実に進もう。",
+                    "水瓶座": "自分のペースを守りながら、心地よい習慣を整えてみよう。",
+                    "魚座": "優しい直感に従って、心がホッとする方向へ動いてみよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "遊び心と情熱を全開にして、自分が一番楽しめることに飛び込もう！",
+                    "牡牛座": "自分のテリトリーでリラックスしながら、好きなことに力を注ごう。",
+                    "双子座": "明るい言葉や楽しい企画で周囲を動かして、ワクワクを広げよう。",
+                    "蟹座": "自分のセンスや魅力を活かして、楽しい挑戦をしてみよう。",
+                    "獅子座": "堂々と情熱と魅力を発揮して、思い切り主役のように動こう！",
+                    "乙女座": "裏方の準備やメンテナンスを楽しみながら、次の動きに備えよう。",
+                    "天秤座": "華やかで楽しい集まりや会話に飛び込んで、元気をもらおう。",
+                    "蠍座": "大きな目標や情熱にフォーカスして、力強く一歩を進めよう！",
+                    "射手座": "いつもと違う場所や新しい挑戦にワクワクして、大きく動こう！",
+                    "山羊座": "周囲からの温かいサポートも力にして、着実に前に進もう。",
+                    "水瓶座": "個性的な相手との楽しいやり取りから、新しい動きを作ろう。",
+                    "魚座": "好きな音楽や表現を楽しみながら、軽やかに気分を上げて動こう。"
+                },
+                "乙女座": {
+                    "牡羊座": "身の回りの整理や体調ケアをしてから動くと、効率がグッと上がるよ。",
+                    "牡牛座": "細部まで丁寧にこだわって進めると、確かな手応えが得られるよ。",
+                    "双子座": "足元の環境を整えてから動くと、頭も気持ちもスムーズに巡るよ。",
+                    "蟹座": "小さな気づきやメモを活かして、日々の作業を丁寧に進めよう。",
+                    "獅子座": "派手さよりも丁寧さや実用性を意識して動くと、信頼が高まるよ。",
+                    "乙女座": "整理力と丁寧な実行力を活かして、着実にタスクを進めていこう！",
+                    "天秤座": "静かな時間を作って心身をケアしながら、無理なく進めてみよう。",
+                    "蠍座": "信頼できる人との丁寧な連携で、着実に物事を進めてみよう。",
+                    "射手座": "手順やスケジュールを整えてから動くと、気持ちよく進めるよ。",
+                    "山羊座": "実践的な学びやスキルアップに向けて、着実に一歩を進めよう。",
+                    "水瓶座": "ひとつのテーマに集中して取り組むと、納得のいく結果につながるよ。",
+                    "魚座": "相手の話を優しく受け止めながら、丁寧にサポートしてみよう。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手との呼吸やタイミングを合わせて動くと、物事がスムーズに進むよ。",
+                    "牡牛座": "美しいものや心地よい環境に身を置いて、気分よく動いてみよう。",
+                    "双子座": "軽やかな会話やおしゃれな場所で、楽しいご縁と動きを作ろう。",
+                    "蟹座": "お部屋や身近な空間を整えてから動くと、心が穏やかに整うよ。",
+                    "獅子座": "相手の素敵なところを伝えて、心地よい協力関係を作ってみよう。",
+                    "乙女座": "自分が長く心地よく使えるものを選ぶ行動が、良い流れを呼ぶよ。",
+                    "天秤座": "自分自身の心地よさとバランスを大切に、スマートに動いてみよう！",
+                    "蠍座": "一人の静かな時間を作って心を整えてから、次の動きを考えよう。",
+                    "射手座": "いろんなタイプの人と気軽に話して、行動のヒントをもらおう。",
+                    "山羊座": "丁寧で柔らかな言葉遣いで動くと、交渉ややり取りがスムーズだよ。",
+                    "水瓶座": "アートや美しい世界に触れて、感性を活かした動きを楽しもう。",
+                    "魚座": "大切な人と呼吸を合わせて動くと、優しい流れが生まれるよ。"
+                },
+                "蠍座": {
+                    "牡羊座": "駆け引きよりも誠実な集中力で、ひとつのことにじっくり取り組もう。",
+                    "牡牛座": "本音で向き合う時間や深い信頼関係を、じっくり育ててみよう。",
+                    "双子座": "不要な情報やモノを手放す行動が、心と頭をスッキリさせるよ。",
+                    "蟹座": "心の奥から湧き出る想いや直感を信じて、じっくり動いてみよう。",
+                    "獅子座": "安心できる居場所で力を蓄えながら、内面のパワーを育てよう。",
+                    "乙女座": "気になるテーマを深く調べてみると、突破口が見つかるよ。",
+                    "天秤座": "流行よりも「自分が本当に価値を感じるもの」に向けて動こう。",
+                    "蠍座": "深い集中力と底力を信じて、自分の信念を貫いて動いてみよう！",
+                    "射手座": "お風呂やリラックスタイムで心身を浄化し、直感を研ぎ澄まそう。",
+                    "山羊座": "気の合う仲間とじっくり語り合い、長期的な計画を動かしてみよう。",
+                    "水瓶座": "自分のペースと粘り強さを信じて、目の前のことに集中しよう。",
+                    "魚座": "静かな時間の中で直感を受け止め、心の奥から動く力を大切にしよう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする方へ思い切り飛び出して、新しい挑戦を楽しもう！",
+                    "牡牛座": "目の前のことにじっくり腰を据えて、着実に力を蓄えよう。",
+                    "双子座": "違う視点や面白い話に触れて、行動の視野をぐっと広げよう。",
+                    "蟹座": "ウォーキングやストレッチなど、体を動かして気分を巡らせよう。",
+                    "獅子座": "「好き！」というエネルギーを伸びやかに出して、思い切り動こう。",
+                    "乙女座": "部屋の空気を入れ替えて、新しいアイデアや計画を動かしてみよう。",
+                    "天秤座": "フットワーク軽く動いて、楽しいお誘いやチャンスを掴もう。",
+                    "蠍座": "自分の学びや成長につながることに、前向きに挑戦してみよう。",
+                    "射手座": "自由な発想と行動力を解き放って、大きな目標へ突き進もう！",
+                    "山羊座": "「〜ねば」を少し手放して、空を見上げて深呼吸してから動こう。",
+                    "水瓶座": "ユニークなアイデアを仲間に話して、新しい企画を動かしてみよう。",
+                    "魚座": "大きな視野で物事を見て、柔軟で前向きな動きを楽しんでみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "小さなゴールを決めて着実に進めると、大きな達成感につながるよ。",
+                    "牡牛座": "コツコツ続ける学びや習慣を大切にして、着実に前進しよう。",
+                    "双子座": "あれこれ広げず、今一番大切なことに集中して動いてみよう。",
+                    "蟹座": "誠実な言葉と約束を守る行動が、確かな信頼を築くよ。",
+                    "獅子座": "やることリストを整理して、ひとつずつ着実に片付けていこう。",
+                    "乙女座": "自分のこだわりや丁寧な作業を形にして、確かな成果を作ろう。",
+                    "天秤座": "身の回りをシンプルに整えて、落ち着いた行動を心がけよう。",
+                    "蠍座": "必要な情報を的確にキャッチして、落ち着いた判断で動こう。",
+                    "射手座": "長く大切にできる本物や、確かな実りにつながる行動を選ぼう。",
+                    "山羊座": "自分のペースと誠実さ、実行力を信じて、着実に前進しよう！",
+                    "水瓶座": "温かい飲み物や静かな時間で心を休め、次のエネルギーを蓄えよう。",
+                    "魚座": "信頼できる仲間と力を合わせて、無理のないペースで進めてみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークなアイデアを気軽に試して、新しい動きを作ろう。",
+                    "牡牛座": "新しいやり方や便利な工夫を取り入れて、動きを軽やかにしよう。",
+                    "双子座": "「面白そう！」という直感に従って、新しいことに挑戦してみよう。",
+                    "蟹座": "周囲の常識に合わせすぎず、自分ならではの視点で動いてみよう。",
+                    "獅子座": "個性的な人との会話や交流から、新しい動きを楽しんでみよう。",
+                    "乙女座": "便利なツールや工夫を使って、日々の作業をスマートに進めよう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分らしい表現や行動を楽しもう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心を自由にリフレッシュしよう。",
+                    "射手座": "思いついたアイデアを言葉にして、新しい企画を動かしてみよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの強みを活かして動こう。",
+                    "水瓶座": "自分らしさと独創性を思い切り発揮して、自由で新しい動きを作ろう！",
+                    "魚座": "スマホを少し置いて音楽やアートに浸り、心を整えてから動こう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで押し切るより、ふと降りてくる直感や流れに乗って動こう。",
+                    "牡牛座": "優しい仲間との温かい時間や、心がほっとする動きを大切にしよう。",
+                    "双子座": "理屈よりもイメージや物語を大切にすると、軽やかに動けるよ。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う場所へ出かけてみよう。",
+                    "獅子座": "強がらず素直な気持ちを伝えながら、無理なく動いてみよう。",
+                    "乙女座": "相手の気持ちにそっと寄り添う行動が、優しい流れを作るよ。",
+                    "天秤座": "バスタイムやアロマで心身をゆるめて、自分を労わりながら動こう。",
+                    "蠍座": "心がときめく美しいものや直感に従って、優しく動いてみよう。",
+                    "射手座": "お気に入りの場所でゆったり過ごしながら、自然な流れを感じよう。",
+                    "山羊座": "感謝や労いの言葉を添えて動くと、温かい循環が生まれるよ。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、動く先を選んでみよう。",
+                    "魚座": "豊かな感受性と直感を信じて、優しい流れに身を委ねて動こう！"
+                }
+            },
+            "木星": {
+                "牡羊座": {
+                    "牡羊座": "「やってみたい！」というワクワクを信じて、新しい世界へ一歩踏み出そう！",
+                    "牡牛座": "心地よい豊かさや好きなものを大切に、ゆったりと幸せを広げよう。",
+                    "双子座": "気になるアイデアや人とのつながりを広げて、楽しい可能性を育てよう。",
+                    "蟹座": "家族や大切な人との温かい時間を大切にして、心の豊かさを広げよう。",
+                    "獅子座": "遠慮せずに自分の魅力や夢を表現して、大きな輝きと幸運を呼ぼう！",
+                    "乙女座": "身の回りや習慣を整えることで、心地よいチャンスを受け取りやすくなるよ。",
+                    "天秤座": "素敵な人とのご縁や美しい空間で、心地よい広がりを楽しもう。",
+                    "蠍座": "ひとつのテーマを深く育てることで、確かな豊かさや発見につながるよ。",
+                    "射手座": "いつもより広い世界や新しい学びに目を向けて、大きな幸運を掴もう！",
+                    "山羊座": "小さな目標をひとつずつ形にすることで、確かな成長と豊かさを育てよう。",
+                    "水瓶座": "自由な発想やユニークなアイデアを形にして、新しい可能性を広げよう。",
+                    "魚座": "優しいインスピレーションや直感を信じて、心が潤う幸運を受け取ろう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "急がず五感を味わいながら、着実に育つ豊かさを楽しんでみよう。",
+                    "牡牛座": "自分らしい心地よさと豊かさを満喫して、幸せの輪を大きく広げよう！",
+                    "双子座": "役立つ情報や心地よい会話を大切に、穏やかな豊かさを育てよう。",
+                    "蟹座": "お気に入りのものや安心できる居場所を大切にして、幸せを深めよう。",
+                    "獅子座": "コツコツ育ててきた自分の魅力や力を信じて、豊かさを広げよう。",
+                    "乙女座": "丁寧なケアや質の良い選択が、確かな心地よさと幸運を呼ぶよ。",
+                    "天秤座": "美しい景色やアート、香りなどを味わって、感性の豊かさを広げよう。",
+                    "蠍座": "大切な人との深い信頼や絆をじっくり育てて、心の豊かさを深めよう。",
+                    "射手座": "体や生活リズムを整えることで、伸びやかに動ける土台が広がるよ。",
+                    "山羊座": "手を動かして作る楽しさや、形に残る豊かさをじっくり育てよう。",
+                    "水瓶座": "自分の居場所を心地よく整えて、ホッと落ち着く幸せを広げよう。",
+                    "魚座": "優しい言葉や音楽に包まれて、心の潤いと豊かさを味わってみよう。"
+                },
+                "双子座": {
+                    "牡羊座": "好奇心のままに学びや会話を楽しんで、チャンスの種を広げよう！",
+                    "牡牛座": "お得な情報や実用的なアイデアを活かして、賢く豊かさを育てよう。",
+                    "双子座": "言葉とフットワーク、知的好奇心を活かして、楽しい可能性を広げよう！",
+                    "蟹座": "身近な人との温かい会話やメモから、嬉しいヒントを受け取ろう。",
+                    "獅子座": "明るい言葉や楽しい企画をシェアして、笑顔と幸運の輪を広げよう。",
+                    "乙女座": "要点を分かりやすくまとめることで、良いご縁やチャンスが広がるよ。",
+                    "天秤座": "気になる話題や場所へ軽やかに出かけて、楽しい広がりを楽しもう。",
+                    "蠍座": "本当に知りたいテーマを深く探究することで、大きな気づきが広がるよ。",
+                    "射手座": "新しい学びやいろんな人の視点に触れて、世界をぐっと広げよう！",
+                    "山羊座": "便利なツールや工夫を取り入れて、スマートに可能性を広げよう。",
+                    "水瓶座": "ユニークな閃きを言葉にして、自由なアイデアと幸運を広げよう。",
+                    "魚座": "身近な人との優しいおしゃべりや整理で、心を軽くしてチャンスを迎えよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "温かい気持ちで人と関わりながら、安心できる豊かさを育てよう。",
+                    "牡牛座": "手作りの味や優しい気遣いで、身近な人との絆と幸せを広げよう。",
+                    "双子座": "今ある大切なものや経験を活かして、あたたかな豊かさを育てよう。",
+                    "蟹座": "優しい共感と愛情を大切に、心がホッと温まる幸運を広げよう！",
+                    "獅子座": "安心できる居場所で心を整えながら、温かい幸せを育んでみよう。",
+                    "乙女座": "小さな気配りや温かい言葉で、穏やかで豊かなつながりを広げよう。",
+                    "天秤座": "お部屋や食卓を心地よく整えて、穏やかな幸せと調和を広げよう。",
+                    "蠍座": "直感や深い共感力を大切に、心が通い合う豊かさを味わおう。",
+                    "射手座": "深呼吸やリラックスで心をゆるめ、内面から元気と豊かさを広げよう。",
+                    "山羊座": "大切な人との温かいやり取りを通じて、心の絆と幸せを深めよう。",
+                    "水瓶座": "自分のペースで心を休めながら、優しいつながりを育ててみよう。",
+                    "魚座": "心がときめく優しい世界に触れて、感性と幸せを自由に広げよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "遊び心と情熱を全開にして、ワクワクする喜びを大きく広げよう！",
+                    "牡牛座": "自分の好きなものに囲まれて、ゆったりと豊かな時間を味わおう。",
+                    "双子座": "明るい言葉や楽しい企画をシェアして、笑顔と幸運を広げよう。",
+                    "蟹座": "自分のセンスや魅力を活かして、嬉しい喜びと豊かさを受け取ろう。",
+                    "獅子座": "堂々と自分らしさと魅力を輝かせて、大きな幸運と喜びを引き寄せよう！",
+                    "乙女座": "丁寧な準備や上品な振る舞いで、確かな信頼と豊かさを育てよう。",
+                    "天秤座": "華やかで心地よい空間や会話で、素敵なご縁と喜びを広げよう。",
+                    "蠍座": "大きな目標や情熱にフォーカスして、力強く可能性を広げよう！",
+                    "射手座": "いつもと違う場所や新しい学びに飛び込んで、大きく世界を広げよう！",
+                    "山羊座": "周囲からの温かい好意やサポートを受け取って、豊かさを広げよう。",
+                    "水瓶座": "個性的な相手との楽しいやり取りから、新しいときめきと可能性を広げよう。",
+                    "魚座": "好きな音楽やアートを楽しみながら、心を華やかに潤して幸せを広げよう。"
+                },
+                "乙女座": {
+                    "牡羊座": "身の回りの整理や体調ケアをして、スッキリした流れでチャンスを迎えよう。",
+                    "牡牛座": "細部まで丁寧にこだわって取り組むことで、確かな実りと豊かさを得よう。",
+                    "双子座": "足元の環境を整えてから動くと、良い情報やご縁が広がりやすいよ。",
+                    "蟹座": "小さな気づきやメモを活かして、日々の暮らしの豊かさを育てよう。",
+                    "獅子座": "丁寧さや実用性を大切にすることで、確かな信頼とチャンスが広がるよ。",
+                    "乙女座": "観察力と丁寧な工夫を活かして、心地よい豊かさと成果を育てよう！",
+                    "天秤座": "静かな時間を作って心身をケアしながら、穏やかな豊かさを味わおう。",
+                    "蠍座": "信頼できる人との丁寧な連携で、確かな信頼と成果を広げよう。",
+                    "射手座": "手順やスケジュールを整えておくと、新しいチャンスを掴みやすいよ。",
+                    "山羊座": "実践的な学びやスキルアップを通じて、確かな力と豊かさを育てよう。",
+                    "水瓶座": "ひとつのテーマをじっくり掘り下げることで、深い発見と実りが得られるよ。",
+                    "魚座": "相手の話を優しく受け止めながら、誠実で豊かなつながりを広げよう。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手との呼吸や心地よいバランスを大切にして、素敵なご縁を広げよう。",
+                    "牡牛座": "美しいものや心地よい環境に身を置いて、感性の豊かさを広げよう。",
+                    "双子座": "軽やかな会話とおしゃれなスポットで、楽しいご縁とチャンスを広げよう。",
+                    "蟹座": "お部屋や食卓を美しく整えて、穏やかな幸せと調和を広げよう。",
+                    "獅子座": "相手の素敵なところを伝えて、心地よいご縁と温かい輪を広げよう。",
+                    "乙女座": "自分が長く心地よく使える美しいものを選んで、豊かさを育てよう。",
+                    "天秤座": "自分自身の心地よさと美しさを大切に、素敵なご縁と幸運を広げよう！",
+                    "蠍座": "一人の静かな時間を作って心を整え、穏やかな豊かさを取り戻そう。",
+                    "射手座": "いろんな人との楽しい交流から、新しい視野とご縁を広げよう。",
+                    "山羊座": "丁寧で柔らかな言葉遣いを意識すると、素敵なご縁やチャンスが広がるよ。",
+                    "水瓶座": "アートや美しい世界に触れて、感性と創造の豊かさを広げよう。",
+                    "魚座": "大切な人と穏やかに心を通わせて、優しい幸せと絆を深めよう。"
+                },
+                "蠍座": {
+                    "牡羊座": "ひとつのことに深く集中して、誠実な姿勢から確かな実りを育てよう。",
+                    "牡牛座": "本音で語り合える時間や深い信頼関係を、じっくり豊かに育てよう。",
+                    "双子座": "不要な情報やモノを手放すことで、本当に大切な豊かさが巡ってくるよ。",
+                    "蟹座": "心の奥から湧き出る想いや直感を大切に、深い豊かさを味わおう。",
+                    "獅子座": "安心できる居場所で力を蓄えながら、内面の豊かさを育んでみよう。",
+                    "乙女座": "気になるテーマを深く調べることで、価値ある発見と実りが得られるよ。",
+                    "天秤座": "流行よりも「自分が本当に価値を感じるもの」を大切に、豊かさを育てよう。",
+                    "蠍座": "深い集中力と直感を信じて、本質的な豊かさやご縁を育ててみよう！",
+                    "射手座": "お風呂やリラックスタイムで心身を浄化し、深い直感と豊かさを味わおう。",
+                    "山羊座": "気の合う仲間とじっくり語り合い、深い信頼と長期的な実りを育てよう。",
+                    "水瓶座": "自分らしくくつろげる空間で、心からの安心感と豊かさを楽しもう。",
+                    "魚座": "美しい音楽や神秘的な世界に触れて、心の奥の豊かさを潤そう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする方へ一歩踏み出して、新しい世界と幸運を大きく広げよう！",
+                    "牡牛座": "気になることをじっくり深掘りして、嬉しい発見と豊かさを育てよう。",
+                    "双子座": "違う視点や面白い話に触れて、視野と可能性をぐっと広げよう！",
+                    "蟹座": "体を動かしたり外の空気を吸ったりして、軽やかな幸運を巡らせよう。",
+                    "獅子座": "「好き！」という気持ちを伸びやかに表現して、大きな喜びを広げよう！",
+                    "乙女座": "部屋の風通しを良くして、ワクワクする未来とチャンスを描こう。",
+                    "天秤座": "フットワーク軽く動いて、楽しいお誘いや素敵なご縁を広げよう！",
+                    "蠍座": "自分の学びや成長につながることに、前向きに挑戦して世界を広げよう。",
+                    "射手座": "自由な発想と冒険心を解き放って、大きな幸運と可能性を広げよう！",
+                    "山羊座": "「〜ねば」を少し手放して、広い空を見上げて伸びやかな幸せを感じよう。",
+                    "水瓶座": "ユニークなアイデアを仲間に話して、楽しい未来と可能性を広げよう。",
+                    "魚座": "大きな視野で物事を見て、柔軟で温かい幸せを広げてみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "小さなゴールを決めて着実に進めることで、確かな成果と豊かさを育てよう。",
+                    "牡牛座": "コツコツ続ける学びや習慣を大切にして、確かな実りと豊かさを築こう。",
+                    "双子座": "あれこれ広げず、今一番大切なことに集中して確かな実りを作ろう。",
+                    "蟹座": "誠実な言葉と約束を大切にして、あたたかな信頼と豊かさを育てよう。",
+                    "獅子座": "やることリストを整理して、ひとつずつ着実に形にして豊かさを広げよう。",
+                    "乙女座": "自分のこだわりや丁寧な作業を形にして、確かな満足と実りを得よう。",
+                    "天秤座": "身の回りをシンプルに整えて、穏やかで豊かな余白を作ろう。",
+                    "蠍座": "必要な情報を的確にキャッチして、落ち着いた判断で豊かさを育てよう。",
+                    "射手座": "長く大切にできる本物や、確かな実りにつながる選択で豊かさを広げよう。",
+                    "山羊座": "自分のペースと誠実さを信じて、確かな実績と豊かさを着実に育てよう！",
+                    "水瓶座": "温かい飲み物や静かな時間で心を休め、穏やかな豊かさを味わおう。",
+                    "魚座": "信頼できる仲間と力を合わせて、無理のないペースで豊かさを広げよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークなアイデアを気軽に試して、新しい可能性と幸運を広げよう。",
+                    "牡牛座": "新しいやり方や便利な工夫を取り入れて、軽やかな豊かさを育てよう。",
+                    "双子座": "「面白そう！」という直感に従って、新しい知識と世界を広げよう！",
+                    "蟹座": "周囲に合わせすぎず、自分ならではの視点で新しい豊かさを育てよう。",
+                    "獅子座": "個性的な人との楽しい会話から、新しいご縁と可能性を広げよう。",
+                    "乙女座": "便利なツールや工夫を使って、日々の時間と可能性をスマートに広げよう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分だけのセンスと表現で喜びを広げよう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心を自由に潤し豊かさを味わおう。",
+                    "射手座": "思いついたアイデアを言葉にして、楽しい共感と可能性を広げよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの強みを活かして豊かさを広げよう。",
+                    "水瓶座": "自分らしさと独創性を思い切り発揮して、自由で新しい幸運を広げよう！",
+                    "魚座": "スマホを少し置いて音楽やアートに浸り、心の豊かさを自由に広げよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで答えを出さず、ふと降りてくる直感や優しい感覚から幸運を受け取ろう。",
+                    "牡牛座": "優しい仲間との温かい交流や、心がほっとする豊かさを味わおう。",
+                    "双子座": "理屈よりも優しいイメージや物語を大切にすると、豊かな流れに乗れるよ。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う景色から幸せを広げよう。",
+                    "獅子座": "強がらず素直な気持ちを伝えて、温かい愛と豊かさを受け取ろう。",
+                    "乙女座": "相手の気持ちにそっと寄り添うことで、優しいご縁と豊かさが広がるよ。",
+                    "天秤座": "バスタイムやアロマで心身をゆるめて、自分を労わりながら幸せを広げよう。",
+                    "蠍座": "心がときめく美しいものやロマンチックな感覚から、深い豊かさを味わおう。",
+                    "射手座": "お気に入りの場所でゆったり過ごして、優しい癒やしと豊かさを味わおう。",
+                    "山羊座": "「ありがとう」や優しい言葉を伝えて、温かい幸せと豊かさを循環させよう。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、豊かな選択をしてみよう。",
+                    "魚座": "豊かな感受性と直感を信じて、優しい愛と幸運の流れに身を委ねてみよう！"
+                }
+            },
+            "土星": {
+                "牡羊座": {
+                    "牡羊座": "勢いだけでなく「本当に続けたいか？」を確かめて、小さな一歩を丁寧に踏み出そう。",
+                    "牡牛座": "心地よいペースを崩さず、無理のないリズムでコツコツ続けてみよう。",
+                    "双子座": "浮かんだアイデアの中から、本当に形にしたいものをひとつ選んでみよう。",
+                    "蟹座": "安心できる居場所や大切な人との約束を、丁寧に守ってみよう。",
+                    "獅子座": "自分の魅力や目標を、無理のない等身大の姿で着実に育ててみよう。",
+                    "乙女座": "身の回りや習慣を少しずつ整えて、無理のない土台を作ってみよう。",
+                    "天秤座": "相手との約束や心地よい距離感を大切に、誠実な関係を築いてみよう。",
+                    "蠍座": "ひとつのことにじっくり向き合い、自分の芯を静かに強くしてみよう。",
+                    "射手座": "大きな夢に向けて、今日できる小さな学びや準備を一歩進めてみよう。",
+                    "山羊座": "小さなゴールを決めて着実に進め、確かな手応えを積み上げてみよう。",
+                    "水瓶座": "自由なアイデアの中でも、現実的に続けられる工夫を探してみよう。",
+                    "魚座": "心が疲れたら無理をせず、静かな時間で自分を労わりながら進もう。"
+                },
+                "牡牛座": {
+                    "牡羊座": "焦らず五感を味わいながら、着実に育つ土台を大切にしてみよう。",
+                    "牡牛座": "自分のペースと粘り強さを信じて、心地よい豊かさを着実に育てよう。",
+                    "双子座": "情報を詰め込みすぎず、本当に役立つことをじっくり身につけよう。",
+                    "蟹座": "お気に入りのものや安心できる暮らしを、丁寧に大切にしてみよう。",
+                    "獅子座": "派手さよりもコツコツ積み上げた自分の力を信じて、着実に進もう。",
+                    "乙女座": "丁寧なケアや質の良い選択を続けて、確かな心地よさを育てよう。",
+                    "天秤座": "美しいものや心地よい時間を大切にしながら、穏やかなリズムを保とう。",
+                    "蠍座": "大切な人との信頼関係を、焦らずじっくり時間をかけて育てよう。",
+                    "射手座": "体や生活リズムを無理なく整えて、確かな土台を作ってみよう。",
+                    "山羊座": "手を動かして作る楽しさや、形に残るものを着実に積み上げよう。",
+                    "水瓶座": "自分の居場所を心地よく整えて、ホッと落ち着く土台を作ろう。",
+                    "魚座": "優しい言葉や音楽に包まれて、心をゆるめながら無理なく進もう。"
+                },
+                "双子座": {
+                    "牡羊座": "気になったことを調べたら、ひとつでも実際に試して形にしてみよう。",
+                    "牡牛座": "役立つ情報や実用的なコツを、日常の習慣として定着させてみよう。",
+                    "双子座": "言葉やアイデアを広げすぎず、本当に伝えたいことを丁寧にまとめてみよう。",
+                    "蟹座": "頭の中が忙しくなったら、日記に書き出して心を落ち着かせよう。",
+                    "獅子座": "楽しいアイデアの中でも、続けられる形に整えてシェアしてみよう。",
+                    "乙女座": "メモや整理整頓を習慣にして、情報をスッキリまとめてみよう。",
+                    "天秤座": "気になる話題やご縁を大切にしながら、丁寧なやり取りを心がけよう。",
+                    "蠍座": "本当に知りたいテーマをじっくり調べて、確かな理解を深めよう。",
+                    "射手座": "新しい学びを日常に活かせる形にして、着実に身につけてみよう。",
+                    "山羊座": "便利なツールや時短の工夫を、無理なく続けられる形に取り入れよう。",
+                    "水瓶座": "ユニークな閃きをメモに残して、形にできるものを探してみよう。",
+                    "魚座": "身近な人との優しいやり取りや整理で、心を軽く整えてみよう。"
+                },
+                "蟹座": {
+                    "牡羊座": "温かい気持ちで人と関わりながら、安心できる居場所を大切にしてみよう。",
+                    "牡牛座": "手作りの味や優しい気遣いを、無理のないペースで続けてみよう。",
+                    "双子座": "今ある大切なものや経験を慈しんで、確かな安心感を育てよう。",
+                    "蟹座": "自分の心を守る境界線も大切にしながら、優しいつながりを育てよう。",
+                    "獅子座": "安心できる居場所で心を整えながら、無理のない歩幅で進もう。",
+                    "乙女座": "小さな気配りや温かい言葉を、丁寧な習慣として大切にしてみよう。",
+                    "天秤座": "お部屋や食卓を心地よく整えて、穏やかな安心感を育てよう。",
+                    "蠍座": "直感や深い共感力を大切に、本当に守りたいものを丁寧に見つめよう。",
+                    "射手座": "深呼吸やリラックスで心をゆるめ、無理のないペースを整えよう。",
+                    "山羊座": "大切な人との温かいやり取りを通じて、確かな信頼を育んでみよう。",
+                    "水瓶座": "自分のペースを守りながら、心地よい生活リズムを整えてみよう。",
+                    "魚座": "心がときめく優しい世界に触れて、心を無理なく休ませてみよう。"
+                },
+                "獅子座": {
+                    "牡羊座": "遊び心を大切にしながらも、自分の力を着実に発揮できる一歩を選ぼう。",
+                    "牡牛座": "自分の好きなものに囲まれて、ゆったりと心地よい時間を守ろう。",
+                    "双子座": "明るい言葉や楽しい企画を、無理のない形で丁寧に続けてみよう。",
+                    "蟹座": "自分のセンスや魅力を活かして、着実に喜びを育ててみよう。",
+                    "獅子座": "堂々と自分らしさを大切にしながらも、地に足のついた魅力を育てよう。",
+                    "乙女座": "裏方の準備や丁寧なメンテナンスを続けて、確かな力をつけよう。",
+                    "天秤座": "心地よい人間関係や美しい空間を大切に、穏やかな魅力を育てよう。",
+                    "蠍座": "大きな目標に向けて、焦らずじっくりと力を注いでみよう。",
+                    "射手座": "新しい学びや挑戦を、無理のない計画で着実に進めてみよう。",
+                    "山羊座": "周囲からの温かい好意やサポートを大切に、着実に前に進もう。",
+                    "水瓶座": "個性的なアイデアの中でも、続けられる形に整えてみよう。",
+                    "魚座": "好きな音楽や表現を楽しみながら、心を無理なく整えてみよう。"
+                },
+                "乙女座": {
+                    "牡羊座": "身の回りの整理や体調ケアを習慣にして、スッキリした土台を作ろう。",
+                    "牡牛座": "細部まで丁寧にこだわって取り組むことで、確かな信頼を築こう。",
+                    "双子座": "足元の環境を整えてから動くと、落ち着いた流れが作れるよ。",
+                    "蟹座": "小さな気づきやメモを活かして、日々の暮らしを丁寧に整えよう。",
+                    "獅子座": "丁寧さや実用性を意識して続けることで、確かな力になるよ。",
+                    "乙女座": "整理力と丁寧な工夫を活かして、無理のない着実なペースを作ろう！",
+                    "天秤座": "静かな時間を作って心身をケアしながら、穏やかなリズムを保とう。",
+                    "蠍座": "信頼できる人との丁寧な連携で、確かな信頼関係を築こう。",
+                    "射手座": "手順やスケジュールを整えて、着実に進められる形を作ろう。",
+                    "山羊座": "実践的な学びやスキルアップを、コツコツ積み上げてみよう。",
+                    "水瓶座": "ひとつのテーマをじっくり掘り下げて、納得のいく形にしてみよう。",
+                    "魚座": "相手の話を優しく受け止めながら、誠実なつながりを大切にしよう。"
+                },
+                "天秤座": {
+                    "牡羊座": "相手との呼吸や心地よい距離感を大切にして、誠実な関係を築こう。",
+                    "牡牛座": "美しいものや心地よい環境に身を置いて、穏やかなリズムを守ろう。",
+                    "双子座": "軽やかな会話やご縁を大切にしながら、丁寧なやり取りを心がけよう。",
+                    "蟹座": "お部屋や食卓を心地よく整えて、穏やかな調和を育ててみよう。",
+                    "獅子座": "相手の素敵なところを伝えて、心地よい信頼関係を育てよう。",
+                    "乙女座": "自分が長く心地よく使える美しいものを選んで、大切に使ってみよう。",
+                    "天秤座": "自分自身の心地よさとバランスを大切に、誠実な調和を育ててみよう。",
+                    "蠍座": "一人の静かな時間を作って心を整え、穏やかなバランスを取り戻そう。",
+                    "射手座": "いろんな人との交流から学んだことを、丁寧な視点として活かそう。",
+                    "山羊座": "丁寧で柔らかな言葉遣いを意識すると、確かな信頼につながるよ。",
+                    "水瓶座": "アートや美しい世界に触れて、感性を落ち着いて味わってみよう。",
+                    "魚座": "大切な人と穏やかに心を通わせて、優しい信頼を深めてみよう。"
+                },
+                "蠍座": {
+                    "牡羊座": "ひとつのことに深く集中して、誠実な姿勢をじっくり貫いてみよう。",
+                    "牡牛座": "本音で語り合える時間や深い信頼関係を、時間をかけて育てよう。",
+                    "双子座": "不要な情報やモノを手放して、本当に大切なものを残してみよう。",
+                    "蟹座": "心の奥から湧き出る想いや直感を大切に、じっくり見つめてみよう。",
+                    "獅子座": "安心できる居場所で力を蓄えながら、内面の芯を強くしてみよう。",
+                    "乙女座": "気になるテーマを深く調べて、確かな理解と実りにつなげよう。",
+                    "天秤座": "流行よりも「自分が本当に価値を感じるもの」を大切に守ろう。",
+                    "蠍座": "深い集中力と底力を信じて、自分の信念を静かに着実に貫こう！",
+                    "射手座": "お風呂やリラックスタイムで心身を浄化し、落ち着いた時間を過ごそう。",
+                    "山羊座": "気の合う仲間とじっくり語り合い、揺るぎない信頼を育てよう。",
+                    "水瓶座": "自分らしくくつろげる空間で、心からの安心感と芯を育てよう。",
+                    "魚座": "美しい音楽や神秘的な世界に触れて、心を静かに深く満たそう。"
+                },
+                "射手座": {
+                    "牡羊座": "ワクワクする方向へ一歩踏み出しつつ、着実に続けられる形を探そう。",
+                    "牡牛座": "目の前のことにじっくり腰を据えて、確かな力を蓄えてみよう。",
+                    "双子座": "違う視点や面白い話に触れて、視野を広げながら着実に学ぼう。",
+                    "蟹座": "ウォーキングやストレッチなど、無理のない運動を習慣にしてみよう。",
+                    "獅子座": "「好き！」という気持ちを大切にしながら、着実に形にしてみよう。",
+                    "乙女座": "部屋の空気を入れ替えて、現実的な計画をひとつずつ進めてみよう。",
+                    "天秤座": "フットワーク軽く動きつつ、丁寧なご縁や約束を大切にしてみよう。",
+                    "蠍座": "自分の学びや成長につながることに、コツコツ取り組んでみよう。",
+                    "射手座": "大きな理想を持ちながらも、今日できる着実な一歩を踏み出そう！",
+                    "山羊座": "「〜ねば」を少し手放して、空を見上げて落ち着いた呼吸を取り戻そう。",
+                    "水瓶座": "ユニークなアイデアを、現実的に形にできるステップに落としてみよう。",
+                    "魚座": "大きな視野で物事を見ながら、無理のない歩幅で進んでみよう。"
+                },
+                "山羊座": {
+                    "牡羊座": "小さなゴールを決めて着実に進めると、確かな手応えが得られるよ。",
+                    "牡牛座": "コツコツ続ける学びや習慣を大切にして、確かな土台を築こう。",
+                    "双子座": "あれこれ広げず、今一番大切なことに集中して着実に進めよう。",
+                    "蟹座": "誠実な言葉と約束を守る行動が、確かな信頼を築くよ。",
+                    "獅子座": "やることリストを整理して、ひとつずつ着実に片付けていこう。",
+                    "乙女座": "自分のこだわりや丁寧な作業を形にして、確かな成果を作ろう。",
+                    "天秤座": "身の回りをシンプルに整えて、落ち着いたリズムを保とう。",
+                    "蠍座": "必要な情報を的確にキャッチして、落ち着いた判断で進もう。",
+                    "射手座": "長く大切にできる本物や、確かな実りにつながる選択をしよう。",
+                    "山羊座": "自分のペースと誠実さ、着実な歩みを信じて、確かな土台を築こう！",
+                    "水瓶座": "温かい飲み物や静かな時間で心を休め、無理のないペースを守ろう。",
+                    "魚座": "信頼できる仲間と力を合わせて、無理のないペースで進めてみよう。"
+                },
+                "水瓶座": {
+                    "牡羊座": "自由でユニークなアイデアの中でも、続けられる工夫を試してみよう。",
+                    "牡牛座": "新しいやり方や便利な工夫を、日常の習慣として取り入れてみよう。",
+                    "双子座": "「面白そう！」という直感に従って、着実に学んでみよう。",
+                    "蟹座": "周囲の常識に合わせすぎず、自分らしいペースと軸を大切にしてみよう。",
+                    "獅子座": "個性的な人との会話や交流から、着実なヒントを受け取ろう。",
+                    "乙女座": "便利なツールや工夫を使って、日々の作業を無理なく整えよう。",
+                    "天秤座": "人と同じでなくても大丈夫。自分らしい表現を丁寧に育てよう。",
+                    "蠍座": "自分らしくくつろげる空間を作って、心を落ち着いて整えよう。",
+                    "射手座": "思いついたアイデアをメモにして、形にできるものを探してみよう。",
+                    "山羊座": "既存の枠にとらわれず、自分ならではの強みを着実に活かそう。",
+                    "水瓶座": "自分らしさと独創性を大切にしながら、無理のない形で表現しよう！",
+                    "魚座": "スマホを少し置いて音楽やアートに浸り、心を静かに整えてみよう。"
+                },
+                "魚座": {
+                    "牡羊座": "急いで答えを出さず、ふと降りてくる直感や優しい感覚を大切にしよう。",
+                    "牡牛座": "優しい仲間との温かい交流や、心がほっとする時間を大切にしよう。",
+                    "双子座": "理屈よりも優しいイメージや物語を大切にすると、心が落ち着くよ。",
+                    "蟹座": "美しい音楽や映画、海や水辺など、心が潤う景色に触れてみよう。",
+                    "獅子座": "強がらず素直な気持ちを伝えながら、無理なく歩んでみよう。",
+                    "乙女座": "相手の気持ちにそっと寄り添うことで、優しい信頼が深まるよ。",
+                    "天秤座": "バスタイムやアロマで心身をゆるめて、自分を労わりながら進もう。",
+                    "蠍座": "心がときめく美しいものや直感を大切に、静かに心を潤そう。",
+                    "射手座": "お気に入りの場所でゆったり過ごしながら、自然なリズムを守ろう。",
+                    "山羊座": "感謝や労いの言葉を添えて、温かい優しさを大切にしてみよう。",
+                    "水瓶座": "効率よりも「心が潤うかどうか」を基準に、心地よい選択をしよう。",
+                    "魚座": "豊かな感受性と優しい直感を信じて、無理のない流れに身を委ねてみよう。"
+                }
+            }
+        };
+
+        // 惑星データと星読み解説マスター
+        const PLANET_INFO = [
+            { body: "Sun", name: "太陽", symbol: "☉", role: "社会全体のムード・生命力", desc: "今私たちが目指すべき方向性や、世の中の活気が集まるテーマを照らし出しています。" },
+            { body: "Moon", name: "月", symbol: "☽", role: "心の動き・無意識の感情", desc: "今日の私たちの気分や安心感、心地よいと感じる過ごし方に直接影響を与えます。" },
+            { body: "Mercury", name: "水星", symbol: "☿", role: "思考・コミュニケーション", desc: "言葉のやり取りや学び、情報の伝わり方にこの星座ならではの個性が表れます。" },
+            { body: "Venus", name: "金星", symbol: "♀", role: "愛・美意識・喜び", desc: "心がときめくポイントや人間関係の魅力、金運やセンスの活かし方を示しています。" },
+            { body: "Mars", name: "火星", symbol: "♂", role: "情熱・行動力・エネルギー", desc: "やる気のスイッチが入る場所や、物事を突破するためのエネルギーの使い方を表します。" },
+            { body: "Jupiter", name: "木星", symbol: "♃", role: "拡大・発展・幸運の鍵", desc: "社会全体で広がりやすいチャンスや、私たちが寛容に受け入れるべき幸運の種です。" },
+            { body: "Saturn", name: "土星", symbol: "♄", role: "課題・基盤づくり・成熟", desc: "長期的な視点でコツコツと形にしていくべきテーマや、誠実さが求められる領域です。" }
+        ];
+
+        // 現在選択中のユーザー星座（惑星カードの開運アクションと連動）
+        let currentSelectedZodiacIndex = 0;
+        let currentPlanetPositions = {};
+
+        // 黄経（0〜360度）から12星座と度数を算出
+        function getZodiacFromLongitude(longitude) {
+            const normalized = ((longitude % 360) + 360) % 360;
+            const signIndex = Math.floor(normalized / 30);
+            const degree = normalized % 30;
+            return {
+                sign: ZODIAC_SIGNS[signIndex],
+                degree: degree,
+                formattedDegree: `${Math.floor(degree)}°`
+            };
+        }
+
+        // Astronomy Engineを使って天体の黄道座標（黄経）を取得
+        function getEclipticLongitude(bodyName, date) {
+            try {
+                if (bodyName === "Sun") {
+                    // 太陽の視黄経を取得
+                    const sunPos = Astronomy.SunPosition(date);
+                    return sunPos.elon;
+                } else if (bodyName === "Moon") {
+                    // 月の黄道座標を取得
+                    const moonEcl = Astronomy.EclipticGeoMoon(date);
+                    return moonEcl.lon;
+                } else {
+                    // 地球から見た各惑星の地心ベクトルを計算し、黄道座標に変換
+                    const bodyEnum = Astronomy.Body[bodyName];
+                    const geoVec = Astronomy.GeoVector(bodyEnum, date, true);
+                    const ecl = Astronomy.Ecliptic(geoVec);
+                    return ecl.elon;
+                }
+            } catch (e) {
+                console.error(`Error calculating ${bodyName}:`, e);
+                return 0;
+            }
+        }
+
+        // 月相（ムーンフェイズ）の判定
+        function getMoonPhaseInfo(date) {
+            const phaseAngle = Astronomy.MoonPhase(date); // 0〜360度
+            let name = "";
+            let emoji = "🌙";
+            if (phaseAngle < 22.5 || phaseAngle >= 337.5) {
+                name = "新月（ニュームーン）— 新しい種まきの時";
+                emoji = "🌑";
+            } else if (phaseAngle < 67.5) {
+                name = "三日月（クレセント）— 希望が芽生える時";
+                emoji = "🌒";
+            } else if (phaseAngle < 112.5) {
+                name = "上弦の月（ファーストクォーター）— 行動と決断の時";
+                emoji = "🌓";
+            } else if (phaseAngle < 157.5) {
+                name = "十三夜月（ギボス）— 成熟へ向かう調整の時";
+                emoji = "🌔";
+            } else if (phaseAngle < 202.5) {
+                name = "満月（フルムーン）— 達成と感謝、手放しの時";
+                emoji = "🌕";
+            } else if (phaseAngle < 247.5) {
+                name = "寝待月（ディセミネイティング）— 分かち合いの時";
+                emoji = "🌖";
+            } else if (phaseAngle < 292.5) {
+                name = "下弦の月（サードクォーター）— 整理と浄化の時";
+                emoji = "🌗";
+            } else {
+                name = "暁月（バルサミック）— 静かな休息と内省の時";
+                emoji = "🌘";
+            }
+            return { name, emoji, angle: Math.round(phaseAngle) };
+        }
+
+        // 画面の初期化とリアルタイム計算の実行
+        function initAstrologyRoom() {
+            const now = new Date();
+
+            // 日付バッジの更新
+            const dateStr = now.toLocaleDateString('ja-JP', {
+                year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+            });
+            const timeStr = now.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('current-date-badge').textContent = `${dateStr} ${timeStr} 現在の空`;
+
+            // 1. 惑星データの計算と描画
+            const planetsGrid = document.getElementById('planets-grid');
+            planetsGrid.innerHTML = '';
+
+            let sunZodiac = null;
+            let moonZodiac = null;
+
+            PLANET_INFO.forEach(planet => {
+                const lon = getEclipticLongitude(planet.body, now);
+                const zodiacData = getZodiacFromLongitude(lon);
+                currentPlanetPositions[planet.name] = zodiacData;
+
+                if (planet.body === "Sun") sunZodiac = zodiacData;
+                if (planet.body === "Moon") moonZodiac = zodiacData;
+
+                // 星座セレクトのオプションHTMLを生成
+                const optionsHtml = ZODIAC_SIGNS.map((z, i) => 
+                    `<option value="${i}" ${i === currentSelectedZodiacIndex ? 'selected' : ''}>${z.symbol} ${z.name}</option>`
+                ).join('');
+
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-xl p-4 hover:border-amber-400/40 transition duration-300 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl text-amber-300">${planet.symbol}</span>
+                                <span class="font-mincho font-bold text-white text-base">${planet.name}</span>
+                            </div>
+                            <span class="text-xs px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-200 font-medium border border-amber-400/20">
+                                ${zodiacData.sign.symbol} ${zodiacData.sign.name} ${zodiacData.formattedDegree}
+                            </span>
+                        </div>
+                        <p class="text-xs text-indigo-300 font-medium mb-1.5">${planet.role}</p>
+                        <p class="text-xs text-slate-300 leading-relaxed">${planet.desc}</p>
+                    </div>
+                    <div>
+                        <!-- 12星座別開運アクション表示ボックス -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-700/60">
+                            <div class="flex items-center justify-between gap-1 mb-1.5">
+                                <span class="text-[11px] font-semibold text-amber-300">✨ 星座別開運アクション</span>
+                                <select data-planet="${planet.name}" onchange="onPlanetZodiacChange(this)" class="planet-zodiac-select bg-slate-900/90 border border-amber-400/30 rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-amber-400 cursor-pointer">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                            <p id="planet-action-${planet.name}" class="text-xs text-amber-50/90 bg-slate-900/50 rounded-lg p-2.5 border border-amber-400/15 leading-relaxed">
+                                読み込み中...
+                            </p>
+                        </div>
+                        <!-- エレメント・テーマ（そのまま維持） -->
+                        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>エレメント: ${zodiacData.sign.element}</span>
+                            <span>テーマ: ${zodiacData.sign.keyword}</span>
+                        </div>
+                    </div>
+                `;
+                planetsGrid.appendChild(card);
+            });
+
+            // 全惑星カードの開運アクションテキストを初期更新
+            updateAllPlanetActions(currentSelectedZodiacIndex);
+
+            // 2. 今日の星のメッセージ生成（太陽×月の組み合わせ）
+            const moonPhase = getMoonPhaseInfo(now);
+            document.getElementById('moon-emoji').textContent = moonPhase.emoji;
+            document.getElementById('moon-phase-text').textContent = `${moonPhase.name}（月相角: ${moonPhase.angle}°）`;
+
+            const messageBox = document.getElementById('daily-message-box');
+            if (sunZodiac && moonZodiac) {
+                messageBox.innerHTML = `
+                    <p>
+                        現在、空の太陽は<strong class="text-amber-300 font-semibold">「${sunZodiac.sign.name}（${sunZodiac.sign.element}のエレメント）」</strong>に位置し、
+                        私たちの心に寄り添う月は<strong class="text-indigo-300 font-semibold">「${moonZodiac.sign.name}（${moonZodiac.sign.element}のエレメント）」</strong>を運行しています。
+                    </p>
+                    <p>
+                        社会全体としては「${sunZodiac.sign.keyword}」に光が当たりやすい時期ですが、今日の気分や直感は「${moonZodiac.sign.keyword}」を大切にすることで心地よく整います。
+                        焦らず星の巡りに呼吸を合わせ、小さな直感を信じて一歩を踏み出してみてください。
+                    </p>
+                `;
+            }
+
+            // 3. 12星座の開運ヒントセレクターの生成
+            const selectorContainer = document.getElementById('zodiac-selector');
+            selectorContainer.innerHTML = '';
+
+            ZODIAC_SIGNS.forEach((sign, index) => {
+                const btn = document.createElement('button');
+                btn.className = `zodiac-btn flex flex-col items-center justify-center p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/60 transition duration-200 ${index === 0 ? 'ring-2 ring-amber-400 bg-slate-800/90' : ''}`;
+                btn.dataset.index = index;
+                btn.innerHTML = `
+                    <span class="text-xl sm:text-2xl text-amber-300 mb-1">${sign.symbol}</span>
+                    <span class="text-xs font-medium text-slate-200">${sign.name}</span>
+                `;
+                btn.addEventListener('click', () => selectZodiac(index, sunZodiac, moonZodiac));
+                selectorContainer.appendChild(btn);
+            });
+
+            // 初期表示として牡羊座をセット
+            selectZodiac(0, sunZodiac, moonZodiac);
+        }
+
+        // 星座タップ時の開運ヒント更新
+        function selectZodiac(index, sunZodiac, moonZodiac) {
+            currentSelectedZodiacIndex = index;
+            const sign = ZODIAC_SIGNS[index];
+            const currentMoonName = moonZodiac ? moonZodiac.sign.name : "牡羊座";
+
+            // 惑星カードのプルダウンとアクションも連動して更新
+            document.querySelectorAll('.planet-zodiac-select').forEach(sel => {
+                sel.value = index;
+            });
+            updateAllPlanetActions(index);
+
+            // ボタンのアクティブ表示切り替え
+            document.querySelectorAll('.zodiac-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add('ring-2', 'ring-amber-400', 'bg-slate-800/90');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-400', 'bg-slate-800/90');
+                }
+            });
+
+            // FORTUNE_MATRIX[月の星座][選択した自分の星座] からデータを取得
+            const moonData = FORTUNE_MATRIX[currentMoonName];
+            const detail = moonData ? moonData[sign.name] : null;
+
+            document.getElementById('selected-zodiac-symbol').textContent = sign.symbol;
+            document.getElementById('selected-zodiac-name').textContent = `${sign.name}（${sign.reading}）`;
+            document.getElementById('selected-zodiac-element').textContent = `${sign.element}のエレメント / ${sign.quality}`;
+            document.getElementById('moon-link-badge').textContent = `月：${currentMoonName}滞在中の運勢`;
+
+            if (detail) {
+                // マトリクスデータが存在する場合（牡羊座〜蟹座など登録済みの月の星座）
+                document.getElementById('selected-zodiac-color').textContent = detail.color;
+                document.getElementById('selected-zodiac-fortune').textContent = detail.fortune;
+                document.getElementById('selected-zodiac-advice').textContent = detail.advice;
+                document.getElementById('selected-zodiac-item').textContent = detail.luckyItem;
+                document.getElementById('selected-zodiac-place').textContent = detail.place;
+                document.getElementById('selected-zodiac-direction').textContent = detail.direction;
+                document.getElementById('selected-zodiac-aroma').textContent = detail.aroma;
+            } else {
+                // まだ登録されていない月の星座（獅子座〜魚座）の場合の自動フォールバック表示
+                const mSign = moonZodiac ? moonZodiac.sign : sign;
+                document.getElementById('selected-zodiac-color').textContent = sign.color;
+                document.getElementById('selected-zodiac-fortune').textContent = `今日は月が「${mSign.name}」に滞在しています。${mSign.moonEnergy}を意識することで、あなた本来の「${sign.keyword}」の力がスムーズに発揮される日です。`;
+                document.getElementById('selected-zodiac-advice').textContent = sign.action;
+                document.getElementById('selected-zodiac-item').textContent = "お気に入りの手帳・小物";
+                document.getElementById('selected-zodiac-place').textContent = "心地よく過ごせる空間";
+                document.getElementById('selected-zodiac-direction').textContent = "吉方位（東・南東）";
+                document.getElementById('selected-zodiac-aroma').textContent = "ベルガモット";
+            }
+        }
+
+        // 個別の惑星カードで星座セレクトを変更したときの処理
+        function onPlanetZodiacChange(selectEl) {
+            const planetName = selectEl.dataset.planet;
+            const zodiacIndex = parseInt(selectEl.value, 10);
+            updateSinglePlanetAction(planetName, zodiacIndex);
+        }
+
+        // 全惑星カードの開運アクションを一括更新
+        function updateAllPlanetActions(zodiacIndex) {
+            PLANET_INFO.forEach(planet => {
+                updateSinglePlanetAction(planet.name, zodiacIndex);
+            });
+        }
+
+        // 指定した天体×ユーザー星座の開運アクションを描画
+        function updateSinglePlanetAction(planetName, zodiacIndex) {
+            const targetEl = document.getElementById(`planet-action-${planetName}`);
+            if (!targetEl) return;
+
+            const userSign = ZODIAC_SIGNS[zodiacIndex];
+            const posData = currentPlanetPositions[planetName];
+            const transitSignName = posData ? posData.sign.name : "牡羊座";
+
+            const planetMatrix = PLANET_ACTION_MATRIX[planetName];
+            const transitMatrix = planetMatrix ? planetMatrix[transitSignName] : null;
+            const actionText = transitMatrix ? transitMatrix[userSign.name] : null;
+
+            if (actionText) {
+                targetEl.textContent = actionText;
+            } else {
+                // 金星〜土星などデータ未登録天体用の自動フォールバック
+                const transitSign = posData ? posData.sign : userSign;
+                targetEl.textContent = `${transitSign.name}に滞在中の${planetName}の「${transitSign.keyword}」のエネルギーを意識して、${userSign.action}と運気が整います。`;
+            }
+        }
+
+        // モーダル制御
+        function openAppModal() {
+            document.getElementById('modal-title').textContent = "無料開運アプリのご案内";
+            document.getElementById('modal-body').textContent = "ここに制作された無料開運アプリのURL（例: ./app/index.html など）をリンクさせると、シームレスに移動できます！";
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+       
+
+        function closeModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ページ読み込み時に実行
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof Astronomy !== 'undefined') {
+                initAstrologyRoom();
+            } else {
+                document.getElementById('daily-message-box').innerHTML =
+                    '<p class="text-rose-400">天文ライブラリの読み込みに失敗しました。ネットワーク接続を確認してください。</p>';
+            }
+        });
+    </script>
+</body>
+</html>
