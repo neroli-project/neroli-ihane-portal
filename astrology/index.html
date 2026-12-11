@@ -83,13 +83,13 @@
                 <span class="text-amber-300">✦</span>
                 <span>今日の星のメッセージ</span>
             </a>
+            <a href="#section-zodiac" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
+                <span class="text-amber-300">♈</span>
+                <span>12星座の開運ヒント</span>
+            </a>
             <a href="#section-planets" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
                 <span class="text-amber-300">🪐</span>
                 <span>今日の惑星の動きと星読み</span>
-            </a>
-            <a href="#section-zodiac" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/75 hover:bg-amber-500/15 border border-amber-400/20 hover:border-amber-400/50 text-xs sm:text-sm text-amber-100 font-medium transition shadow-sm">
-                <span class="text-amber-300">♈</span>
-                <span>今日の12星座の開運ヒント</span>
             </a>
             <a href="#section-app" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-950/75 hover:bg-indigo-800/40 border border-indigo-400/30 hover:border-indigo-300/60 text-xs sm:text-sm text-indigo-100 font-medium transition shadow-sm">
                 <span class="text-indigo-300">🔮</span>
@@ -125,45 +125,20 @@
                 </div>
                 <div class="text-right">
                     <p class="text-slate-400 text-xs">計算エンジン</p>
-                    <p class="text-slate-300 font-mono text-xs">Astronomy Engine (Real-time Ephemeris)</p>
+                    <p class="text-slate-300 font-mono text-xs">Astronomy Engine (Sun & Moon Ephemeris)</p>
                 </div>
             </div>
         </section>
 
-        <!-- 2. 今日の惑星の動きと星読み -->
-        <section id="section-planets" class="scroll-mt-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-                <div>
-                    <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ Planetary Transits</p>
-                    <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white">
-                        今日の惑星の動きと星読み
-                    </h2>
-                </div>
-                <p class="text-xs text-slate-400">※現在の太陽系天体の黄道上の位置（トロピカル方式）をリアルタイム算出</p>
-            </div>
-
-            <!-- 操作ガイド説明文 -->
-            <div class="bg-slate-900/60 border border-amber-400/20 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
-                <span class="text-amber-300 text-base shrink-0 mt-0.5">💡</span>
-                <p>
-                    各惑星カードの右上にある<strong class="text-amber-200 font-semibold">「星座の選択バー」</strong>を選ぶと、それぞれの天体がもたらす<strong class="text-amber-200 font-semibold">あなたの星座の今日の運気・開運アクション</strong>が読めます。（下の「12星座の開運ヒント」で選んだ星座とも自動で連動します）
-                </p>
-            </div>
-
-            <div id="planets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- JavaScriptで天体カードを自動生成 -->
-            </div>
-        </section>
-
-        <!-- 3. 12星座の開運ヒント -->
+        <!-- 2. 12星座の開運ヒント（月の滞在星座 × 今日の月相8段階のハイブリッド演算） -->
         <section id="section-zodiac" class="scroll-mt-6 space-y-4">
             <div class="px-1">
-                <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ 12 Zodiac Guidance</p>
+                <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ 12 Zodiac Daily Guidance</p>
                 <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white">
                     12星座の開運ヒント
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                    今日の太陽と月の配置から導く、各星座へのワンポイントアドバイス（タップで詳細表示）
+                    今日の「月の位置」と毎日移ろう「太陽と月の角度（月相）」を掛け合わせた、1日ごとの特別星読み
                 </p>
             </div>
 
@@ -178,10 +153,13 @@
                     <div class="flex items-center gap-3">
                         <span id="selected-zodiac-symbol" class="text-3xl sm:text-4xl text-amber-300">♈</span>
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <h3 id="selected-zodiac-name" class="font-mincho text-lg sm:text-xl font-bold text-white">牡羊座（おひつじざ）</h3>
                                 <span id="moon-link-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-200">
                                     月の影響反映中
+                                </span>
+                                <span id="phase-link-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200">
+                                    月相連動
                                 </span>
                             </div>
                             <p id="selected-zodiac-element" class="text-xs text-amber-300/80 mt-0.5">火のエレメント / 活動宮</p>
@@ -193,19 +171,25 @@
                     </div>
                 </div>
 
-                <!-- 運勢とアドバイス本文 -->
+                <!-- 運勢とアドバイス本文（月の星座＋今日の月相の組み合わせ） -->
                 <div class="pt-5 space-y-4">
                     <div>
-                        <p class="text-xs text-amber-300/80 tracking-wider mb-1">✦ 今日の星回り・運勢</p>
+                        <p class="text-xs text-amber-300/80 tracking-wider mb-1.5">✦ 今日の星回り・運勢（月の位置 × 今日の月相）</p>
                         <p id="selected-zodiac-fortune" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
-                            星座を選択すると、今日の月の位置に合わせた運勢が表示されます。
+                            星座を選択すると、今日の月の位置と月相に合わせた運勢が表示されます。
+                        </p>
+                        <p id="selected-zodiac-phase-fortune" class="text-xs sm:text-sm text-indigo-200/90 leading-relaxed mt-2.5 pl-3 border-l-2 border-indigo-400/50">
+                            今日の太陽と月の角度から導くリズムを読み込んでいます...
                         </p>
                     </div>
 
-                    <div class="bg-slate-900/50 rounded-xl p-4 border border-amber-400/15">
-                        <p class="text-xs text-amber-300 font-semibold mb-1">✨ 開運アドバイス</p>
-                        <p id="selected-zodiac-advice" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <div class="bg-slate-900/50 rounded-xl p-4 border border-amber-400/15 space-y-2">
+                        <p class="text-xs text-amber-300 font-semibold">✨ 今日の開運アドバイス</p>
+                        <p id="selected-zodiac-advice" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
                             迷ったら「一番ワクワクする方」を選んで正解。
+                        </p>
+                        <p id="selected-zodiac-phase-advice" class="text-xs text-amber-200/85 leading-relaxed pt-1 border-t border-slate-800">
+                            月相のワンポイントアクションを表示中...
                         </p>
                     </div>
 
@@ -229,6 +213,52 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+       
+<!-- 2. 今日の惑星の動きと星読み -->
+        <section id="section-planets" class="scroll-mt-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                <div>
+                    <p class="text-amber-300 text-xs tracking-widest uppercase mb-1">✦ Planetary Transits</p>
+                    <h2 class="font-mincho text-xl sm:text-2xl font-semibold text-white">
+                        今日の惑星の動きと星読み
+                    </h2>
+                </div>
+                <p class="text-xs text-slate-400">※現在の太陽系天体の黄道上の位置（トロピカル方式）をリアルタイム算出</p>
+            </div>
+
+            <!-- 操作ガイド説明文 -->
+            <div class="bg-slate-900/60 border border-amber-400/20 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
+                <span class="text-amber-300 text-base shrink-0 mt-0.5">💡</span>
+                <p>
+                    各惑星カードの右上にある<strong class="text-amber-200 font-semibold">「星座の選択バー」</strong>を選ぶと、それぞれの天体がもたらす<strong class="text-amber-200 font-semibold">あなたの星座の今日の運気・開運アクション</strong>が読めます。（下の「12星座の開運ヒント」で選んだ星座とも自動で連動します）
+                </p>
+            </div>
+<label for="bulk-planet-zodiac-select" class="text-xs sm:text-sm font-semibold text-amber-100">
+                            全惑星まとめて星座を切り替える：
+                        </label>
+                    
+                    <select id="bulk-planet-zodiac-select" onchange="onBulkPlanetZodiacChange(this)" class="w-full sm:w-56 bg-slate-950/90 border border-amber-400/40 rounded-lg px-3 py-2 text-xs sm:text-sm text-amber-100 font-medium focus:outline-none focus:border-amber-400 cursor-pointer shadow-inner">
+                        <!-- JavaScriptで12星座オプションを生成 -->
+                    </select>
+                
+                <p class="text-xs text-slate-300/90 leading-relaxed pt-2 border-t border-slate-800/80">
+                    ※ここで星座を選ぶと7つの天体すべての開運アクションと上の「12星座の開運ヒント」が一括で切り替わります（各カード右上のバーから個別に変えることもできます）。
+                </p>
+            
+
+            <div id="planets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+
+            <!-- 操作ガイド＆一括星座切り替えバー -->
+            <div class="bg-slate-900/70 border border-amber-400/25 rounded-xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-amber-300 text-base">🪐</span>
+                        
+                <!-- JavaScriptで天体カードを自動生成 -->
             </div>
         </section>
 
@@ -256,11 +286,11 @@
 
         <!-- 5. トップ画面に戻る -->
         <div class="pt-4 pb-12 text-center">
-    <a href="../index.html" onclick="if (document.referrer.indexOf(location.hostname) !== -1) { history.back(); return false; }" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-200 text-sm transition">
-        <span>←</span>
-        <span>トップ画面に戻る</span>
-    </a>
-</div>
+            <a href="#top" onclick="handleBackToTop(event)" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-200 text-sm transition">
+                <span>←</span>
+                <span>トップ画面に戻る</span>
+            </a>
+        </div>
 
     </main>
 
@@ -299,9 +329,70 @@
         ];
 
         // =========================================================================
-        // 月の星座 × 12星座の運勢マトリクスデータ
+        // 太陽と月の角度（月相8段階）マスターデータ（毎日約12度ずつ進むため毎日変化！）
+        // =========================================================================
+        const MOON_PHASE_PARTS = [
+            {
+                shortName: "新月期（0°〜45°）",
+                name: "新月（ニュームーン）— 新しい種まきの時",
+                emoji: "🌑",
+                dailyNote: "太陽と月が重なり合う「新月リズム」の今日は、心機一転スタートを切るのにぴったりな日。まっさらな気持ちで願いや目標を思い描くほど、星の追い風が吹き始めます。",
+                dailyAction: "【新月のアクション】これから叶えたいことや始めたい習慣を3つ書き出してみましょう。"
+            },
+            {
+                shortName: "三日月期（45°〜90°）",
+                name: "三日月（クレセント）— 希望が芽生える時",
+                emoji: "🌒",
+                dailyNote: "新月で蒔いた種が少しずつ芽を出し始める「三日月リズム」の今日。まだ形になっていなくても、好奇心とワクワク感を信じて小さな一歩を試すことで流れが加速します。",
+                dailyAction: "【三日月のアクション】気になった情報やアイデアを5分だけ調べたり試したりしてみましょう。"
+            },
+            {
+                shortName: "上弦期（90°〜135°）",
+                name: "上弦の月（ファーストクォーター）— 行動と決断の時",
+                emoji: "🌓",
+                dailyNote: "太陽と月が90度で刺激し合う「上弦リズム」の今日は、迷いを断ち切って行動力を発揮するタイミング。少しのハードルも前向きなエネルギーに変えて突破できます。",
+                dailyAction: "【上弦のアクション】後回しにしていた連絡やタスクを1つ決めて一気に片付けましょう。"
+            },
+            {
+                shortName: "十三夜期（135°〜180°）",
+                name: "十三夜月（ギボス）— 成熟へ向かう調整の時",
+                emoji: "🌔",
+                dailyNote: "満月に向かって光が満ちていく「十三夜リズム」の今日は、これまでの取り組みを見直し、あとひと工夫を加えることで完成度がぐっと高まる実り豊かな日です。",
+                dailyAction: "【十三夜のアクション】今進めていることの細部を整え、周囲の意見にも耳を傾けてみましょう。"
+            },
+            {
+                shortName: "満月期（180°〜225°）",
+                name: "満月（フルムーン）— 達成と感謝、手放しの時",
+                emoji: "🌕",
+                dailyNote: "太陽と月が真正面から向き合う「満月リズム」の今日は、感情やエネルギーが最高潮に満ちる日。これまでの成果に感謝しつつ、不要なこだわりを手放すと心が軽くなります。",
+                dailyAction: "【満月のアクション】頑張っている自分をたっぷり褒めて、温かいお風呂や好きな香りで労わりましょう。"
+            },
+            {
+                shortName: "寝待月期（225°〜270°）",
+                name: "寝待月（ディセミネイティング）— 分かち合いの時",
+                emoji: "🌖",
+                dailyNote: "満月の充実感を周囲へ広げていく「寝待月リズム」の今日は、自分が得た気づきや優しさを誰かと分かち合うことで、さらに温かい幸運が循環していくタイミングです。",
+                dailyAction: "【寝待月のアクション】身近な人に感謝や褒め言葉を伝えたり、役立つ情報をシェアしましょう。"
+            },
+            {
+                shortName: "下弦期（270°〜315°）",
+                name: "下弦の月（サードクォーター）— 整理と浄化の時",
+                emoji: "🌗",
+                dailyNote: "次の新月に向けて身軽になっていく「下弦リズム」の今日は、思考や空間のデトックスに最適な日。無理な予定や気負いを手放すことで、本当に大切なものが見えてきます。",
+                dailyAction: "【下弦のアクション】スマホの不要なデータやデスクの上を1箇所だけスッキリ整理しましょう。"
+            },
+            {
+                shortName: "暁月期（315°〜360°）",
+                name: "暁月（バルサミック）— 静かな休息と内省の時",
+                emoji: "🌘",
+                dailyNote: "ひと月のサイクルを締めくくる「暁月リズム」の今日は、外へ動くよりも自分の内面を静かに癒やす充電日。ふと降りてくる直感や夢のメッセージに次のヒントが隠れています。",
+                dailyAction: "【暁月のアクション】早めにスマホを置いて静かな音楽や読書を楽しみ、心を深く休めましょう。"
+            }
+        ];
+
+        // =========================================================================
+        // 月の星座 × 12星座の運勢マトリクスデータ（全144通り）
         // 構造: FORTUNE_MATRIX["月の星座"]["あなたの星座"]
-        // ※獅子座〜魚座のデータを作成されたら、下の該当箇所に貼り付けるだけで自動反映されます！
         // =========================================================================
         const FORTUNE_MATRIX = {
             "牡羊座": {
@@ -1627,7 +1718,7 @@
         };
 
         // =========================================================================
-        // 天体別 × 滞在星座 × 12星座の開運アクションマトリクス
+        // 天体別 × 滞在星座 × 12星座の開運アクションマトリクス（全7天体コンプリート）
         // 構造: PLANET_ACTION_MATRIX["天体名"]["その天体がいる星座"]["あなたの星座"]
         // =========================================================================
         const PLANET_ACTION_MATRIX = {
@@ -2837,6 +2928,9 @@
         // 現在選択中のユーザー星座（惑星カードの開運アクションと連動）
         let currentSelectedZodiacIndex = 0;
         let currentPlanetPositions = {};
+        let currentMoonPhaseInfo = null;
+        let currentSunZodiac = null;
+        let currentMoonZodiac = null;
 
         // 黄経（0〜360度）から12星座と度数を算出
         function getZodiacFromLongitude(longitude) {
@@ -2854,15 +2948,12 @@
         function getEclipticLongitude(bodyName, date) {
             try {
                 if (bodyName === "Sun") {
-                    // 太陽の視黄経を取得
                     const sunPos = Astronomy.SunPosition(date);
                     return sunPos.elon;
                 } else if (bodyName === "Moon") {
-                    // 月の黄道座標を取得
                     const moonEcl = Astronomy.EclipticGeoMoon(date);
                     return moonEcl.lon;
                 } else {
-                    // 地球から見た各惑星の地心ベクトルを計算し、黄道座標に変換
                     const bodyEnum = Astronomy.Body[bodyName];
                     const geoVec = Astronomy.GeoVector(bodyEnum, date, true);
                     const ecl = Astronomy.Ecliptic(geoVec);
@@ -2874,37 +2965,16 @@
             }
         }
 
-        // 月相（ムーンフェイズ）の判定
+        // 月相（ムーンフェイズ：太陽と月の角度差 0〜360度）から8段階のマスターパーツを取得
         function getMoonPhaseInfo(date) {
-            const phaseAngle = Astronomy.MoonPhase(date); // 0〜360度
-            let name = "";
-            let emoji = "🌙";
-            if (phaseAngle < 22.5 || phaseAngle >= 337.5) {
-                name = "新月（ニュームーン）— 新しい種まきの時";
-                emoji = "🌑";
-            } else if (phaseAngle < 67.5) {
-                name = "三日月（クレセント）— 希望が芽生える時";
-                emoji = "🌒";
-            } else if (phaseAngle < 112.5) {
-                name = "上弦の月（ファーストクォーター）— 行動と決断の時";
-                emoji = "🌓";
-            } else if (phaseAngle < 157.5) {
-                name = "十三夜月（ギボス）— 成熟へ向かう調整の時";
-                emoji = "🌔";
-            } else if (phaseAngle < 202.5) {
-                name = "満月（フルムーン）— 達成と感謝、手放しの時";
-                emoji = "🌕";
-            } else if (phaseAngle < 247.5) {
-                name = "寝待月（ディセミネイティング）— 分かち合いの時";
-                emoji = "🌖";
-            } else if (phaseAngle < 292.5) {
-                name = "下弦の月（サードクォーター）— 整理と浄化の時";
-                emoji = "🌗";
-            } else {
-                name = "暁月（バルサミック）— 静かな休息と内省の時";
-                emoji = "🌘";
-            }
-            return { name, emoji, angle: Math.round(phaseAngle) };
+            const phaseAngle = Astronomy.MoonPhase(date); // 0〜360度（1日約12.2度進む）
+            const normalizedAngle = ((phaseAngle % 360) + 360) % 360;
+            const phaseIndex = Math.floor(normalizedAngle / 45) % 8;
+            const part = MOON_PHASE_PARTS[phaseIndex];
+            return {
+                ...part,
+                angle: Math.round(normalizedAngle)
+            };
         }
 
         // 画面の初期化とリアルタイム計算の実行
@@ -2932,6 +3002,21 @@
 
                 if (planet.body === "Sun") sunZodiac = zodiacData;
                 if (planet.body === "Moon") moonZodiac = zodiacData;
+            });
+
+            currentSunZodiac = sunZodiac;
+            currentMoonZodiac = moonZodiac;
+
+            // 一括切り替えプルダウンの初期化
+            const bulkSelect = document.getElementById('bulk-planet-zodiac-select');
+            if (bulkSelect) {
+                bulkSelect.innerHTML = ZODIAC_SIGNS.map((z, i) =>
+                    `<option value="${i}" ${i === currentSelectedZodiacIndex ? 'selected' : ''}>${z.symbol} ${z.name}（${z.reading}）</option>`
+                ).join('');
+            }
+
+            PLANET_INFO.forEach(planet => {
+                const zodiacData = currentPlanetPositions[planet.name];
 
                 // 星座セレクトのオプションHTMLを生成
                 const optionsHtml = ZODIAC_SIGNS.map((z, i) => 
@@ -2980,10 +3065,10 @@
             // 全惑星カードの開運アクションテキストを初期更新
             updateAllPlanetActions(currentSelectedZodiacIndex);
 
-            // 2. 今日の星のメッセージ生成（太陽×月の組み合わせ）
-            const moonPhase = getMoonPhaseInfo(now);
-            document.getElementById('moon-emoji').textContent = moonPhase.emoji;
-            document.getElementById('moon-phase-text').textContent = `${moonPhase.name}（月相角: ${moonPhase.angle}°）`;
+            // 2. 今日の星のメッセージ生成（太陽×月×月相8段階）
+            currentMoonPhaseInfo = getMoonPhaseInfo(now);
+            document.getElementById('moon-emoji').textContent = currentMoonPhaseInfo.emoji;
+            document.getElementById('moon-phase-text').textContent = `${currentMoonPhaseInfo.name}（月相角: ${currentMoonPhaseInfo.angle}°）`;
 
             const messageBox = document.getElementById('daily-message-box');
             if (sunZodiac && moonZodiac) {
@@ -2994,7 +3079,7 @@
                     </p>
                     <p>
                         社会全体としては「${sunZodiac.sign.keyword}」に光が当たりやすい時期ですが、今日の気分や直感は「${moonZodiac.sign.keyword}」を大切にすることで心地よく整います。
-                        焦らず星の巡りに呼吸を合わせ、小さな直感を信じて一歩を踏み出してみてください。
+                        さらに今は<strong class="text-amber-200 font-semibold">${currentMoonPhaseInfo.emoji} ${currentMoonPhaseInfo.shortName}</strong>のタイミング。焦らず星の巡りに呼吸を合わせ、小さな直感を信じて一歩を踏み出してみてください。
                     </p>
                 `;
             }
@@ -3011,21 +3096,24 @@
                     <span class="text-xl sm:text-2xl text-amber-300 mb-1">${sign.symbol}</span>
                     <span class="text-xs font-medium text-slate-200">${sign.name}</span>
                 `;
-                btn.addEventListener('click', () => selectZodiac(index, sunZodiac, moonZodiac));
+                btn.addEventListener('click', () => selectZodiac(index, sign, sunZodiac, moonZodiac));
                 selectorContainer.appendChild(btn);
             });
 
             // 初期表示として牡羊座をセット
-            selectZodiac(0, sunZodiac, moonZodiac);
+            selectZodiac(0, ZODIAC_SIGNS[0], sunZodiac, moonZodiac);
         }
 
-        // 星座タップ時の開運ヒント更新
-        function selectZodiac(index, sunZodiac, moonZodiac) {
+        // 星座タップ時の開運ヒント更新（月の滞在星座 × 今日の月相8段階のハイブリッド表示）
+        function selectZodiac(index, sign, sunZodiac, moonZodiac) {
+            const selectedSign = sign || ZODIAC_SIGNS[index] || ZODIAC_SIGNS[0];
             currentSelectedZodiacIndex = index;
-            const sign = ZODIAC_SIGNS[index];
-            const currentMoonName = moonZodiac ? moonZodiac.sign.name : "牡羊座";
 
-            // 惑星カードのプルダウンとアクションも連動して更新
+            // 惑星カードのプルダウンと一括プルダウン、アクションも連動して更新
+            const bulkSelect = document.getElementById('bulk-planet-zodiac-select');
+            if (bulkSelect) {
+                bulkSelect.value = index;
+            }
             document.querySelectorAll('.planet-zodiac-select').forEach(sel => {
                 sel.value = index;
             });
@@ -3040,17 +3128,27 @@
                 }
             });
 
-            // FORTUNE_MATRIX[月の星座][選択した自分の星座] からデータを取得
-            const moonData = FORTUNE_MATRIX[currentMoonName];
-            const detail = moonData ? moonData[sign.name] : null;
+            // 現在の月の星座名を取得（未計算時はフォールバック）
+            const activeMoonName = (moonZodiac && moonZodiac.sign && moonZodiac.sign.name)
+                || (currentMoonZodiac && currentMoonZodiac.sign && currentMoonZodiac.sign.name)
+                || selectedSign.name;
 
-            document.getElementById('selected-zodiac-symbol').textContent = sign.symbol;
-            document.getElementById('selected-zodiac-name').textContent = `${sign.name}（${sign.reading}）`;
-            document.getElementById('selected-zodiac-element').textContent = `${sign.element}のエレメント / ${sign.quality}`;
-            document.getElementById('moon-link-badge').textContent = `月：${currentMoonName}滞在中の運勢`;
+            // FORTUNE_MATRIX[月の星座][選択した自分の星座] からデータを取得
+            const moonData = FORTUNE_MATRIX[activeMoonName];
+            const detail = moonData ? moonData[selectedSign.name] : null;
+
+            document.getElementById('selected-zodiac-symbol').textContent = selectedSign.symbol;
+            document.getElementById('selected-zodiac-name').textContent = `${selectedSign.name}（${selectedSign.reading}）`;
+            document.getElementById('selected-zodiac-element').textContent = `${selectedSign.element}のエレメント / ${selectedSign.quality}`;
+            document.getElementById('moon-link-badge').textContent = `月：${activeMoonName}滞在`;
+
+            if (currentMoonPhaseInfo) {
+                document.getElementById('phase-link-badge').textContent = `${currentMoonPhaseInfo.emoji} ${currentMoonPhaseInfo.shortName}`;
+                document.getElementById('selected-zodiac-phase-fortune').textContent = currentMoonPhaseInfo.dailyNote;
+                document.getElementById('selected-zodiac-phase-advice').textContent = currentMoonPhaseInfo.dailyAction;
+            }
 
             if (detail) {
-                // マトリクスデータが存在する場合（牡羊座〜蟹座など登録済みの月の星座）
                 document.getElementById('selected-zodiac-color').textContent = detail.color;
                 document.getElementById('selected-zodiac-fortune').textContent = detail.fortune;
                 document.getElementById('selected-zodiac-advice').textContent = detail.advice;
@@ -3059,16 +3157,21 @@
                 document.getElementById('selected-zodiac-direction').textContent = detail.direction;
                 document.getElementById('selected-zodiac-aroma').textContent = detail.aroma;
             } else {
-                // まだ登録されていない月の星座（獅子座〜魚座）の場合の自動フォールバック表示
-                const mSign = moonZodiac ? moonZodiac.sign : sign;
-                document.getElementById('selected-zodiac-color').textContent = sign.color;
-                document.getElementById('selected-zodiac-fortune').textContent = `今日は月が「${mSign.name}」に滞在しています。${mSign.moonEnergy}を意識することで、あなた本来の「${sign.keyword}」の力がスムーズに発揮される日です。`;
-                document.getElementById('selected-zodiac-advice').textContent = sign.action;
+                const mSign = moonZodiac ? moonZodiac.sign : selectedSign;
+                document.getElementById('selected-zodiac-color').textContent = selectedSign.color;
+                document.getElementById('selected-zodiac-fortune').textContent = `今日は月が「${mSign.name}」に滞在しています。${mSign.moonEnergy}を意識することで、あなた本来の「${selectedSign.keyword}」の力がスムーズに発揮される日です。`;
+                document.getElementById('selected-zodiac-advice').textContent = selectedSign.action;
                 document.getElementById('selected-zodiac-item').textContent = "お気に入りの手帳・小物";
-                document.getElementById('selected-zodiac-place').textContent = "心地よく過ごせる空間";
-                document.getElementById('selected-zodiac-direction').textContent = "吉方位（東・南東）";
-                document.getElementById('selected-zodiac-aroma').textContent = "ベルガモット";
+                document.getElementById('selected-zodiac-place').textContent = "静かなカフェ・お気に入りの場所";
+                document.getElementById('selected-zodiac-direction').textContent = "東";
+                document.getElementById('selected-zodiac-aroma').textContent = "ラベンダー";
             }
+        }
+
+        // 一括星座セレクトを変更したときの処理（上の12星座ヒント＋全7惑星カードを同時更新）
+        function onBulkPlanetZodiacChange(selectEl) {
+            const zodiacIndex = parseInt(selectEl.value, 10);
+            selectZodiac(zodiacIndex, ZODIAC_SIGNS[zodiacIndex], currentSunZodiac, currentMoonZodiac);
         }
 
         // 個別の惑星カードで星座セレクトを変更したときの処理
@@ -3101,7 +3204,6 @@
             if (actionText) {
                 targetEl.textContent = actionText;
             } else {
-                // 金星〜土星などデータ未登録天体用の自動フォールバック
                 const transitSign = posData ? posData.sign : userSign;
                 targetEl.textContent = `${transitSign.name}に滞在中の${planetName}の「${transitSign.keyword}」のエネルギーを意識して、${userSign.action}と運気が整います。`;
             }
@@ -3116,7 +3218,14 @@
             modal.classList.add('flex');
         }
 
-       
+        function handleBackToTop(e) {
+            e.preventDefault();
+            document.getElementById('modal-title').textContent = "トップ画面へ戻る";
+            document.getElementById('modal-body').textContent = "実際のホームページに組み込む際は、ここのリンク先をトップページ（例: index.html や /）に設定します。";
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
         function closeModal() {
             const modal = document.getElementById('info-modal');
