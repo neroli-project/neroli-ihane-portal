@@ -273,34 +273,36 @@
 
     <!-- 3. カテゴリー切り替えタブ & トラックリスト -->
     <section class="space-y-5">
-      <!-- カテゴリータブ -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="switchCategory('favorites')" id="tab-favorites" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+      <!-- カテゴリータブ（折り返し表示で全カテゴリを見やすく配置） -->
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchCategory('favorites')" id="tab-favorites" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
             <i class="fa-solid fa-heart mr-1.5"></i>お気に入り (7)
           </button>
-          <button onclick="switchCategory('seasons')" id="tab-seasons" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+          <button onclick="switchCategory('seasons')" id="tab-seasons" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
             <i class="fa-solid fa-snowflake mr-1.5"></i>季節の曲 (6)
           </button>
-          <button onclick="switchCategory('frequency')" id="tab-frequency" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer">
+          <button onclick="switchCategory('frequency')" id="tab-frequency" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer">
             <i class="fa-solid fa-wave-square mr-1.5"></i>周波数 (6)
           </button>
-          <button onclick="switchCategory('newmoon')" id="tab-newmoon" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+          <button onclick="switchCategory('newmoon')" id="tab-newmoon" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
             <i class="fa-solid fa-circle mr-1.5 text-[10px]"></i>12星座の新月 (12)
           </button>
-          <button onclick="switchCategory('fullmoon')" id="tab-fullmoon" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+          <button onclick="switchCategory('fullmoon')" id="tab-fullmoon" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
             <i class="fa-solid fa-moon mr-1.5"></i>12星座の満月 (12)
           </button>
-          <button onclick="switchCategory('zodiac')" id="tab-zodiac" class="category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
+          <button onclick="switchCategory('zodiac')" id="tab-zodiac" class="category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer">
             <i class="fa-solid fa-star-and-crescent mr-1.5"></i>12星座別BGM (12)
           </button>
         </div>
 
         <!-- 表示中カテゴリの連続再生ボタン -->
-        <button onclick="playCategoryAll()" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition cursor-pointer">
-          <i class="fa-solid fa-list-ol"></i>
-          <span>このカテゴリを全部再生</span>
-        </button>
+        <div class="flex justify-end">
+          <button onclick="playCategoryAll()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition cursor-pointer">
+            <i class="fa-solid fa-list-ol"></i>
+            <span>このカテゴリを全部再生</span>
+          </button>
+        </div>
       </div>
 
       <!-- 曲一覧グリッド -->
@@ -332,8 +334,7 @@
           </a>
 
           <!-- TuneCore (各種サブスクまとめ) -->
-          <a href="https://www.tunecore.co.jp/artists/Ihane?artistPagePath=Ihane&lang=en
-" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+          <a href="https://www.tunecore.co.jp/artists/Ihane?artistPagePath=Ihane&lang=en" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
             <div class="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <i class="fa-solid fa-music text-lg"></i>
             </div>
@@ -344,8 +345,7 @@
           </a>
 
           <!-- Spotify -->
-          <a href="https://open.spotify.com/artist/1Q9TuA2uOfSGU4jkSPyj3G?si=q83c2nNvRS2R2Kqa7Xfr8w&utm_source=copy-link
-" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+          <a href="https://open.spotify.com/artist/1Q9TuA2uOfSGU4jkSPyj3G?si=q83c2nNvRS2R2Kqa7Xfr8w&utm_source=copy-link" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
             <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <i class="fa-brands fa-spotify text-xl"></i>
             </div>
@@ -356,8 +356,7 @@
           </a>
 
           <!-- YouTube -->
-          <a href="https://www.youtube.com/@luck_vibes_ihane
-" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+          <a href="https://www.youtube.com/@luck_vibes_ihane" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
             <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <i class="fa-brands fa-youtube text-xl"></i>
             </div>
@@ -597,11 +596,11 @@
       
       // タブの見た目更新
       document.querySelectorAll('.category-tab').forEach(btn => {
-        btn.className = 'category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer';
+        btn.className = 'category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 cursor-pointer';
       });
       const activeBtn = document.getElementById(`tab-${cat}`);
       if (activeBtn) {
-        activeBtn.className = 'category-tab px-5 py-3 rounded-2xl text-sm font-bold whitespace-nowrap transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer';
+        activeBtn.className = 'category-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer';
       }
 
       renderTrackList();
